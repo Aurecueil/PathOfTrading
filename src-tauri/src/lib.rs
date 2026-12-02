@@ -101,7 +101,6 @@ pub fn run() {
             auth::refresh::refresh_poetoken_background,
             auth::login::get_poe_auth_status,
             auth::login::logout_poe,
-            auth::env::load_secret,
             trade::search_items,
             trade::fetch_items,
             trade::get_limiter_state,

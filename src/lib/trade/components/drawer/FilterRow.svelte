@@ -3,9 +3,60 @@
   import { createEventDispatcher } from "svelte";
   import type { FilterEntry, FilterOptionEntry } from "$lib/types/filters";
   import type { ItemEntry } from "$lib/types/baseItem";
+  import type { Realm } from "$lib/types/leagues";
   import StatColorText from "$lib/trade/components/drawer/StatColorText.svelte";
+  import { coloredFilters, filterIcons } from "$lib/trade/tradeStore";
+  import { getModSymbolByFilterID } from "$lib/trade/components/item/categorySymbols";
+  import {
+    getCurrencyIdsForRealm,
+    prettifyCurrencyId,
+  } from "$lib/trade/components/drawer/tileDisplay";
+
+  // Hardcoded filter ID -> color maps per game
+  const POE1_FILTER_COLORS: Record<string, string> = {
+    searing_item: "#793E30",
+    tangled_item: "#698C89",
+    fractured_item: "#a29162",
+    mutated: "#cd2285",
+    vestigial: "#cba5f2",
+    crucible_item: "rgb(255, 115, 57)",
+    scourge_tier: "rgb(255, 111, 38)",
+    corrupted: "#d20000",
+    twice_corrupted: "#d20000",
+    gem_imbued: "#b8daf1",
+    memory_level: "#bfe2fa",
+    intangibility: "#9bf5bd",
+    fee: "#B0904E",
+    str: "#CF4A2D",
+    dex: "#65E465",
+    int: "#6868EB",
+    ar: "#e75e3f",
+    ev: "#30EB6E",
+    es: "#7EEBEB",
+    ward: "#FFDC90",
+  };
+
+  const POE2_FILTER_COLORS: Record<string, string> = {
+    fractured_item: "#a29162",
+    mutated: "#ad3340",
+    corrupted: "#d20000",
+    twice_corrupted: "#d20000",
+    fee: "#B0904E",
+    str: "#CF4A2D",
+    dex: "#65E465",
+    int: "#6868EB",
+    ar: "#e75e3f",
+    ev: "#30EB6E",
+    es: "#7EEBEB",
+    ward: "#B5B7D1",
+    spirit: "#EBEB6E",
+    desecrated: "#78b20a",
+    veiled: "#78b20a",
+    sanctified: "#d6ba70",
+  };
 
   export let filter: FilterEntry;
+  export let realm: Realm = "pc";
   export let value: Record<string, any> = {};
   export let uniqueItems: ItemEntry[] = [];
   export let staticCatalog: Array<{
@@ -25,7 +76,6 @@
     change: { field: string; value: any };
   }>();
 
-  // Local dropdown / combobox state
   let isComboboxOpen: boolean = false;
   let comboboxQuery: string = "";
   let highlightedIndex: number = -1;
@@ -58,7 +108,54 @@
     );
   }
 
-  function getResolvedOptions(f: FilterEntry): FilterOptionEntry[] {
+  function resolveImageUrl(img?: string | null): string | null {
+    if (!img) return null;
+    if (
+      img.startsWith("http://") ||
+      img.startsWith("https://") ||
+      img.startsWith("data:") ||
+      img.startsWith("blob:")
+    ) {
+      return img;
+    }
+    return `https://web.poecdn.com${img.startsWith("/") ? "" : "/"}${img}`;
+  }
+
+  $: isPoe2 = realm === "poe2";
+  $: isPriceFilter = isBuyoutPriceFilter(filter);
+
+  // Build lookup maps for currency labels and icon URLs from staticCatalog
+  $: currencyInfoById = (() => {
+    const map = new Map<string, { text: string; icon: string | null }>();
+    const sortedCatalog = [...(staticCatalog || [])].sort((a, b) => {
+      const aCurr = (a?.id || "").toLowerCase() === "currency" ? 0 : 1;
+      const bCurr = (b?.id || "").toLowerCase() === "currency" ? 0 : 1;
+      return aCurr - bCurr;
+    });
+
+    for (const cat of sortedCatalog) {
+      for (const entry of cat?.entries ?? []) {
+        if (!entry?.id) continue;
+        const existing = map.get(entry.id);
+        const icon = resolveImageUrl(entry.image);
+        if (!existing) {
+          map.set(entry.id, {
+            text: entry.text || prettifyCurrencyId(entry.id),
+            icon,
+          });
+        } else if (!existing.icon && icon) {
+          existing.icon = icon;
+        }
+      }
+    }
+    return map;
+  })();
+
+  function getResolvedOptions(
+    f: FilterEntry,
+    currentRealm: Realm,
+    currMap: Map<string, { text: string; icon: string | null }>,
+  ): FilterOptionEntry[] {
     const list: FilterOptionEntry[] = [];
     let hasNullOpt = false;
 
@@ -140,10 +237,26 @@
       list.unshift({ id: null, text: "Any" });
     }
 
+    // Expand `price` options with all viable currencies not already present
+    if (isBuyoutPriceFilter(f)) {
+      const existingIds = new Set(list.map((o) => o.id));
+      for (const currId of getCurrencyIdsForRealm(currentRealm)) {
+        if (!existingIds.has(currId)) {
+          existingIds.add(currId);
+          list.push({
+            id: currId,
+            text: currMap.get(currId)?.text ?? prettifyCurrencyId(currId),
+          });
+        }
+      }
+    }
+
     return list;
   }
 
-  $: allOptions = filter.option ? getResolvedOptions(filter) : [];
+  $: allOptions = filter.option
+    ? getResolvedOptions(filter, realm, currencyInfoById)
+    : [];
   $: alwaysSelect = isAlwaysSelectFilter(filter) || allOptions.length <= 8;
   $: selectedOpt = allOptions.find((o) =>
     value?.option ? o.id === value.option : o.id === null,
@@ -157,7 +270,20 @@
             o.text.toLowerCase().includes(comboboxQuery.toLowerCase().trim()),
           )
           .slice(0, 50)
-      : allOptions.slice(0, 50);
+      : isPriceFilter
+        ? allOptions
+        : allOptions.slice(0, 50);
+
+  // Filter label color & mod icon resolution
+  $: activeColorMap = isPoe2 ? POE2_FILTER_COLORS : POE1_FILTER_COLORS;
+  $: customFilterColor = $coloredFilters
+    ? (activeColorMap[filter.id] ??
+      activeColorMap[filter.id.toLowerCase()] ??
+      null)
+    : null;
+  $: modSymbol = $filterIcons
+    ? getModSymbolByFilterID(filter.id, isPoe2)
+    : null;
 
   function has(v: any): boolean {
     return v !== undefined && v !== null && v !== "" && v !== "any";
@@ -250,17 +376,23 @@
 
 <div
   class="filter-row"
-  class:full-row={Boolean(
-    filter.sockets || filter.input || isBuyoutPriceFilter(filter),
-  )}
-  class:socket-row={Boolean(filter.sockets)}
+  class:half-span={Boolean(filter.halfSpan && !filter.fullSpan)}
+  class:full-span={Boolean(filter.fullSpan)}
 >
   <div
     class="filter-label"
-    class:is-modified={nameModified}
+    class:is-modified={nameModified && !customFilterColor}
+    style:color={customFilterColor ?? undefined}
     title={filter.text || filter.id}
   >
-    <span>{filter.text || filter.id}</span>
+    {#if modSymbol}
+      <img
+        class="filter-symbol-icon"
+        src={modSymbol.url}
+        alt={modSymbol.label}
+      />
+    {/if}
+    <span class="filter-label-text">{filter.text || filter.id}</span>
     {#if filter.tip}
       <span class="tooltip-icon" title={filter.tip}>?</span>
     {/if}
@@ -339,13 +471,26 @@
         {#if isComboboxOpen && filteredOptions.length > 0}
           <ul class="dropdown" on:wheel|stopPropagation>
             {#each filteredOptions as opt, idx}
+              {@const currencyIcon =
+                isPriceFilter && opt.id
+                  ? currencyInfoById.get(opt.id)?.icon
+                  : null}
               <li
                 class:highlighted={highlightedIndex === idx}
                 class:selected={opt.id === value?.option ||
                   (opt.id === null && !value?.option)}
                 on:mousedown|preventDefault={() => selectOption(opt)}
               >
-                <StatColorText text={opt.text} />
+                <span class="dropdown-option-content">
+                  {#if currencyIcon}
+                    <img
+                      class="currency-option-icon"
+                      src={currencyIcon}
+                      alt=""
+                    />
+                  {/if}
+                  <StatColorText text={opt.text} />
+                </span>
               </li>
             {/each}
           </ul>
@@ -420,7 +565,7 @@
       </div>
     {/if}
 
-    <!-- Min/Max Controls (Independent, so both Sockets and MinMax can render if present) -->
+    <!-- Min/Max Controls -->
     {#if filter.minMax}
       <div class="min-max-controls">
         <input
@@ -463,26 +608,35 @@
     z-index: 45;
   }
 
-  .filter-row.full-row {
-    grid-column: 1 / -1;
-  }
-
   .filter-label {
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.25rem;
     font-family: "Fontin", monospace, sans-serif;
     font-size: 11px;
     color: #9a9a9a;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .filter-label.is-modified {
     color: #ffffff;
+  }
+
+  .filter-label-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .filter-symbol-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    flex-shrink: 0;
   }
 
   .filter-controls {
@@ -491,6 +645,7 @@
     min-width: 0;
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.25rem;
   }
 
@@ -503,26 +658,80 @@
     min-width: 0;
   }
 
-  .filter-row.full-row:not(.socket-row) .filter-label {
-    flex: 0 0 25%;
-    max-width: 28%;
+  /* 1-column mode: rows with both dropdown/sockets and min/max */
+  .filter-controls:has(.combobox-wrapper):has(.min-max-controls),
+  .filter-controls:has(.sockets-grid):has(.min-max-controls) {
+    flex: 0 0 72%;
+    max-width: 72%;
   }
 
-  .filter-row.full-row:not(.socket-row) .filter-controls {
+  .filter-controls:has(.combobox-wrapper):has(.min-max-controls)
+    > .combobox-wrapper,
+  .filter-controls:has(.sockets-grid):has(.min-max-controls) > .sockets-grid {
     flex: 1 1 auto;
-    max-width: 75%;
-    display: flex;
-    gap: 0.25rem;
+    max-width: none;
   }
 
-  .filter-row.socket-row .filter-label {
-    flex: 0 0 22%;
-    max-width: 25%;
+  .filter-controls:has(.combobox-wrapper):has(.min-max-controls)
+    > .min-max-controls,
+  .filter-controls:has(.sockets-grid):has(.min-max-controls)
+    > .min-max-controls {
+    flex: 0 0 42%;
+    max-width: 42%;
   }
 
-  .filter-row.socket-row .filter-controls {
-    flex: 1 1 auto;
-    max-width: 78%;
+  /* 2-column layout behavior for halfSpan and fullSpan */
+  @container group (min-width: 420px) {
+    .filter-row.half-span {
+      grid-column: 1 / -1;
+      width: calc(50% - 0.2rem);
+    }
+
+    .filter-row.full-span {
+      grid-column: 1 / -1;
+    }
+
+    /* Standalone fullSpan dropdown or text input: 2x regular control width (~42% of full row) */
+    .filter-row.full-span .filter-controls {
+      flex: 0 0 calc(42% - 0.168rem);
+      max-width: calc(42% - 0.168rem);
+    }
+
+    /* Standalone fullSpan min/max: exact same width as regular min/max (~21% of full row) */
+    .filter-row.full-span .filter-controls:has(> .min-max-controls:only-child) {
+      flex: 0 0 calc(21% - 0.084rem);
+      max-width: calc(21% - 0.084rem);
+    }
+
+    /* fullSpan with dropdown + min/max (e.g. price) OR sockets + min/max:
+       2x width for dropdown/sockets (~42% of full row) + 1x width for min/max (~21% of full row) */
+    .filter-row.full-span
+      .filter-controls:has(.combobox-wrapper):has(.min-max-controls),
+    .filter-row.full-span
+      .filter-controls:has(.sockets-grid):has(.min-max-controls) {
+      flex: 0 0 calc(63% - 0.002rem);
+      max-width: calc(63% - 0.002rem);
+    }
+
+    .filter-row.full-span
+      .filter-controls:has(.combobox-wrapper):has(.min-max-controls)
+      > .combobox-wrapper,
+    .filter-row.full-span
+      .filter-controls:has(.sockets-grid):has(.min-max-controls)
+      > .sockets-grid {
+      flex: 0 0 calc((100% - 0.25rem) * 2 / 3);
+      max-width: calc((100% - 0.25rem) * 2 / 3);
+    }
+
+    .filter-row.full-span
+      .filter-controls:has(.combobox-wrapper):has(.min-max-controls)
+      > .min-max-controls,
+    .filter-row.full-span
+      .filter-controls:has(.sockets-grid):has(.min-max-controls)
+      > .min-max-controls {
+      flex: 0 0 calc((100% - 0.25rem) / 3);
+      max-width: calc((100% - 0.25rem) / 3);
+    }
   }
 
   .min-max-controls {
@@ -691,6 +900,24 @@
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+  }
+
+  .dropdown-option-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .currency-option-icon {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex-shrink: 0;
   }
 
   .dropdown li:hover,

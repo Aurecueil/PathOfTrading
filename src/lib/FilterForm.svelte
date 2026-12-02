@@ -999,6 +999,7 @@
             {#each renderedFilterGroups as group (group.id)}
               <FilterGroup
                 {group}
+                {realm}
                 values={filterValues[group.id] || {}}
                 collapsed={groupCollapsed[group.id] ?? Boolean(group.hidden)}
                 {uniqueItems}

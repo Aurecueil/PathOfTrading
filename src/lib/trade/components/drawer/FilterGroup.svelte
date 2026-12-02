@@ -4,8 +4,10 @@
   import FilterRow from "./FilterRow.svelte";
   import type { FilterGroup as FilterGroupType } from "$lib/types/filters";
   import type { ItemEntry } from "$lib/types/baseItem";
+  import type { Realm } from "$lib/types/leagues";
 
   export let group: FilterGroupType;
+  export let realm: Realm = "pc";
   export let values: Record<string, any> = {};
   export let collapsed: boolean = false;
   export let uniqueItems: ItemEntry[] = [];
@@ -28,13 +30,11 @@
   </button>
 
   {#if !collapsed}
-    <div
-      class="group-content"
-      class:max-two-cols={(group.filters || []).length <= 2}
-    >
+    <div class="group-content">
       {#each group.filters || [] as fEntry (fEntry.id)}
         <FilterRow
           filter={fEntry}
+          {realm}
           value={values[fEntry.id] || {}}
           {uniqueItems}
           {staticCatalog}
@@ -68,7 +68,6 @@
     z-index: 30;
   }
 
-  /* Compact Header - Sitting higher with 22px fixed height */
   .group-toggle {
     width: 100%;
     height: 22px;
@@ -119,17 +118,10 @@
     box-sizing: border-box;
   }
 
-  /* Split to 2 columns at 580px */
-  @container group (min-width: 580px) {
+  /* Split to 2 columns at 580px (never 3) */
+  @container group (min-width: 470px) {
     .group-content {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  /* Split to 3 columns at 980px only if more than 2 elements */
-  @container group (min-width: 980px) {
-    .group-content:not(.max-two-cols) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>
