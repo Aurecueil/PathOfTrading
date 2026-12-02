@@ -1,6 +1,6 @@
 <!-- src/lib/trade/components/item/ItemStats.svelte -->
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, setContext } from "svelte";
   import type { Item, ItemMod, ItemProperty } from "$lib/types/tradeItem";
   import type {
     ResolvedDisplayStyle,
@@ -461,6 +461,10 @@
     hoveredItem = null;
     pin.stop();
   }
+  setContext("itemTooltip", {
+    open: openItemTooltip,
+    close: closeItemTooltip,
+  });
   onDestroy(pin.stop);
 </script>
 
@@ -737,18 +741,16 @@
       </div>
     {/if}
 
-    <!-- Mercenary skills: one section (= one separator) per skill -->
+    <!-- Mercenary skills: single section so compact mode shares one grid -->
     {#if showMercSkills}
-      {#each item.mercenarySkills ?? [] as skill}
-        <div class="section">
-          <MercenarySkills
-            skills={[skill]}
-            {item}
-            on:itemhover={(e) => openItemTooltip(e.detail.item, e.detail.rect)}
-            on:itemleave={closeItemTooltip}
-          />
-        </div>
-      {/each}
+      <div class="section">
+        <MercenarySkills
+          skills={item.mercenarySkills ?? []}
+          {item}
+          on:itemhover={(e) => openItemTooltip(e.detail.item, e.detail.rect)}
+          on:itemleave={closeItemTooltip}
+        />
+      </div>
     {/if}
 
     {#if hybridItem}

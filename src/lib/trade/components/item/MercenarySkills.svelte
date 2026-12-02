@@ -710,6 +710,14 @@
   .merc-group + .merc-group {
     margin-top: 5px;
   }
+  .merc-group + .merc-group::before {
+    content: "";
+    display: block;
+    flex-shrink: 0;
+    height: var(--sep-h, 8px);
+    margin: 1px 0 5px;
+    background: var(--sep-img, none) center no-repeat;
+  }
   .merc-line {
     display: flex;
     align-items: center;

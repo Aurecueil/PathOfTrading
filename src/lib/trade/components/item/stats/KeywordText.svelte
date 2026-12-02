@@ -1,14 +1,17 @@
-<!-- src/lib/trade/components/item/stats/KeywordText.svelte -->
 <script context="module" lang="ts">
   import { derived } from "svelte/store";
-  import { keywords, type KeywordEntry } from "$lib/trade/tradeStore";
+  import { keywords, gems, type KeywordEntry } from "$lib/trade/tradeStore";
+  import {
+    createGemResolver,
+    buildGemItem,
+    resolveGemIconSrc,
+    type ResolvedGem,
+  } from "./gemTooltipHelper";
 
-  // Derived store computed ONCE globally whenever `keywords` updates
   const keywordLookup = derived(keywords, ($kw) => {
     const raw = $kw || {};
     const entries = Object.entries(raw);
     const loaded = entries.length > 0;
-
     const lowerMap = new Map<string, KeywordEntry>();
     for (const [k, v] of entries) {
       lowerMap.set(k.toLowerCase(), v);
@@ -33,9 +36,13 @@
 
     return { loaded, resolve };
   });
+
+  const gemLookup = derived(gems, ($gems) => createGemResolver($gems));
 </script>
 
 <script lang="ts">
+  import { getContext } from "svelte";
+  import type { Item } from "$lib/types/tradeItem";
   import { showTooltips } from "$lib/trade/tradeStore";
   import StatColorText from "$lib/trade/components/drawer/StatColorText.svelte";
   import KeywordTooltip from "./KeywordTooltip.svelte";
@@ -45,21 +52,50 @@
   export let useColorCoding: boolean = false;
   export let depth: number = 0;
 
-  $: keywordsLoaded = $keywordLookup.loaded;
+  const itemTooltip = getContext<
+    { open: (item: Item, rect: DOMRect) => void; close: () => void } | undefined
+  >("itemTooltip");
 
-  // Pre-resolve keyword entries only when `text` or `$keywordLookup` changes,
-  // NOT when `$showTooltips` toggles.
+  let resolvedIcons: Record<string, string | null> = {};
+  let hoveredGem: { gem: ResolvedGem; rect: DOMRect } | null = null;
+
+  function gemCacheId(gem: ResolvedGem): string {
+    return `${gem.key}::${gem.gemId}`;
+  }
+
+  function ensureGemIcon(gem: ResolvedGem) {
+    const id = gemCacheId(gem);
+    if (id in resolvedIcons) return;
+    resolvedIcons[id] = null;
+    resolveGemIconSrc(gem).then((src) => {
+      resolvedIcons = { ...resolvedIcons, [id]: src };
+      if (hoveredGem && gemCacheId(hoveredGem.gem) === id) {
+        itemTooltip?.open(buildGemItem(gem, src ?? ""), hoveredGem.rect);
+      }
+    });
+  }
+
+  $: gemsLoaded = $gemLookup.loaded;
+  $: keywordsLoaded = $keywordLookup.loaded;
+  $: allLoaded = gemsLoaded && keywordsLoaded;
+
   $: resolvedSegments = parseKeywordSegments(text).map((seg) => {
-    if (seg.type === "keyword") {
-      return {
-        ...seg,
-        entry: $keywordLookup.resolve(seg.key, seg.display),
-      };
-    }
-    return seg;
+    if (seg.type !== "keyword") return seg;
+
+    const gem = $gemLookup.resolve(seg.key, seg.display);
+    const entry =
+      gem || !gemsLoaded ? null : $keywordLookup.resolve(seg.key, seg.display);
+
+    return { ...seg, gem, entry };
   });
 
-  let hoveredTarget: {
+  $: for (const seg of resolvedSegments) {
+    if (seg.type === "keyword" && seg.gem) {
+      ensureGemIcon(seg.gem);
+    }
+  }
+
+  let hoveredKeyword: {
     key: string;
     display: string;
     x: number;
@@ -69,74 +105,70 @@
   let isHoveringKeyword = false;
   let isPinned = false;
 
-  // Reactively compute the active tooltip so it updates live when $keywordLookup loads in
-  $: activeTip = (() => {
-    if (!$showTooltips || !hoveredTarget) return null;
-
-    if (!$keywordLookup.loaded) {
-      return {
-        term: hoveredTarget.display,
-        definition: "Loading...",
-        x: hoveredTarget.x,
-        y: hoveredTarget.y,
-      };
-    }
-
+  $: activeKeywordTip = (() => {
+    if (!$showTooltips || !hoveredKeyword || !allLoaded) return null;
     const entry = $keywordLookup.resolve(
-      hoveredTarget.key,
-      hoveredTarget.display,
+      hoveredKeyword.key,
+      hoveredKeyword.display,
     );
     if (!entry) return null;
 
     return {
       term: entry.term,
       definition: entry.definition,
-      x: hoveredTarget.x,
-      y: hoveredTarget.y,
+      x: hoveredKeyword.x,
+      y: hoveredKeyword.y,
     };
   })();
 
-  // If data loads in and the hovered keyword has no definition, clear pin state
-  $: if (hoveredTarget && keywordsLoaded && !activeTip) {
-    isPinned = false;
-  }
-
-  // Immediately dismiss any open tooltip if showTooltips is toggled off
-  $: if (!$showTooltips && hoveredTarget) {
-    hoveredTarget = null;
-    isPinned = false;
-    isHoveringKeyword = false;
+  $: if (!$showTooltips) {
+    if (hoveredGem) {
+      hoveredGem = null;
+      itemTooltip?.close();
+    }
+    if (hoveredKeyword) {
+      hoveredKeyword = null;
+      isPinned = false;
+      isHoveringKeyword = false;
+    }
   }
 
   function handleEnter(
     e: MouseEvent,
     key: string,
     display: string,
+    gem: ResolvedGem | null,
     entry: KeywordEntry | null,
   ) {
     if (!$showTooltips) return;
-    // If keywords have already loaded and this token has no definition, ignore
-    if (keywordsLoaded && !entry) return;
+
+    if (gem) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const iconSrc = resolvedIcons[gemCacheId(gem)] ?? "";
+      hoveredGem = { gem, rect };
+      itemTooltip?.open(buildGemItem(gem, iconSrc), rect);
+      return;
+    }
+
+    if (allLoaded && !entry) return;
 
     isHoveringKeyword = true;
-    hoveredTarget = {
-      key,
-      display,
-      x: e.clientX,
-      y: e.clientY,
-    };
+    hoveredKeyword = { key, display, x: e.clientX, y: e.clientY };
   }
 
-  function handleLeave() {
-    isHoveringKeyword = false;
-    if (!isPinned) {
-      hoveredTarget = null;
+  function handleLeave(gem: ResolvedGem | null) {
+    if (gem) {
+      hoveredGem = null;
+      itemTooltip?.close();
+      return;
     }
+
+    isHoveringKeyword = false;
+    if (!isPinned) hoveredKeyword = null;
   }
 
   function handleKeyDown(e: KeyboardEvent) {
-    // Only pin if tooltip is currently open and this is a fresh Alt press (not pre-held repeat)
-    if (e.key === "Alt" && !e.repeat && activeTip) {
+    if (e.key === "Alt" && !e.repeat && activeKeywordTip) {
       isPinned = true;
     }
   }
@@ -144,18 +176,14 @@
   function handleKeyUp(e: KeyboardEvent) {
     if (e.key === "Alt" && isPinned) {
       isPinned = false;
-      if (!isHoveringKeyword) {
-        hoveredTarget = null;
-      }
+      if (!isHoveringKeyword) hoveredKeyword = null;
     }
   }
 
   function handleWindowBlur() {
     if (isPinned) {
       isPinned = false;
-      if (!isHoveringKeyword) {
-        hoveredTarget = null;
-      }
+      if (!isHoveringKeyword) hoveredKeyword = null;
     }
   }
 </script>
@@ -168,20 +196,26 @@
 
 {#each resolvedSegments as seg}
   {#if seg.type === "keyword"}
+    {@const gemIconSrc = seg.gem ? resolvedIcons[gemCacheId(seg.gem)] : null}
+    {@const label = seg.gem ? seg.gem.displayName : seg.display}
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <span
       class="kw-token"
-      class:enabled={$showTooltips}
-      class:has-def={$showTooltips && (!keywordsLoaded || Boolean(seg.entry))}
-      on:mouseenter={(e) => handleEnter(e, seg.key, seg.display, seg.entry)}
-      on:mouseleave={handleLeave}
+      class:has-def={$showTooltips &&
+        (!allLoaded || Boolean(seg.gem) || Boolean(seg.entry))}
+      on:mouseenter={(e) =>
+        handleEnter(e, seg.key, seg.display, seg.gem, seg.entry)}
+      on:mouseleave={() => handleLeave(seg.gem)}
+      >{#if gemIconSrc}<img
+          src={gemIconSrc}
+          alt=""
+          class="kw-gem-icon"
+        />{/if}<span class="kw-label" class:enabled={$showTooltips}
+        >{#if useColorCoding}<StatColorText
+            text={label}
+          />{:else}{label}{/if}</span
+      ></span
     >
-      {#if useColorCoding}
-        <StatColorText text={seg.display} />
-      {:else}
-        {seg.display}
-      {/if}
-    </span>
   {:else if useColorCoding}
     <StatColorText text={seg.text} />
   {:else}
@@ -189,27 +223,36 @@
   {/if}
 {/each}
 
-{#if $showTooltips && activeTip && depth < 6}
+{#if $showTooltips && activeKeywordTip && depth < 6}
   <KeywordTooltip
-    term={activeTip.term}
-    definition={activeTip.definition}
-    x={activeTip.x}
-    y={activeTip.y}
+    term={activeKeywordTip.term}
+    definition={activeKeywordTip.definition}
+    x={activeKeywordTip.x}
+    y={activeKeywordTip.y}
     {depth}
     pinned={isPinned}
   />
 {/if}
 
 <style>
-  .kw-token.enabled {
+  .kw-token.has-def {
+    cursor: help;
+  }
+
+  .kw-label.enabled {
     text-decoration: underline;
     text-decoration-color: currentColor;
     text-underline-offset: 2px;
     text-decoration-thickness: 1px;
+    text-decoration-style: solid;
   }
 
-  .kw-token.enabled.has-def {
-    cursor: help;
-    text-decoration-style: solid;
+  .kw-gem-icon {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    object-fit: contain;
+    vertical-align: -0.2em;
+    margin-right: 0.2em;
   }
 </style>
