@@ -13,6 +13,7 @@ import type {
   MercenarySkillsMap,
   MercenarySupportsMap,
 } from "$lib/types/mercenary";
+import type { GemsMap } from "$lib/types/gems";
 import {
   statColorCodingEnabled,
   ensureCrossWindowSync,
@@ -46,9 +47,10 @@ export const staticsPoe = writable<StaticCategory[]>([]);
 export const staticsPoe2 = writable<StaticCategory[]>([]);
 export const leaguesAll = writable<League[]>([]);
 
-// PoE 1 Exclusive Mercenary Stores
+// PoE 1 Exclusive Mercenary & Gem Stores
 export const mercenarySkills = writable<MercenarySkillsMap>({});
 export const mercenarySupports = writable<MercenarySupportsMap>({});
+export const gems = writable<GemsMap>({});
 
 // PoE 2 Keywords Store
 export const keywords = writable<KeywordsMap>({});
@@ -69,6 +71,9 @@ const UI_SETTINGS_KEY = "pot.uiSettings";
 type UiSettings = {
   displayTiers?: boolean;
   displayRune?: boolean;
+  displaySpecialModIcons?: boolean;
+  coloredFilters?: boolean;
+  filterIcons?: boolean;
   canvasBgPath?: string;
   canvasBgOpacity?: number;
   showTooltips?: boolean;
@@ -136,6 +141,19 @@ export const styleType = writable<number>(
 export const displayRune = writable<boolean>(
   typeof initialUi.displayRune === "boolean" ? initialUi.displayRune : true,
 );
+export const displaySpecialModIcons = writable<boolean>(
+  typeof initialUi.displaySpecialModIcons === "boolean"
+    ? initialUi.displaySpecialModIcons
+    : true,
+);
+export const coloredFilters = writable<boolean>(
+  typeof initialUi.coloredFilters === "boolean"
+    ? initialUi.coloredFilters
+    : true,
+);
+export const filterIcons = writable<boolean>(
+  typeof initialUi.filterIcons === "boolean" ? initialUi.filterIcons : true,
+);
 export const canvasBgPath = writable<string>(
   typeof initialUi.canvasBgPath === "string" ? initialUi.canvasBgPath : "",
 );
@@ -191,6 +209,9 @@ function persistUiSettings() {
       JSON.stringify({
         displayTiers: get(displayTiers),
         displayRune: get(displayRune),
+        displaySpecialModIcons: get(displaySpecialModIcons),
+        coloredFilters: get(coloredFilters),
+        filterIcons: get(filterIcons),
         canvasBgPath: get(canvasBgPath),
         canvasBgOpacity: get(canvasBgOpacity),
         showTooltips: get(showTooltips),
@@ -215,6 +236,9 @@ function persistUiSettings() {
 
 displayTiers.subscribe(persistUiSettings);
 displayRune.subscribe(persistUiSettings);
+displaySpecialModIcons.subscribe(persistUiSettings);
+coloredFilters.subscribe(persistUiSettings);
+filterIcons.subscribe(persistUiSettings);
 canvasBgPath.subscribe(persistUiSettings);
 canvasBgOpacity.subscribe(persistUiSettings);
 showTooltips.subscribe(persistUiSettings);
@@ -240,6 +264,12 @@ if (typeof window !== "undefined") {
       displayTiers.set(next.displayTiers);
     if (typeof next.displayRune === "boolean")
       displayRune.set(next.displayRune);
+    if (typeof next.displaySpecialModIcons === "boolean")
+      displaySpecialModIcons.set(next.displaySpecialModIcons);
+    if (typeof next.coloredFilters === "boolean")
+      coloredFilters.set(next.coloredFilters);
+    if (typeof next.filterIcons === "boolean")
+      filterIcons.set(next.filterIcons);
     if (typeof next.canvasBgPath === "string")
       canvasBgPath.set(next.canvasBgPath);
     if (typeof next.canvasBgOpacity === "number")
@@ -299,7 +329,10 @@ const REPOE_LANG_MAP: Record<string, string> = {
 };
 
 function getRepoeUrl(
-  fileName: "mercenary_skills.min.json" | "mercenary_supports.min.json",
+  fileName:
+    | "mercenary_skills.min.json"
+    | "mercenary_supports.min.json"
+    | "gems.min.json",
   langCode: string,
 ): string {
   const folder = REPOE_LANG_MAP[langCode.toUpperCase()] ?? "";
@@ -348,6 +381,7 @@ async function fetchCachedJson<T>(url: string): Promise<T> {
 
   return (await response.json()) as T;
 }
+
 export const isLeaguesLoading = writable<boolean>(false);
 export const leaguesError = writable<string | null>(null);
 
@@ -392,6 +426,7 @@ export async function initLeaguesData(): Promise<void> {
   }
   registerPricingStores(leaguesAll);
 }
+
 export async function initItemData(): Promise<void> {
   isLoading.set(true);
   loadError.set(null);
@@ -416,6 +451,9 @@ export async function initItemData(): Promise<void> {
         getRepoeUrl("mercenary_supports.min.json", lang),
       ),
     );
+    const gemsPromise = langPromise.then((lang) =>
+      fetchCachedJson<GemsMap>(getRepoeUrl("gems.min.json", lang)),
+    );
     const keywordsPromise = fetchCachedJson<KeywordsMap>(getPoe2KeywordsUrl());
 
     // 3. Fire remaining heavy IPCs (Leagues are excluded)
@@ -430,6 +468,7 @@ export async function initItemData(): Promise<void> {
       poe2Statics,
       mercSkills,
       mercSupports,
+      gemsData,
       keywordsData,
     ] = await Promise.allSettled([
       invoke<ItemDataResponse>("load_item_data", { realm: "pc" }),
@@ -442,6 +481,7 @@ export async function initItemData(): Promise<void> {
       invoke<StaticDataResponse>("load_static_data", { realm: "poe2" }),
       mercSkillsPromise,
       mercSupportsPromise,
+      gemsPromise,
       keywordsPromise,
     ]);
 
@@ -483,6 +523,9 @@ export async function initItemData(): Promise<void> {
       mercenarySupports.set(mercSupports.value);
     else errors.push(`PoE Mercenary Supports: ${mercSupports.reason}`);
 
+    if (gemsData.status === "fulfilled") gems.set(gemsData.value);
+    else errors.push(`PoE Gems: ${gemsData.reason}`);
+
     if (keywordsData.status === "fulfilled") keywords.set(keywordsData.value);
     else errors.push(`PoE2 Keywords: ${keywordsData.reason}`);
 
@@ -495,6 +538,7 @@ export async function initItemData(): Promise<void> {
     isLoading.set(false);
   }
 }
+
 export const mercenarySkillsByHash = derived(mercenarySkills, ($skills) => {
   const map = new Map<number, dataMercenarySkill>();
   for (const skill of Object.values($skills)) {

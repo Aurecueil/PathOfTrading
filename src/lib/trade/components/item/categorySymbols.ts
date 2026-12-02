@@ -9,8 +9,7 @@ export interface CategorySymbol {
 
 type Sym = CategorySymbol & { test: (it: Item) => boolean };
 
-const SYM = (file: string) =>
-  `https://web.poecdn.com/protected/image/item/${file}`;
+const SYM = (name: string) => `/influence_icon/${name}.webp`;
 
 const flag = (it: Item, k: string) =>
   Boolean(it.influences?.[k]) ||
@@ -20,122 +19,128 @@ const POE1_SYMBOLS: Sym[] = [
   {
     key: "shaper",
     label: "Shaper",
-    url: SYM(
-      "popup/shaper-symbol.png?v=1709582916256&key=PQH0ATL4n268OngTnsQ0MQ",
-    ),
+    url: SYM("shaper-symbol"),
     test: (i) => flag(i, "shaper"),
   },
   {
     key: "elder",
     label: "Elder",
-    url: SYM(
-      "popup/elder-symbol.png?v=1709582916256&key=YS6Fsnxyuc8gpqfPz_mykw",
-    ),
+    url: SYM("elder-symbol"),
     test: (i) => flag(i, "elder"),
   },
   {
     key: "crusader",
     label: "Crusader",
-    url: SYM(
-      "popup/crusader-symbol.png?v=1709582916256&key=dcLGV7cDJf-dulB8P_Q-yQ",
-    ),
+    url: SYM("crusader-symbol"),
     test: (i) => flag(i, "crusader"),
   },
   {
     key: "redeemer",
     label: "Redeemer",
-    url: SYM(
-      "popup/redeemer-symbol.png?v=1709582916256&key=nEc-TPctqwszY696cmlaZQ",
-    ),
+    url: SYM("redeemer-symbol"),
     test: (i) => flag(i, "redeemer"),
   },
   {
     key: "hunter",
     label: "Hunter",
-    url: SYM(
-      "popup/hunter-symbol.png?v=1709582916256&key=x7-F-t4jlxzMd1eJOUSafA",
-    ),
+    url: SYM("hunter-symbol"),
     test: (i) => flag(i, "hunter"),
   },
   {
     key: "warlord",
     label: "Warlord",
-    url: SYM(
-      "popup/warlord-symbol.png?v=1709582916256&key=76scs3jk3FrVGOLHdM5AuA",
-    ),
+    url: SYM("warlord-symbol"),
     test: (i) => flag(i, "warlord"),
   },
   {
     key: "searing",
     label: "Searing Exarch",
-    url: SYM(
-      "popup/searing-symbol.png?v=1709582916256&key=iiOWJvWHj8-0bH0e28X7Xw",
-    ),
+    url: SYM("searing-symbol"),
     test: (i) => flag(i, "searing"),
   },
   {
     key: "tangled",
     label: "Eater of Worlds",
-    url: SYM(
-      "popup/tangled-symbol.png?v=1709582916256&key=b-SVlhPy2jy-UJSTBaV2Cw",
-    ),
+    url: SYM("tangled-symbol"),
     test: (i) => flag(i, "tangled"),
   },
   {
     key: "veiled",
     label: "Veiled",
-    url: SYM(
-      "popup/veiled-symbol.png?v=1709582916256&key=FQrrJgHpP4bo1Im-sOGTcA",
-    ),
+    url: SYM("veiled-symbol"),
     test: (i) => Boolean(i.veiled),
   },
   {
     key: "fractured",
     label: "Fractured",
-    url: SYM(
-      "popup/fractured-symbol.png?v=1709582916256&key=fM_bl3SW2hozdEIw5vh4GA",
-    ),
+    url: SYM("fractured-symbol"),
     test: (i) => Boolean(i.fractured),
   },
   {
     key: "synthetic",
     label: "Synthesised",
-    url: SYM(
-      "popup/synthetic-symbol.png?v=1709582916256&key=CUVu3Zqxrzd1CwWcIH-6xg",
-    ),
+    url: SYM("synthetic-symbol"),
     test: (i) => Boolean(i.synthesised),
   },
   {
     key: "replica",
     label: "Replica",
-    url: SYM(
-      "popup/experimented-symbol.png?v=1709582916256&key=dWh87tRCnnyVEMYjjf6RbQ",
-    ),
+    url: SYM("experimented-symbol"),
     test: (i) => Boolean(i.replica),
   },
   {
     key: "memory",
     label: "Memory",
-    url: SYM(
-      "popup/memory-symbol.png?v=1747803259967&key=4CDrYIxVWDUKPLGXGOhO3g",
-    ),
+    url: SYM("memory-symbol"),
     test: (i) => Boolean(i.memoryItem),
   },
   {
     key: "breach",
     label: "Mutated",
-    url: SYM(
-      "popup/breach-symbol.png?v=1759709093664&key=R8ypjmI1TuM6RE_WWWHxiw",
-    ),
+    url: SYM("breach-symbol"),
     test: (i) => Boolean(i.mutated),
   },
   {
     key: "vestigial",
     label: "Vestigial",
-    url: SYM(
-      "popup/vestigial-symbol.png?v=1783395650713&key=-YB_ZzmxB0qautKiuSQ1CQ",
-    ),
+    url: SYM("vestigial-symbol"),
     test: (i) => Boolean(i.vestigial),
+  },
+  {
+    key: "delve",
+    label: "Delve",
+    url: SYM("delve"),
+    test: () => false,
+  },
+  {
+    key: "incursion",
+    label: "Incursion",
+    url: SYM("incursion"),
+    test: () => false,
+  },
+  {
+    key: "infamous",
+    label: "Infamous",
+    url: SYM("infamous"),
+    test: () => false,
+  },
+  {
+    key: "hunted",
+    label: "Hunted",
+    url: SYM("hunted"),
+    test: () => false,
+  },
+  {
+    key: "recombinator",
+    label: "Recombinator",
+    url: SYM("recombinator"),
+    test: () => false,
+  },
+  {
+    key: "essence",
+    label: "Essence",
+    url: SYM("essence"),
+    test: () => false,
   },
 ];
 
@@ -143,20 +148,164 @@ const POE2_SYMBOLS: Sym[] = [
   {
     key: "desecrated",
     label: "Desecrated",
-    url: SYM(
-      "popup2/desecrated-symbol.png?v=1754628199421&key=hgK5C6v-SqzlKR0q0MrYDg",
-    ),
+    url: SYM("desecrated-symbol"),
     test: (i) => Boolean(i.desecrated),
   },
   {
     key: "vaal",
     label: "Mutated",
-    url: SYM(
-      "popup2/vaal-symbol.png?v=1764542264625&key=6qnhCPxsLIuTvtF8K_8R8A",
-    ),
+    url: SYM("vaal-symbol"),
     test: (i) => Boolean(i.mutated),
   },
+  {
+    key: "thrud",
+    label: "Thrud",
+    url: SYM("thrud"),
+    test: () => false,
+  },
+  {
+    key: "vorana",
+    label: "Vorana",
+    url: SYM("vorana"),
+    test: () => false,
+  },
+  {
+    key: "kolr",
+    label: "Kolr",
+    url: SYM("kolr"),
+    test: () => false,
+  },
+  {
+    key: "katla",
+    label: "Katla",
+    url: SYM("katla"),
+    test: () => false,
+  },
+  {
+    key: "uthred",
+    label: "Uhtred",
+    url: SYM("uthred"),
+    test: () => false,
+  },
+  {
+    key: "medved",
+    label: "Medved",
+    url: SYM("medved"),
+    test: () => false,
+  },
 ];
+
+const POE1_SYMBOL_BY_KEY = new Map<string, CategorySymbol>(
+  POE1_SYMBOLS.map(({ key, label, url }) => [key, { key, label, url }]),
+);
+
+const POE2_SYMBOL_BY_KEY = new Map<string, CategorySymbol>(
+  POE2_SYMBOLS.map(({ key, label, url }) => [key, { key, label, url }]),
+);
+
+const POE1_MOD_NAME_TO_KEY: Record<string, string> = {
+  // shaper
+  "the shaper's": "shaper",
+  "elevated shaper's": "shaper",
+  "of shaping": "shaper",
+  "of elevated shaping": "shaper",
+
+  // elder
+  "the elder's": "elder",
+  "elevated elder's": "elder",
+  "of the elder": "elder",
+  "of the elevated elder": "elder",
+
+  // crusader
+  "crusader's": "crusader",
+  "elevated crusader's": "crusader",
+  "of the crusade": "crusader",
+  "of the elevated crusade": "crusader",
+
+  // redeemer
+  "redeemer's": "redeemer",
+  "elevated redeemer's": "redeemer",
+  "of redemption": "redeemer",
+  "of elevated redemption": "redeemer",
+
+  // hunter
+  "hunter's": "hunter",
+  "elevated hunter's": "hunter",
+  "of the hunt": "hunter",
+  "of the elevated hunt": "hunter",
+
+  // warlord
+  "warlord's": "warlord",
+  "elevated warlord's": "warlord",
+  "of the conquest": "warlord",
+  "of the elevated conquest": "warlord",
+
+  // delve
+  subterranean: "delve",
+  "of the underground": "delve",
+
+  // incursion
+  "guatelitzi's": "incursion",
+  "of tacati": "incursion",
+
+  // veiled
+  chosen: "veiled",
+  "of the order": "veiled",
+
+  // infamous
+  "of infamy": "infamous",
+
+  // hunted
+  "of haunting": "hunted",
+
+  // recombinator
+  "of the sentinel": "recombinator",
+
+  // essence
+  "of the essence": "essence",
+};
+
+const POE2_MOD_NAME_TO_KEY: Record<string, string> = {
+  // thrud
+  "thrud's": "thrud",
+  "of destruction": "thrud",
+
+  // vorana
+  "vorana's": "vorana",
+  "of the berserker": "vorana",
+
+  // kolr
+  "kolr's": "kolr",
+  "of the hunt": "kolr",
+
+  // katla
+  "katla's": "katla",
+  "of decay": "katla",
+
+  // uthred
+  "uhtred's": "uthred",
+  "uthred's": "uthred",
+  "of chronomancy": "uthred",
+
+  // medved
+  "medved's": "medved",
+  "of the soul": "medved",
+};
+
+export function getModSymbolByName(
+  name?: string | null,
+  isPoe2: boolean = true,
+): CategorySymbol | null {
+  if (!name) return null;
+  const normalized = name.trim().toLowerCase();
+  const key = isPoe2
+    ? POE2_MOD_NAME_TO_KEY[normalized]
+    : POE1_MOD_NAME_TO_KEY[normalized];
+  if (!key) return null;
+  return (
+    (isPoe2 ? POE2_SYMBOL_BY_KEY.get(key) : POE1_SYMBOL_BY_KEY.get(key)) ?? null
+  );
+}
 
 export function getCategorySymbols(
   item: Item,

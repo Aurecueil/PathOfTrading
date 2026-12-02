@@ -6,6 +6,10 @@
     ItemModFlags,
   } from "$lib/types/tradeItem";
   import { displayTiers } from "$lib/trade/tradeStore";
+  import {
+    getModSymbolByName,
+    type CategorySymbol,
+  } from "$lib/trade/components/item/categorySymbols";
   import KeywordText from "./stats/KeywordText.svelte";
 
   export let mod: string | ItemMod;
@@ -16,6 +20,7 @@
     | "prefix"
     | "suffix"
     | "bonded"
+    | "imbued"
     | "crucible"
     | "scourge"
     | "pseudo"
@@ -25,10 +30,6 @@
 
   let isHovered = false;
 
-  /**
-   * Rune mods that are shown inline although bonded ("Bonded: +5% ..." or "[Bonded]: +5% ...")
-   * keep a gray "Bonded:" prefix; the rest of the text uses the normal rune colour.
-   */
   const normalizeNewlines = (s: string) => s.replace(/\r\n?/g, "\n");
 
   /**
@@ -43,13 +44,15 @@
     const m = text.match(BONDED_SPLIT_RE);
     return m ? { prefix: m[1], rest: m[2] } : { prefix: "", rest: text };
   }
+
   // Nothing to reveal on hover: plain string, or an object with no sub-mods
-  // (tier / range / level) and no flags (crafted, fractured, desecrated, ...)
+  // (tier / range / level) and no flags (crafted, fractured, desecrated, vestigial, ...)
   $: descriptionOnly =
     typeof mod === "string" ||
     (!(mod.mods?.length ?? 0) && !Object.values(parsed.flags).some(Boolean));
+
   /**
-   * Injects `[min-max]` after numbers outside of `[keyword|label]` brackets,
+   * Injects `(min-max)` after numbers outside of `[keyword|label]` brackets,
    * preserving all keyword brackets for `<KeywordText />`.
    */
   function buildHoveredDescription(
@@ -75,7 +78,7 @@
     return rawText.replace(tokenRegex, (token) => {
       if (token.startsWith("[")) return token;
 
-      let rangeBracket = "";
+      let rangeParens = "";
       if (allSubModsMatchCount) {
         const parts = subMods
           .map((sm) => {
@@ -85,19 +88,19 @@
           })
           .filter(Boolean);
         if (parts.length > 0) {
-          rangeBracket = `[${parts.join("+")}]`;
+          rangeParens = `(${parts.join("+")})`;
         }
       } else if (numCount === 1 && flatMagnitudes.length > 1) {
         const parts = flatMagnitudes.map((m) => `${m.min}-${m.max}`);
-        rangeBracket = `[${parts.join("+")}]`;
+        rangeParens = `(${parts.join("+")})`;
       } else {
         const m = flatMagnitudes[matchIdx];
         if (m) {
-          rangeBracket = `[${m.min}-${m.max}]`;
+          rangeParens = `(${m.min}-${m.max})`;
         }
       }
       matchIdx++;
-      return `${token}${rangeBracket}`;
+      return `${token}${rangeParens}`;
     });
   }
 
@@ -112,7 +115,7 @@
     if (upper.startsWith("P") || cat === "prefix") return "#DD3E14";
     if (upper.startsWith("S") || cat === "suffix") return "#58AFF1";
     if (upper.startsWith("R") || cat === "rune" || cat === "enchant")
-      return "#FFFFFF";
+      return "#B4B4FF";
     return "#9a9a9a";
   }
 
@@ -129,6 +132,8 @@
         tierTitle: "",
         level: null as number | null,
         flags: {} as ItemModFlags,
+        isImbued: category === "imbued",
+        symbol: null as CategorySymbol | null,
       };
     }
 
@@ -136,7 +141,18 @@
     const flags: ItemModFlags = {
       ...(mod.flags || {}),
       desecrated: Boolean(mod.flags?.desecrated) || mod.domain === "desecrated",
+      vestigial: Boolean(mod.flags?.vestigial),
     };
+    const isImbued = category === "imbued" || mod.domain === "imbued";
+
+    let symbol: CategorySymbol | null = null;
+    for (const sm of subMods) {
+      const found = getModSymbolByName(sm.name, isPoe2);
+      if (found) {
+        symbol = found;
+        break;
+      }
+    }
 
     // Split every tier string into tokens (no spaces, no "+" glue), then drop
     // every "M" (mutated) token so it can never be rendered.
@@ -150,7 +166,7 @@
     }));
 
     if (tierParts.length === 0 && !flags.mutated && category === "rune") {
-      tierParts.push({ text: "R", color: "#FFFFFF" });
+      tierParts.push({ text: "R", color: "#B4B4FF" });
     }
 
     const levels = subMods
@@ -171,6 +187,8 @@
       tierTitle: tierParts.map((p) => p.text).join("+"),
       level,
       flags,
+      isImbued,
+      symbol,
     };
   })();
 
@@ -187,7 +205,7 @@
         : parsed.flags.desecrated
           ? { letter: "D", title: "Desecrated", color: "#78B20A" }
           : parsed.flags.fractured
-            ? { letter: "F", title: "Fractured", color: "#A89664" }
+            ? { letter: "F", title: "Fractured", color: "#A29162" }
             : null;
 </script>
 
@@ -201,6 +219,8 @@
   class:is-mutated={parsed.flags.mutated}
   class:is-fractured={parsed.flags.fractured}
   class:is-rareonly={parsed.flags.rareonly}
+  class:is-vestigial={parsed.flags.vestigial}
+  class:is-imbued={parsed.isImbued}
   class:poe2={isPoe2}
   style:--badge-count={parsed.tierParts.length > 0
     ? parsed.tierParts.length - 1
@@ -212,24 +232,38 @@
   }}
   on:mouseleave={() => (isHovered = false)}
 >
-  {#if (parsed.tierParts.length > 0 || fallbackBadge) && ($displayTiers || isHovered)}
-    <div class="side-anchor left">
-      {#if parsed.tierParts.length > 0}
-        <span class="side-badge"
-          >{#each parsed.tierParts as part, pi}{#if pi > 0}<span
-                class="tier-plus">+</span
-              >{/if}<span style="color:{part.color}">{part.text}</span
-            >{/each}</span
-        >
-      {:else if fallbackBadge}
-        <span class="side-badge" style="color:{fallbackBadge.color}"
-          >{fallbackBadge.letter}</span
-        >
-      {/if}
-    </div>
+  <!-- left static slot: reserves room for all tiers -->
+  <div class="side-slot" class:has-badge={hasBadge}>
+    {#if (parsed.tierParts.length > 0 || fallbackBadge) && ($displayTiers || isHovered)}
+      <div class="side-anchor left">
+        {#if parsed.tierParts.length > 0}
+          <span class="side-badge"
+            >{#each parsed.tierParts as part, pi}{#if pi > 0}<span
+                  class="tier-plus">+</span
+                >{/if}<span style="color:{part.color}">{part.text}</span
+              >{/each}</span
+          >
+        {:else if fallbackBadge}
+          <span class="side-badge" style="color:{fallbackBadge.color}"
+            >{fallbackBadge.letter}</span
+          >
+        {/if}
+      </div>
+    {/if}
+  </div>
+
+  <div class="fill"></div>
+
+  {#if parsed.symbol?.url}
+    <img
+      class="mod-source-icon"
+      src={parsed.symbol.url}
+      alt={parsed.symbol.label}
+      title={parsed.symbol.label}
+    />
   {/if}
 
-  <div class="mod-text-center" class:has-badge={hasBadge}>
+  <div class="mod-text-body">
     {#if parsed.prefix}<span class="bonded-prefix"
         ><KeywordText text={parsed.prefix} /></span
       >&nbsp;{/if}<KeywordText
@@ -237,18 +271,32 @@
     />
   </div>
 
-  {#if parsed.level !== null && ($displayTiers || isHovered)}
-    <div class="side-anchor right">
-      <span class="side-badge">{parsed.level}</span>
-    </div>
+  {#if parsed.symbol?.url}
+    <img
+      class="mod-source-icon"
+      src={parsed.symbol.url}
+      alt={parsed.symbol.label}
+      title={parsed.symbol.label}
+    />
   {/if}
+
+  <div class="fill"></div>
+
+  <!-- right static slot: same width as the left one, keeps the text centered -->
+  <div class="side-slot" class:has-badge={hasBadge}>
+    {#if parsed.level !== null && ($displayTiers || isHovered)}
+      <div class="side-anchor right">
+        <span class="side-badge">{parsed.level}</span>
+      </div>
+    {/if}
+  </div>
 </div>
 
 <style>
   .mod-row {
     --edge: 5px; /* ~5px distance of tier (left) / level (right) from the row edge */
-    --mod: #6588ff;
-    --mod-rgb: 101, 136, 255;
+    --mod: #8888ff;
+    --mod-rgb: 136, 136, 255;
     position: relative;
     display: flex;
     align-items: center;
@@ -271,9 +319,21 @@
     font-size: 20px;
     line-height: 22px;
   }
-  /* was `.mod-row:hover` */
+
   .mod-row.hoverable:hover {
     background-color: rgba(var(--mod-rgb), 0.1);
+  }
+
+  /* Both slots share one width, so the middle stays centered.
+     Extra tiers widen both sides (left fits them, right mirrors it). */
+  .side-slot {
+    position: relative;
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 0.5rem;
+  }
+  .side-slot.has-badge {
+    width: calc(var(--edge) + 8px + (var(--badge-count, 0) * 32px));
   }
 
   .side-anchor {
@@ -295,14 +355,35 @@
     right: var(--edge);
   }
 
-  .mod-text-center {
-    width: 100%;
-    text-align: center;
-    padding: 0 0.5rem;
+  /* Empty flexible space; may shrink to 0 */
+  .fill {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Text only wraps once both fills are 0 and it can't fit between the icons */
+  .mod-text-body {
+    flex: 0 1 auto;
+    min-width: 0;
     color: var(--mod);
+    text-align: center;
     word-break: break-word;
     font-variant-numeric: tabular-nums;
     white-space: pre-line;
+  }
+
+  .mod-source-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex: 0 0 auto;
+    margin: 0 3px;
+    pointer-events: none;
+  }
+
+  .mod-row.compact .mod-source-icon {
+    width: 18px;
+    height: 18px;
   }
 
   /* Gray "Bonded:" prefix on inline (non-collapsed) bonded rune mods */
@@ -310,16 +391,10 @@
     color: #94a3b8;
   }
 
-  /* Side clearance scaled to 22px badges so text never overlaps tier/level */
-  /* Base padding for single badges/fallback, scaling up by ~14px per additional tier part */
-  .mod-text-center.has-badge {
-    padding: 0 calc(var(--edge) + 8px + (var(--badge-count, 0) * 32px));
-  }
-
   /* ---- Category colours & box sizes ---- */
   .mod-row.rune {
-    --mod: #ffffff;
-    --mod-rgb: 255, 255, 255;
+    --mod: #b4b4ff;
+    --mod-rgb: 180, 180, 255;
     min-height: 22px;
     font-size: 18px;
     line-height: 20px;
@@ -331,8 +406,8 @@
   }
 
   .mod-row.enchant {
-    --mod: #ffffff;
-    --mod-rgb: 255, 255, 255;
+    --mod: #b4b4ff;
+    --mod-rgb: 180, 180, 255;
     min-height: 24px;
     font-size: 20px;
     line-height: 22px;
@@ -360,8 +435,13 @@
   .prefix,
   .suffix,
   .generic {
-    --mod: #6588ff;
-    --mod-rgb: 101, 136, 255;
+    --mod: #8888ff;
+    --mod-rgb: 136, 136, 255;
+  }
+  .imbued,
+  .mod-row.is-imbued {
+    --mod: #b8daf1;
+    --mod-rgb: 184, 218, 241;
   }
   .crucible {
     --mod: #ff7339;
@@ -389,7 +469,7 @@
     background-repeat: no-repeat;
   }
 
-  .mod-row.is-desecrated .mod-text-center {
+  .mod-row.is-desecrated .mod-text-body {
     color: #78b20a;
   }
 
@@ -424,28 +504,37 @@
     );
   }
   .mod-row.is-mutated.poe2 {
-    --mod: #ad2116;
-    --mod-rgb: 173, 33, 22;
+    --mod: #ad3340;
+    --mod-rgb: 173, 51, 64;
   }
   .mod-row.is-mutated:hover {
     background: rgba(var(--mod-rgb), 0.18);
   }
 
-  /* Fractured uses #B58E3A font color only (no border) and overrides all other font colors */
-  .mod-row.is-fractured {
-    --mod: #b58e3a;
-    --mod-rgb: 181, 142, 58;
+  /* Vestigial uses #cba5f2 font color */
+  .mod-row.is-vestigial {
+    --mod: #cba5f2;
+    --mod-rgb: 203, 165, 242;
   }
-  .mod-row.is-fractured .mod-text-center {
-    color: #b58e3a !important;
+  .mod-row.is-vestigial .mod-text-body {
+    color: #cba5f2;
+  }
+
+  /* Fractured uses #a29162 font color only (no border) and overrides all other font colors */
+  .mod-row.is-fractured {
+    --mod: #a29162;
+    --mod-rgb: 162, 145, 98;
+  }
+  .mod-row.is-fractured .mod-text-body {
+    color: #a29162 !important;
   }
 
   .mod-row.is-rareonly {
-    --mod: #db982a;
-    --mod-rgb: 219, 152, 42;
+    --mod: #db9832;
+    --mod-rgb: 219, 152, 50;
   }
-  .mod-row.is-rareonly .mod-text-center {
-    color: #db982a !important;
+  .mod-row.is-rareonly .mod-text-body {
+    color: #db9832 !important;
   }
 
   /* ---- Badges (plain text, same font size as modifier) ---- */
