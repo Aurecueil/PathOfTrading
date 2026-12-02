@@ -9,7 +9,7 @@ export interface CategorySymbol {
 
 type Sym = CategorySymbol & { test: (it: Item) => boolean };
 
-const SYM = (name: string) => `/influence_icon/${name}.webp`;
+const SYM = (name: string) => `/assets/icons/${name}.webp`;
 
 const flag = (it: Item, k: string) =>
   Boolean(it.influences?.[k]) ||

@@ -1,8 +1,6 @@
 // src/lib/trade/components/item/stats/statsUtils.ts
 import type { Item } from "$lib/types/tradeItem";
 
-export const CDN_BASE = "https://web.poecdn.com";
-
 export type KeywordSegment =
   | { type: "text"; text: string }
   | { type: "keyword"; key: string; display: string };

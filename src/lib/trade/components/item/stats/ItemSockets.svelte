@@ -55,10 +55,10 @@
                 style:--x="{base.pos[0]}px"
                 style:--y="{base.pos[1]}px"
               >
-                <CdnImage
+                <img
                   src={base.sheet}
                   alt=""
-                  className="sheet-img"
+                  class="sheet-img"
                   loading="eager"
                 />
               </span>
@@ -90,12 +90,7 @@
                 style:--x="{LINK_H.x}px"
                 style:--y="{LINK_H.y}px"
               >
-                <CdnImage
-                  src={SHEET_1}
-                  alt=""
-                  className="sheet-img"
-                  loading="eager"
-                />
+                <img src={SHEET_1} alt="" class="sheet-img" loading="eager" />
               </span>
             {/if}
           </span>
@@ -152,7 +147,7 @@
     flex: none;
     overflow: hidden;
   }
-  .isprite :global(img.sheet-img) {
+  .isprite img.sheet-img {
     position: absolute;
     left: var(--x);
     top: var(--y);

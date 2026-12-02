@@ -1,18 +1,18 @@
 <!-- src/lib/trade/components/item/stats/SpecialProp.svelte -->
 <script lang="ts">
-  import CdnImage from "../CdnImage.svelte";
   import StatColorText from "$lib/trade/components/drawer/StatColorText.svelte";
-  import { CDN_BASE } from "./statsUtils";
   import type { FormattedPropValue, SpecialKind } from "./propertyGroups";
 
   export let kind: SpecialKind = "memory";
   export let label: string = "";
   export let values: FormattedPropValue[] = [];
 
-  const MEMORY_TITLE = `${CDN_BASE}/protected/image/item/popup/memory-title.png?v=1747803262058&key=aRX2e62z7JqOmhJAqx2X_A`;
-  const MEMORY_ICON = `${CDN_BASE}/protected/image/item/popup/memory-icon.png?v=1747803262058&key=arrpAm9BhRVgnxJXEjRh4w`;
-  const INTANGIBILITY_TITLE = `${CDN_BASE}/protected/image/item/popup/intangibility-title.png?v=1783487784104&key=0e1saVG59Xab1DG11bkEqw`;
-  const INTANGIBILITY_ICON = `${CDN_BASE}/protected/image/item/popup/intangibility-icon.png?v=1783487784104&key=NAq3DpnrGeivTtsJRPTMww`;
+  const ITEM_ASSETS = "/assets/item";
+
+  const MEMORY_TITLE = `${ITEM_ASSETS}/memory-title.webp`;
+  const MEMORY_ICON = `${ITEM_ASSETS}/memory-icon.webp`;
+  const INTANGIBILITY_TITLE = `${ITEM_ASSETS}/intangibility-title.webp`;
+  const INTANGIBILITY_ICON = `${ITEM_ASSETS}/intangibility-icon.webp`;
 
   // skipTop / skipBottom: px cropped from the 40px title graphic.
   // iconDx: negative = closer to the text. iconDy: negative = moved up.
@@ -65,7 +65,7 @@
     style:margin-left="{cfg.iconDx}px"
     style:transform="translateY({cfg.iconDy}px)"
   >
-    <CdnImage src={cfg.icon} alt="" className="special-prop-icon" />
+    <img src={cfg.icon} alt="" class="special-prop-icon" />
   </span>
 </span>
 
@@ -88,7 +88,7 @@
     display: inline-flex;
     flex-shrink: 0;
   }
-  :global(.special-prop-icon) {
+  .special-prop-icon {
     width: 100%;
     height: 100%;
     object-fit: contain;

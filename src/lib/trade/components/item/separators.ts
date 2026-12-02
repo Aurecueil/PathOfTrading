@@ -1,20 +1,11 @@
-import { CDN_BASE } from "./stats/statsUtils";
+const SEP_BASE = "/assets/separators";
+const P = (f: string) => `${SEP_BASE}/${f}.webp`;
 
-const P = (f: string) => `${CDN_BASE}/protected/image/item/popup/${f}`;
-
-const NORMAL = P(
-  "separator-normal.png?v=1709582916256&key=cmAWWUaOWJPiapkRFEyzoQ",
-);
-const MAGIC = P(
-  "separator-magic.png?v=1709582916256&key=WHdxxKesPGQwo-o2yd6V8Q",
-);
-const RARE = P("separator-rare.png?v=1709582916256&key=CSxkkdAMEQ9oW5h6DEQewQ");
-const UNIQUE = P(
-  "separator-unique.png?v=1709582916256&key=KxJv36tBZx3tAvjfi8x4vQ",
-);
-const RELIC = P(
-  "separator-relic.png?v=1709582916256&key=kvZ2ntgK4zSlu39PBUao6w",
-);
+const NORMAL = P("separator-normal");
+const MAGIC = P("separator-magic");
+const RARE = P("separator-rare");
+const UNIQUE = P("separator-unique");
+const RELIC = P("separator-relic");
 
 interface Sep {
   url: string;
@@ -33,46 +24,14 @@ const SEPARATORS: Record<string, Sep> = {
   relic: { url: RELIC, height: 8 },
   foil: { url: RELIC, height: 8 },
   runicrelic: { url: RELIC, height: 8 },
-  gem: {
-    url: P("separator-gem.png?v=1709582916256&key=lhgN3lj7TU9gOV1l2czPrg"),
-    height: 8,
-  },
-  currency: {
-    url: P("separator-currency.png?v=1709582916256&key=feE6C76OtwqGxm7MkTSRxw"),
-    height: 8,
-  },
-  quest: {
-    url: P("separator-quest.png?v=1709582916256&key=x2qLefiLJ9Fxh84jMHJ84Q"),
-    height: 8,
-  },
-  prophecy: {
-    url: P("separator-prophecy.png?v=1709582916256&key=UySAYNU_c_aPafA5TkrosQ"),
-    height: 8,
-  },
-  supporterfoil: {
-    url: P(
-      "separator-supporter-foil.png?v=1709582916256&key=dk5E7weprEcODAHJpgGPtQ",
-    ),
-    height: 8,
-  },
-  necropolis: {
-    url: P(
-      "necropolis/separator-necropolis.png?v=1710470813712&key=23kqHXck6SA6-OQgc2J0eg",
-    ),
-    height: 11,
-  },
-  breach: {
-    url: P(
-      "breach/separator-breach.png?v=1760503699088&key=pfpborKneeeF7xP9q2Rhfg",
-    ),
-    height: 13,
-  },
-  breachskill: {
-    url: P(
-      "breach/separator-breach.png?v=1760503699088&key=pfpborKneeeF7xP9q2Rhfg",
-    ),
-    height: 13,
-  },
+  gem: { url: P("separator-gem"), height: 8 },
+  currency: { url: P("separator-currency"), height: 8 },
+  quest: { url: P("separator-quest"), height: 8 },
+  prophecy: { url: P("separator-prophecy"), height: 8 },
+  supporterfoil: { url: P("separator-supporter-foil"), height: 8 },
+  necropolis: { url: P("necropolis-separator-necropolis"), height: 11 },
+  breach: { url: P("breach-separator-breach"), height: 13 },
+  breachskill: { url: P("breach-separator-breach"), height: 13 },
 };
 
 export function getSeparator(frameTypeId?: string | null): Sep {

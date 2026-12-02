@@ -199,333 +199,83 @@ export function getFoilTitleVars(
 }
 
 /* ================================================================== */
-/* Header art                                                         */
+/* Header art (local static/assets/frames/{frame}.webp)               */
 /* ================================================================== */
-const CDN = "https://web.poecdn.com/protected/image/item";
-const V_BASE = 1709582916256;
-const V_RELIC2 = 1742523473552;
-const V_RUNIC = 1777507982778;
-const V_STRAWMAN = 1792542404183;
+const FRAMES_BASE = "/assets/frames";
 
-type Keys = [left: string, right: string, middle: string];
 interface HeaderArt {
   file: string;
-  v: number;
-  keys: Keys;
   size?: number; // px height the art is scaled to (PoE 2 only)
 }
 interface HeaderSet {
   single: HeaderArt;
   double?: HeaderArt;
 }
-const art = (
-  file: string,
-  v: number,
-  keys: Keys,
-  size?: number,
-): HeaderArt => ({ file, v, keys, size });
+const art = (file: string, size?: number): HeaderArt => ({ file, size });
 
 const RELIC2: HeaderSet = {
-  single: art(
-    "header-relic",
-    V_RELIC2,
-    [
-      "eLRRNZAOKrK5jF8Y2SF3Lw",
-      "Zloh7-1KlqDxDjQdK-nibQ",
-      "QH7gwzBDamSgJYEhCYYa7g",
-    ],
-    29,
-  ),
-  double: art(
-    "header-double-relic",
-    V_RELIC2,
-    [
-      "FYMGa7CrowT_fAWqcf3M-g",
-      "Yrlkt73O6Ty19plaLH6t6g",
-      "xKW2HY2WawlIK5ruLOHKcw",
-    ],
-    46,
-  ),
+  single: art("header-relic", 29),
+  double: art("header-double-relic", 46),
 };
 
 const HEADERS_POE2: Record<string, HeaderSet> = {
-  magic: {
-    single: art(
-      "header-magic",
-      V_BASE,
-      [
-        "o3_dFKQzRKG62y6uHCs7jQ",
-        "Z4fOOCC3bnyTIZvSCJZSqw",
-        "23gaDOOaTXEb7bKEt0GMfA",
-      ],
-      29,
-    ),
-  },
+  magic: { single: art("header-magic", 29) },
   rare: {
-    single: art(
-      "header-rare",
-      V_BASE,
-      [
-        "I3T2vXAWpNnedfwkMVK3ZA",
-        "ZGQJNEchUOjMqm8UcnXedQ",
-        "CEBfM9Dbz-I9nhXZKUalGA",
-      ],
-      29,
-    ),
-    double: art(
-      "header-double-rare",
-      V_BASE,
-      [
-        "GlFK9dDlo33Cw3Ak7P5MnA",
-        "rXqdxbUkuIkWyVJPJVY9cQ",
-        "yJGcA667EzDzrPzd1_9-vg",
-      ],
-      46,
-    ),
+    single: art("header-rare", 29),
+    double: art("header-double-rare", 46),
   },
   unique: {
-    single: art("header-unique", V_BASE, [
-      "LfcfpM0Zj_hf2IAdg7W3ww",
-      "Ur5K4jb1yTYY_CKF5m-9PQ",
-      "sPiOBadbuA6zqLIJTgQ6HQ",
-    ]),
-    double: art("header-double-unique", V_BASE, [
-      "qrl8M2m852PSVfYgs7nT9g",
-      "o1T64-ZQYCasntgXT_L8SA",
-      "wxQkVW4aTky07SUpkACvSA",
-    ]),
+    single: art("header-unique"),
+    double: art("header-double-unique"),
   },
   supporterfoil: RELIC2,
   relic: RELIC2,
-  runicnormal: {
-    single: art(
-      "header-runic-normal",
-      V_RUNIC,
-      [
-        "wyDKbvlQxYQSZbLnbeQSlA",
-        "RVs7zd7-wR2x8jDnCqwUTg",
-        "_TK6dhTaRkq4uUYxIECtBg",
-      ],
-      29,
-    ),
-  },
-  runicmagic: {
-    single: art(
-      "header-runic-magic",
-      V_RUNIC,
-      [
-        "hAVTb9XOLd43qSk9A66Cew",
-        "awv_SNEo7ENRZ23bibGC_g",
-        "BXhh4sBOTeuBcK20PaRzwg",
-      ],
-      29,
-    ),
-  },
+  runicnormal: { single: art("header-runic-normal", 29) },
+  runicmagic: { single: art("header-runic-magic", 29) },
   runicrare: {
-    single: art(
-      "header-runic-rare",
-      V_RUNIC,
-      [
-        "yTs6E7z43PhylMGGPqYbIg",
-        "DgsHCpdADp7-ta5BuTJunQ",
-        "rZYc2n0Hu1NIXNoD3_nbIA",
-      ],
-      29,
-    ),
-    double: art(
-      "header-double-runic-rare",
-      V_RUNIC,
-      [
-        "JVw2kypI6Np55WG9asiK2A",
-        "6a1jv2cbsz8TRjOC-myOdQ",
-        "LB4kNA9FoTr8FgaHC9ozvQ",
-      ],
-      46,
-    ),
+    single: art("header-runic-rare", 29),
+    double: art("header-double-runic-rare", 46),
   },
   runicunique: {
-    single: art(
-      "header-runic-unique",
-      V_RUNIC,
-      [
-        "uQmEmFotr2GEu30Kqh3G9A",
-        "eX6xLzvlo8dqwca2-OLwoA",
-        "EJBMyiE6EBpl9rpvdJ6Cgw",
-      ],
-      29,
-    ),
-    double: art(
-      "header-double-runic-unique",
-      V_RUNIC,
-      [
-        "Pn8wBLG515yxWwrxM_vw-A",
-        "SPNmClgwmKjsPHYlzdnuPw",
-        "pDWuRNbFXX8ed4f4VLL49g",
-      ],
-      46,
-    ),
+    single: art("header-runic-unique", 29),
+    double: art("header-double-runic-unique", 46),
   },
   runicrelic: {
-    single: art(
-      "header-runic-relic",
-      V_RUNIC,
-      [
-        "pIHNgUBhiDYUir03lj9tGQ",
-        "-VI8d6ZFhebEunBYAjedSw",
-        "BR5wipDeCqNvPUd6Ll21FA",
-      ],
-      29,
-    ),
-    double: art(
-      "header-double-runic-relic",
-      V_RUNIC,
-      [
-        "cJKFmxuJ1cvghqUkY7HZHA",
-        "_FtGBIRfk1p0QaSp2A6Lyw",
-        "GgX1OtWJJC2pGDvDvV8uiA",
-      ],
-      46,
-    ),
+    single: art("header-runic-relic", 29),
+    double: art("header-double-runic-relic", 46),
   },
-  sentinel: {
-    single: art(
-      "header-sentinel",
-      V_RUNIC,
-      [
-        "6Mg2COvT2XXv4a4shVhY7w",
-        "pxPIWOtol-iSxWFBIa_g3A",
-        "-9Xe2vpyeqEKyP3daPqNDQ",
-      ],
-      29,
-    ),
-  },
-  gem: {
-    single: art(
-      "header-gem",
-      V_BASE,
-      [
-        "tsyUWDR5c5mkpo9XuTWrWw",
-        "EbvhZRjkXpQGeGnykCZ3aw",
-        "cbR_jjI0yENCTeDCXbm8-w",
-      ],
-      29,
-    ),
-  },
-  currency: {
-    single: art(
-      "header-currency",
-      V_BASE,
-      [
-        "7qq3c91Y-hFlkX5KCFUn9A",
-        "S6hXs3dduboIaBwUUnwNCw",
-        "pY3IJTa71gwI0gYQbYjApA",
-      ],
-      29,
-    ),
-  },
+  sentinel: { single: art("header-sentinel", 29) },
+  gem: { single: art("header-gem", 29) },
+  currency: { single: art("header-currency", 29) },
 };
 const DEFAULT_POE2: HeaderSet = {
-  single: art(
-    "header-normal",
-    V_BASE,
-    [
-      "bRxHEyXQX_lD_K8cBxkp_A",
-      "HviWVYf7VEXctz2vGG9d6A",
-      "ZGjsa2Ou6Fe2cIvZsoNeyw",
-    ],
-    29,
-  ),
+  single: art("header-normal", 29),
 };
 
 const HEADERS_POE1: Record<string, HeaderSet> = {
-  magic: {
-    single: art("header-magic", V_BASE, [
-      "70xZDYjvxOk-Dy0ubVnmDQ",
-      "Ns5zBHC-Iiy7UlkZJ8Mqug",
-      "FFR-bQYccIWgM7HdwCnSDw",
-    ]),
-  },
-  viscera: {
-    single: art(
-      "viscera/header-viscera",
-      V_STRAWMAN,
-      [
-        "24dgTltoLtddTtyez8c9rg",
-        "duYYKvRZYvixnSFEwBCmpw",
-        "X_MRKJky_pMbbyRRpeAakg",
-      ],
-      45,
-    ),
-  },
+  magic: { single: art("header-magic") },
+  viscera: { single: art("viscera-header-viscera", 45) },
   rare: {
-    single: art("header-rare", V_BASE, [
-      "KgDLjLOcAYP3e061vylrSg",
-      "gAvlu2XH9IYKUJDQpZbVVQ",
-      "tTNH6Y8qTQozyum923VNoQ",
-    ]),
-    double: art("header-double-rare", V_BASE, [
-      "7fOI1NQk5oFidrmivWNAqw",
-      "0DQ30sqHO9eanQuL1NTpNQ",
-      "Hzon14Iy53cgwlmBET_yqw",
-    ]),
+    single: art("header-rare"),
+    double: art("header-double-rare"),
   },
   unique: {
-    single: art("header-unique", V_BASE, [
-      "Io4Xtj7OPIZ2cINiEqrYBw",
-      "FOkvOp5-3oW0rgZW0yk3cw",
-      "jFFYVSyMDfxGNiBlvOgPmw",
-    ]),
-    double: art("header-double-unique", V_BASE, [
-      "wWot3i-c3fi9mITi48Vl9g",
-      "-dfCEOleavUZZdgllVgSsQ",
-      "eZIr40k4fczlgGEz5heqLA",
-    ]),
+    single: art("header-unique"),
+    double: art("header-double-unique"),
   },
   foil: {
-    single: art("header-relic", V_BASE, [
-      "kfzr3Cf-2NO1XJ2OrgRFfg",
-      "7TwAuAFXBdi7u8cGui8wMA",
-      "L7mSm5mlok_neoblj2okbg",
-    ]),
-    double: art("header-double-relic", V_BASE, [
-      "PUK6IFm3hE8Z44O7MkywBA",
-      "lJOFpLwcJrs3gMMSEN1JMA",
-      "TEtSZ05l67LhIlkLpl6NkQ",
-    ]),
+    single: art("header-relic"),
+    double: art("header-double-relic"),
   },
   supporterfoil: {
-    single: art("header-supporter-foil", V_BASE, [
-      "k32gMRMG6PWn_1p-Ix5sow",
-      "C-B_2BDJBM1ZMi_rgqa2mw",
-      "uz-laapu479imRcBv4ch6g",
-    ]),
-    double: art("header-double-supporter-foil", V_BASE, [
-      "Srs3vUIokkxoAutHkZ74gg",
-      "TIONk32YLtVFvS2bxYL6dg",
-      "6YL2su2rtRv9g46Dny2OSg",
-    ]),
+    single: art("header-supporter-foil"),
+    double: art("header-double-supporter-foil"),
   },
-  gem: {
-    single: art("header-gem", V_BASE, [
-      "Msuu9QQfzbXDh3eQrPQwUA",
-      "3hhgiyMDfG_8GThSuPE8Ew",
-      "h184nSfQVwyEK6NT6Gaa0Q",
-    ]),
-  },
-  currency: {
-    single: art("header-currency", V_BASE, [
-      "oeBVoVugHT2j8plEd7sTEA",
-      "MxuOpkj5D8XEXXwp0i6wQQ",
-      "wlP-xE52TcaH6Bcoj6ke2Q",
-    ]),
-  },
+  gem: { single: art("header-gem") },
+  currency: { single: art("header-currency") },
 };
 const DEFAULT_POE1: HeaderSet = {
-  single: art("header-normal", V_BASE, [
-    "LCTuNK-HvMIA0Nuij8tZow",
-    "DwLfH4yfGrGtAnoUBj4eSQ",
-    "mwhrNsoM49XtomPe-u3dmw",
-  ]),
+  single: art("header-normal"),
 };
 
 const SIDES = [
@@ -537,8 +287,8 @@ const SIDES = [
 function headerLayers(dir: string, a: HeaderArt): string {
   const size = a.size ? `/${a.size}px auto` : "";
   return SIDES.map(
-    ([side, pos, repeat], i) =>
-      `url("${CDN}/${dir}/${a.file}-${side}.png?v=${a.v}&key=${a.keys[i]}") ${pos}${size} ${repeat}`,
+    ([side, pos, repeat]) =>
+      `url("${FRAMES_BASE}/${dir}-${a.file}-${side}.webp") ${pos}${size} ${repeat}`,
   ).join(", ");
 }
 

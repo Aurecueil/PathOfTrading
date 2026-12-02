@@ -237,16 +237,19 @@
     {#if (parsed.tierParts.length > 0 || fallbackBadge) && ($displayTiers || isHovered)}
       <div class="side-anchor left">
         {#if parsed.tierParts.length > 0}
-          <span class="side-badge"
-            >{#each parsed.tierParts as part, pi}{#if pi > 0}<span
-                  class="tier-plus">+</span
-                >{/if}<span style="color:{part.color}">{part.text}</span
-              >{/each}</span
-          >
+          <span class="side-badge">
+            {#each parsed.tierParts as part, pi}{#if pi > 0}<span
+                  class="tier-plus"
+                >
+                  +
+                </span>{/if}<span style="color:{part.color}">
+                {part.text}
+              </span>{/each}
+          </span>
         {:else if fallbackBadge}
-          <span class="side-badge" style="color:{fallbackBadge.color}"
-            >{fallbackBadge.letter}</span
-          >
+          <span class="side-badge" style="color:{fallbackBadge.color}">
+            {fallbackBadge.letter}
+          </span>
         {/if}
       </div>
     {/if}
@@ -264,9 +267,9 @@
   {/if}
 
   <div class="mod-text-body">
-    {#if parsed.prefix}<span class="bonded-prefix"
-        ><KeywordText text={parsed.prefix} /></span
-      >&nbsp;{/if}<KeywordText
+    {#if parsed.prefix}<span class="bonded-prefix">
+        <KeywordText text={parsed.prefix} />
+      </span>&nbsp;{/if}<KeywordText
       text={isHovered ? parsed.hoveredDescription : parsed.description}
     />
   </div>
@@ -463,7 +466,7 @@
     --mod-rgb: 120, 178, 10;
     border-left-color: rgba(120, 178, 10, 0.85);
     border-right-color: rgba(120, 178, 10, 0.85);
-    background-image: url("https://web.poecdn.com/protected/image/item/popup2/mod-decorator-abyss.webp?v=1755058882408&key=P7lo6UMIBNlQ9qClPdHjFw");
+    background-image: url("/assets/item/mod-decorator-abyss.webp");
     background-size: 100% 100%;
     background-position: center;
     background-repeat: no-repeat;

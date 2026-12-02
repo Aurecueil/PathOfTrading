@@ -1,12 +1,10 @@
 <!-- src/lib/trade/components/item/stats/ProgressBar.svelte -->
 <script lang="ts">
-  import CdnImage from "../CdnImage.svelte";
   import KeywordText from "./KeywordText.svelte";
 
-  const FRAME =
-    "/protected/image/item/popup/progress-bar.png?v=1709582916256&key=uaOIWkQVsD3Y4EcgWdI9Kg";
-  const FILL =
-    "/protected/image/item/popup/progress-bar-fill.png?v=1709582916256&key=fAsSR0XAYsaYycMLyFa7oQ";
+  const ITEM_ASSETS = "/assets/item";
+  const FRAME = `${ITEM_ASSETS}/progress-bar.webp`;
+  const FILL = `${ITEM_ASSETS}/progress-bar-fill.webp`;
 
   /** Optional line above the bar (e.g. "Incubating <name>") */
   export let label: string = "";
@@ -31,11 +29,11 @@
     <div class="p-label"><KeywordText text={label} useColorCoding /></div>
   {/if}
   <div class="bar">
-    <CdnImage src={FRAME} alt="" className="pb-frame" />
+    <img src={FRAME} alt="" class="pb-frame" />
     <div class="track">
       <!-- full-width art, clipped to the progress (never squished) -->
       <div class="fill" style:clip-path="inset(0 {100 - pct}% 0 0)">
-        <CdnImage src={FILL} alt="" className="pb-fill" />
+        <img src={FILL} alt="" class="pb-fill" />
       </div>
     </div>
     {#if text}
@@ -73,7 +71,7 @@
     width: min(100%, 424px);
     height: var(--bar-h);
   }
-  .bar :global(.pb-frame) {
+  .bar .pb-frame {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -90,7 +88,7 @@
     position: absolute;
     inset: 0;
   }
-  .fill :global(.pb-fill) {
+  .fill .pb-fill {
     display: block;
     width: 100%;
     height: 100%;

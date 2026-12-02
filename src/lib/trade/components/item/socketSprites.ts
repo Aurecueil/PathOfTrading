@@ -2,12 +2,11 @@
 // Shared socket sprite data (used by ItemSockets overlay and ItemStats inline line)
 import type { ItemSocket } from "$lib/types/tradeItem";
 
-export const SHEET_1 =
-  "/protected/image/gen/socket.png?v=1791178103574&key=mf1B3nj-F9flN8KRLcBQ8A";
-export const SHEET_2 =
-  "/protected/image/gen/socket2.png?v=1791178103674&key=bOOTV3VD4QQrcQMzHLZ1RA";
-export const SHEET_GEM =
-  "/protected/image/item/popup2/socket.png?v=1733391800174&key=4FpK7CNQARaLzQ2u33OhBg";
+const ITEM_ASSETS = "/assets/item";
+
+export const SHEET_1 = `${ITEM_ASSETS}/socket.webp`;
+export const SHEET_2 = `${ITEM_ASSETS}/socket2.webp`;
+export const SHEET_GEM = `${ITEM_ASSETS}/socket-gem.webp`;
 
 export type Pos = [number, number];
 export type Attr = "S" | "D" | "I" | "G";

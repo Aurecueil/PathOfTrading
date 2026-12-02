@@ -1,16 +1,14 @@
 <!-- src/lib/trade/components/item/stats/LogbookMods.svelte -->
 <script lang="ts">
   import type { LogbookMod } from "$lib/types/tradeItem";
-  import CdnImage from "../CdnImage.svelte";
   import ItemModifier from "../ItemModifier.svelte";
 
   export let logbookMods: LogbookMod[] = [];
   export let realm: string = "poe";
   export let compact: boolean = false;
 
-  // expedition.png sprite, 18x18 cells (2x2)
-  const SPRITE =
-    "/protected/image/gen/expedition.png?v=1793220332412&key=Wnk-NHi-ltu_ECiyCMMIsg";
+  // expedition.webp sprite, 18x18 cells (2x2)
+  const SPRITE = "/assets/item/expedition.webp";
   const FACTION_POS: Record<string, [number, number]> = {
     Faction1: [0, 0],
     Faction2: [18, 0],
@@ -30,7 +28,7 @@
             class="faction-icon"
             style="--sx: -{pos[0]}px; --sy: -{pos[1]}px"
           >
-            <CdnImage src={SPRITE} alt="" className="faction-sprite" />
+            <img src={SPRITE} alt="" class="faction-sprite" />
           </span>
         {/if}
         <span>{lb.faction?.name}</span>
@@ -99,7 +97,7 @@
     overflow: hidden;
     flex-shrink: 0;
   }
-  .faction-icon :global(.faction-sprite) {
+  .faction-icon .faction-sprite {
     position: absolute;
     left: var(--sx);
     top: var(--sy);

@@ -1,7 +1,6 @@
 // src/lib/trade/components/item/stats/ultimatumSprites.ts
-// Sprite offsets (positive px; apply as negative background-position) for ultimatum.png.
-export const ULTIMATUM_SPRITE =
-  "/protected/image/gen/ultimatum.png?v=1793220333612&key=KjN5OeA8-zQW3r8LEpgXRA";
+// Sprite offsets (positive px; apply as negative background-position) for ultimatum.webp.
+export const ULTIMATUM_SPRITE = "/assets/icons/ultimatum.webp";
 export const ULTIMATUM_CELL = 39;
 
 export const ULTIMATUM_TYPE_POS: Record<string, [number, number]> = {
@@ -31,7 +30,7 @@ export const ULTIMATUM_TYPE_POS: Record<string, [number, number]> = {
   LessCooldownRecovery: [117, 156],
   LessenedReach: [156, 156],
   LethalRareMonsters: [195, 0],
-  LightningDamagefromMana: [195, 39],
+  LightningDamageFromMana: [195, 39],
   LimitedFlasks: [195, 78],
   LongerCooldowns: [195, 117],
   MonsterAppliesDebuff: [195, 156],

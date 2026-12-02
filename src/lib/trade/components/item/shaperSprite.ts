@@ -2,7 +2,8 @@
 import { fetchCdnImage } from "$lib/trade/utilis/imageService";
 
 const CDN_BASE = "https://web.poecdn.com";
-const SCROLLING_SHAPER_SHEET_URL = "/ScrollingShaperBackground.png";
+const SCROLLING_SHAPER_SHEET_URL =
+  "/assets/item/ScrollingShaperBackground.webp";
 
 export interface ExtractedSpriteResult {
   src: string;

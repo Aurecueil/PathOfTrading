@@ -1,7 +1,6 @@
 <!-- src/lib/trade/components/item/stats/UltimatumMods.svelte -->
 <script lang="ts">
   import type { UltimatumMod } from "$lib/types/tradeItem";
-  import CdnImage from "../CdnImage.svelte";
   import {
     ULTIMATUM_CELL,
     ULTIMATUM_SPRITE,
@@ -25,16 +24,16 @@
     <span class="ult-mod" title="{prettify(mod.type)} (Tier {mod.tier})">
       {#if pos}
         <span class="layer" style="--x: -{pos[0]}px; --y: -{pos[1]}px">
-          <CdnImage
+          <img
             src={ULTIMATUM_SPRITE}
             alt={prettify(mod.type)}
-            className="ult-sprite"
+            class="ult-sprite"
           />
         </span>
       {/if}
       {#if tierPos}
         <span class="layer" style="--x: -{tierPos[0]}px; --y: -{tierPos[1]}px">
-          <CdnImage src={ULTIMATUM_SPRITE} alt="" className="ult-sprite" />
+          <img src={ULTIMATUM_SPRITE} alt="" class="ult-sprite" />
         </span>
       {/if}
     </span>
@@ -61,7 +60,7 @@
     inset: 0;
     overflow: hidden;
   }
-  .layer :global(.ult-sprite) {
+  .layer .ult-sprite {
     position: absolute;
     left: var(--x);
     top: var(--y);

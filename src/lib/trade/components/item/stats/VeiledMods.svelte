@@ -34,8 +34,9 @@
         class:hide-tier={!$displayTiers}
       >
         <div class="side-anchor left">
-          <span class="side-badge" style="color: {vm.tierColor}">{vm.tier}</span
-          >
+          <span class="side-badge" style="color: {vm.tierColor}">
+            {vm.tier}
+          </span>
         </div>
         {#if isPoe2}
           <div
@@ -143,22 +144,18 @@
     background-size: contain;
   }
 
-  /* PoE2: native frame = 320x58 (wide 480x58). The 38px between the 10px
-     top/bottom crops is scaled to exactly the mod row height (--veil-scale
-     = rowHeight / 38). The cropped 10px overflow and are clipped by the row. */
   .item-mod--veiled.poe2 .lc {
     flex: none;
     width: 320px;
     height: 58px;
     background-repeat: no-repeat;
-    background-position: -12480px 0;
+    background-position: center;
+    background-size: 100% 100%;
     transform: scale(var(--veil-scale, 0.684));
     transform-origin: center center;
-    animation: animate-veiled-mod 2.6s steps(39) reverse infinite;
   }
   .item-mod--veiled.poe2 .lc.wide {
     width: 480px;
-    background-position: -18720px 0;
   }
   @keyframes animate-veiled-mod {
     0% {

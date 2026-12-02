@@ -133,24 +133,14 @@
             class="sprite"
             style="width:{LINK_H.w}px;height:{LINK_H.h}px;--x:{LINK_H.x}px;--y:{LINK_H.y}px"
           >
-            <CdnImage
-              src={SHEET_1}
-              alt=""
-              className="sheet-img"
-              loading="eager"
-            />
+            <img src={SHEET_1} alt="" class="sheet-img" loading="eager" />
           </span>
         {:else}
           <span
             class="sprite"
             style="width:{LINK_V.w}px;height:{LINK_V.h}px;--x:{LINK_V.x}px;--y:{LINK_V.y}px"
           >
-            <CdnImage
-              src={SHEET_1}
-              alt=""
-              className="sheet-img"
-              loading="eager"
-            />
+            <img src={SHEET_1} alt="" class="sheet-img" loading="eager" />
           </span>
         {/if}
       </span>
@@ -189,10 +179,10 @@
               style:--x="{cell.base.pos[0]}px"
               style:--y="{cell.base.pos[1]}px"
             >
-              <CdnImage
+              <img
                 src={cell.base.sheet}
                 alt=""
-                className="sheet-img"
+                class="sheet-img"
                 loading="eager"
               />
             </span>
@@ -281,7 +271,7 @@
     flex: none;
     overflow: hidden;
   }
-  .sprite :global(img.sheet-img) {
+  .sprite img.sheet-img {
     position: absolute;
     left: var(--x);
     top: var(--y);
