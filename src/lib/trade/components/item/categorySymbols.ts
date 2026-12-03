@@ -1,5 +1,8 @@
 // src/lib/searchTile/categorySymbols.ts
+import { get } from "svelte/store";
 import type { Item } from "$lib/types/tradeItem";
+import { currentLanguage } from "$lib/trade/tradeStore";
+import { resolveModKeyByName } from "$lib/trade/components/item/stats/modNameMaps";
 
 export interface CategorySymbol {
   key: string;
@@ -280,6 +283,42 @@ const POE1_SYMBOLS: Sym[] = [
     url: SYM("valdo"),
     test: () => false,
   },
+  {
+    key: "ultimatum",
+    label: "inscribed_ultimatum",
+    url: SYM("inscribed_ultimatum"),
+    test: () => false,
+  },
+  {
+    key: "sanctum",
+    label: "sanctum",
+    url: SYM("sanctum"),
+    test: () => false,
+  },
+  {
+    key: "blueprint",
+    label: "blueprint",
+    url: SYM("blueprint"),
+    test: () => false,
+  },
+  {
+    key: "scrap",
+    label: "scrap",
+    url: SYM("scrap"),
+    test: () => false,
+  },
+  {
+    key: "wheatstone",
+    label: "wheatstone",
+    url: SYM("wheatstone"),
+    test: () => false,
+  },
+  {
+    key: "jeweller",
+    label: "jeweller",
+    url: SYM("jeweller"),
+    test: () => false,
+  },
 ];
 
 const POE2_SYMBOLS: Sym[] = [
@@ -385,6 +424,24 @@ const POE2_SYMBOLS: Sym[] = [
     url: SYM("sanct"),
     test: () => false,
   },
+  {
+    key: "breach",
+    label: "Mutated",
+    url: SYM("breach-symbol"),
+    test: () => false,
+  },
+  {
+    key: "otherworldly",
+    label: "otherwordly",
+    url: SYM("aliliath"),
+    test: () => false,
+  },
+  {
+    key: "abyss",
+    label: "Desecrated",
+    url: SYM("desecrated-symbol"),
+    test: () => false,
+  },
 ];
 
 const POE1_SYMBOL_BY_KEY = new Map<string, CategorySymbol>(
@@ -395,94 +452,6 @@ const POE2_SYMBOL_BY_KEY = new Map<string, CategorySymbol>(
   POE2_SYMBOLS.map(({ key, label, url }) => [key, { key, label, url }]),
 );
 
-const POE1_MOD_NAME_TO_KEY: Record<string, string> = {
-  // shaper
-  "the shaper's": "shaper",
-  "elevated shaper's": "shaper",
-  "of shaping": "shaper",
-  "of elevated shaping": "shaper",
-
-  // elder
-  "the elder's": "elder",
-  "elevated elder's": "elder",
-  "of the elder": "elder",
-  "of the elevated elder": "elder",
-
-  // crusader
-  "crusader's": "crusader",
-  "elevated crusader's": "crusader",
-  "of the crusade": "crusader",
-  "of the elevated crusade": "crusader",
-
-  // redeemer
-  "redeemer's": "redeemer",
-  "elevated redeemer's": "redeemer",
-  "of redemption": "redeemer",
-  "of elevated redemption": "redeemer",
-
-  // hunter
-  "hunter's": "hunter",
-  "elevated hunter's": "hunter",
-  "of the hunt": "hunter",
-  "of the elevated hunt": "hunter",
-
-  // warlord
-  "warlord's": "warlord",
-  "elevated warlord's": "warlord",
-  "of the conquest": "warlord",
-  "of the elevated conquest": "warlord",
-
-  // delve
-  subterranean: "delve",
-  "of the underground": "delve",
-
-  // incursion
-  "guatelitzi's": "incursion",
-  "of tacati": "incursion",
-
-  // veiled
-  chosen: "veiled",
-  "of the order": "veiled",
-
-  // infamous
-  "of infamy": "infamous",
-
-  // hunted
-  "of haunting": "hunted",
-
-  // recombinator
-  "of the sentinel": "recombinator",
-
-  // essence
-  "of the essence": "essence",
-};
-
-const POE2_MOD_NAME_TO_KEY: Record<string, string> = {
-  // thrud
-  "thrud's": "thrud",
-  "of destruction": "thrud",
-
-  // vorana
-  "vorana's": "vorana",
-  "of the berserker": "vorana",
-
-  // kolr
-  "kolr's": "kolr",
-  "of the hunt": "kolr",
-
-  // katla
-  "katla's": "katla",
-  "of decay": "katla",
-
-  // uthred
-  "uhtred's": "uthred",
-  "uthred's": "uthred",
-  "of chronomancy": "uthred",
-
-  // medved
-  "medved's": "medved",
-  "of the soul": "medved",
-};
 const POE1_FILTER_ID_TO_KEY: Record<string, string> = {
   identified: "identified",
   unidentified_tier: "identified",
@@ -519,6 +488,14 @@ const POE1_FILTER_ID_TO_KEY: Record<string, string> = {
   map_blighted: "blighted",
   map_uberblighted: "blightravaged",
   map_completion_reward: "valdo",
+
+  weapon_filters: "wheatstone",
+  socket_filters: "jeweller",
+  armour_filters: "scrap",
+  sanctum_filters: "sanctum",
+  ultimatum_filters: "ultimatum",
+  heist_filters: "blueprint",
+  map_filters: "map",
 };
 
 const POE2_FILTER_ID_TO_KEY: Record<string, string> = {
@@ -536,15 +513,15 @@ const POE2_FILTER_ID_TO_KEY: Record<string, string> = {
   foreseeing: "lock",
   sanctified: "sanct",
 };
+
 export function getModSymbolByName(
   name?: string | null,
   isPoe2: boolean = true,
+  lang: string = get(currentLanguage),
 ): CategorySymbol | null {
   if (!name) return null;
   const normalized = name.trim().toLowerCase();
-  const key = isPoe2
-    ? POE2_MOD_NAME_TO_KEY[normalized]
-    : POE1_MOD_NAME_TO_KEY[normalized];
+  const key = resolveModKeyByName(normalized, isPoe2, lang);
   if (!key) return null;
   return (
     (isPoe2 ? POE2_SYMBOL_BY_KEY.get(key) : POE1_SYMBOL_BY_KEY.get(key)) ?? null

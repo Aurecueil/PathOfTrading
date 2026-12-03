@@ -418,7 +418,11 @@ export function buildGemItem(resolved: ResolvedGem, iconSrc: string): Item {
       {
         name: null,
         pages: [
-          { skillName: name, stats: extractGemStatLines(gem, levelData) },
+          {
+            skillName: name,
+            stats: extractGemStatLines(gem, levelData),
+            qualityStats: extractGemQualityStats(gem),
+          },
         ],
       },
     ],
@@ -522,4 +526,32 @@ export function createGemResolver(rawGems: GemsMap) {
   }
 
   return { loaded, resolve };
+}
+function formatQualityNumber(value: number): string {
+  return String(Math.round(value * 10000) / 10000);
+}
+
+function extractGemQualityStats(gem: GemEntry): string[] {
+  const qualityStats = gem.static?.quality_stats ?? [];
+  const lines: string[] = [];
+
+  for (const item of qualityStats) {
+    if (!item?.stat) continue;
+
+    const interpolated = item.stat.replace(/\{([^}]+)\}/g, (match, statKey) => {
+      const perQualityRaw = item.stats?.[statKey];
+      if (typeof perQualityRaw !== "number") return match;
+
+      const minVal = perQualityRaw / 1000;
+      const maxVal = (perQualityRaw * 20) / 1000;
+      return `(${formatQualityNumber(minVal)}-${formatQualityNumber(maxVal)})`;
+    });
+
+    for (const line of interpolated.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (trimmed) lines.push(trimmed);
+    }
+  }
+
+  return lines;
 }

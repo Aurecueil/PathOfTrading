@@ -249,6 +249,7 @@ export interface GemTabPage {
   skillName?: string;
   properties?: ItemProperty[];
   stats?: string[];
+  qualityStats?: string[];
   description?: string;
 }
 export interface GemTab {

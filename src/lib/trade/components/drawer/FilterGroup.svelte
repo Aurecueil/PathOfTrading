@@ -5,6 +5,18 @@
   import type { FilterGroup as FilterGroupType } from "$lib/types/filters";
   import type { ItemEntry } from "$lib/types/baseItem";
   import type { Realm } from "$lib/types/leagues";
+  import { coloredFilters, filterIcons } from "$lib/trade/tradeStore";
+  import { getModSymbolByFilterID } from "$lib/trade/components/item/categorySymbols";
+
+  // Hardcoded filter group ID -> color maps per game
+  const POE1_GROUP_COLORS: Record<string, string> = {
+    // ultimatum_filters: "#d20000",
+    // trade_filters: "#b0904e",
+  };
+
+  const POE2_GROUP_COLORS: Record<string, string> = {
+    // trade_filters: "#b0904e",
+  };
 
   export let group: FilterGroupType;
   export let realm: Realm = "pc";
@@ -17,15 +29,36 @@
     toggle: void;
     change: { filterId: string; field: string; value: any };
   }>();
+
+  $: isPoe2 = realm === "poe2";
+  $: activeGroupColorMap = isPoe2 ? POE2_GROUP_COLORS : POE1_GROUP_COLORS;
+  $: customGroupColor = $coloredFilters
+    ? (activeGroupColorMap[group.id] ??
+      activeGroupColorMap[group.id.toLowerCase()] ??
+      null)
+    : null;
+  $: groupSymbol = $filterIcons
+    ? getModSymbolByFilterID(group.id, isPoe2)
+    : null;
 </script>
 
 <div class="filter-group-card" class:collapsed>
   <button
     type="button"
     class="group-toggle"
+    style:color={customGroupColor ?? undefined}
     on:click={() => dispatch("toggle")}
   >
-    <span>{group.title || group.id}</span>
+    <span class="group-title">
+      {#if groupSymbol}
+        <img
+          class="group-symbol-icon"
+          src={groupSymbol.url}
+          alt={groupSymbol.label}
+        />
+      {/if}
+      <span class="group-title-text">{group.title || group.id}</span>
+    </span>
     <span class="chevron">{collapsed ? "▸" : "▾"}</span>
   </button>
 
@@ -74,6 +107,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.25rem;
     padding: 1px 5px;
     background: #050505;
     border: none;
@@ -99,9 +133,31 @@
     color: #ffffff;
   }
 
+  .group-title {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .group-symbol-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .group-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .chevron {
     color: #888888;
     font-size: 9px;
+    flex-shrink: 0;
   }
 
   .group-toggle:hover .chevron {

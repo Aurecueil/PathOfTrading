@@ -16,7 +16,6 @@
   import KeywordText from "./stats/KeywordText.svelte";
   import MercenarySkills from "../item/MercenarySkills.svelte";
   import {
-    CDN_BASE,
     cleanBracketText,
     getRarityClass,
     normalizeModHash,
@@ -124,7 +123,7 @@
   $: veilScale = modHPx / 38;
   $: modFontSize = isCompact ? "0.96rem" : "1.04rem";
 
-  const FORESIGHT_ICON = `${CDN_BASE}/protected/image/item/popup/foresight.png?v=1709582916256&key=Lef8eETW43fyBwYaZ_f3SA`;
+  const FORESIGHT_ICON = "/assets/item/foresight.webp";
 
   /* ------------------------------------------------------------------ */
   /* Minimal                                                            */
@@ -163,7 +162,12 @@
     const tab = (item.gemTabs as any[] | undefined)?.[0];
     return (tab?.pages?.[0]?.stats ?? []).map((t: string) => t.trim());
   })();
+  $: tooltipQualityStats = ((): string[] => {
+    const tab = (item.gemTabs as any[] | undefined)?.[0];
+    return (tab?.pages?.[0]?.qualityStats ?? []).map((t: string) => t.trim());
+  })();
   $: hasTooltipText = isTooltip && tooltipStats.length > 0;
+  $: hasTooltipQuality = isTooltip && tooltipQualityStats.length > 0;
   // Granted / socketed skills follow the implicit-mods option
   $: extractedSkills = show.displayImplicitMods ? extractSkills(item) : [];
 
@@ -791,7 +795,20 @@
         </div>
       </div>
     {/if}
-
+    {#if hasTooltipQuality}
+      <div class="section quality-section">
+        <div class="stat-group tooltip-text-group">
+          <div class="tooltip-quality-header">
+            Additional Effects From 1-20% Quality:
+          </div>
+          {#each tooltipQualityStats as line}
+            <div class="tooltip-text-line stat">
+              <KeywordText text={line} />
+            </div>
+          {/each}
+        </div>
+      </div>
+    {/if}
     <!-- Stat group lines (statgroup.N pseudo mods: Count, Sum, ...) -->
     {#if shownStatGroupMods.length > 0}
       <div class="section">
@@ -1157,5 +1174,18 @@
     justify-content: center;
     width: 100%;
     min-width: 0;
+  }
+  /* Quality effects block uses an empty line instead of a separator graphic */
+  .section.quality-section::before {
+    display: none !important;
+  }
+  .section.quality-section {
+    margin-top: 0.75rem;
+  }
+  .tooltip-quality-header {
+    color: #ffffff;
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.25;
   }
 </style>

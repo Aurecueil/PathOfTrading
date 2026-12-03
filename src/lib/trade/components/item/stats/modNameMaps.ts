@@ -1,0 +1,337 @@
+// src/lib/searchTile/modNameMaps.ts
+export type SupportedLang =
+  | "EN"
+  | "FR"
+  | "DE"
+  | "JP"
+  | "BR"
+  | "RU"
+  | "ES"
+  | "TH";
+
+export type ModNameMap = Record<string, string>;
+
+export const POE1_MOD_NAME_TO_KEY_BY_LANG: Record<SupportedLang, ModNameMap> = {
+  EN: {
+    // shaper
+    "the shaper's": "shaper",
+    "elevated shaper's": "shaper",
+    "of shaping": "shaper",
+    "of elevated shaping": "shaper",
+
+    // elder
+    "the elder's": "elder",
+    "elevated elder's": "elder",
+    "of the elder": "elder",
+    "of the elevated elder": "elder",
+
+    // crusader
+    "crusader's": "crusader",
+    "elevated crusader's": "crusader",
+    "of the crusade": "crusader",
+    "of the elevated crusade": "crusader",
+
+    // redeemer
+    "redeemer's": "redeemer",
+    "elevated redeemer's": "redeemer",
+    "of redemption": "redeemer",
+    "of elevated redemption": "redeemer",
+
+    // hunter
+    "hunter's": "hunter",
+    "elevated hunter's": "hunter",
+    "of the hunt": "hunter",
+    "of the elevated hunt": "hunter",
+
+    // warlord
+    "warlord's": "warlord",
+    "elevated warlord's": "warlord",
+    "of the conquest": "warlord",
+    "of the elevated conquest": "warlord",
+
+    // delve
+    subterranean: "delve",
+    "of the underground": "delve",
+
+    // incursion
+    "guatelitzi's": "incursion",
+    "of tacati": "incursion",
+
+    // veiled
+    chosen: "veiled",
+    "of the order": "veiled",
+
+    // infamous
+    "of infamy": "infamous",
+
+    // hunted
+    "of haunting": "hunted",
+
+    // recombinator
+    "of the sentinel": "recombinator",
+
+    // essence
+    "of the essence": "essence",
+  },
+  FR: {},
+  DE: {},
+  JP: {},
+  BR: {},
+  RU: {},
+  ES: {},
+  TH: {},
+};
+
+export const POE2_MOD_NAME_TO_KEY_BY_LANG: Record<SupportedLang, ModNameMap> = {
+  EN: {
+    // otherworldly
+    "tul's": "otherworldly",
+    "uul-netol's": "otherworldly",
+    "of xoph": "otherworldly",
+    "of esh": "otherworldly",
+    "of amplification": "otherworldly",
+    dedicated: "otherworldly",
+    "of multitudes": "otherworldly",
+    scratching: "otherworldly",
+    contaminating: "otherworldly",
+    "of punctuality": "otherworldly",
+    "of invigoration": "otherworldly",
+    "of the cabal": "otherworldly",
+    "storm chaser's": "otherworldly",
+    "fire breather's": "otherworldly",
+    "tempest rider's": "otherworldly",
+    "soul stealer's": "otherworldly",
+    burdensome: "otherworldly",
+    "of drenching": "otherworldly",
+    "of vastness": "otherworldly",
+    "of lancing": "otherworldly",
+    "of scattering": "otherworldly",
+    "of expectation": "otherworldly",
+    erupting: "otherworldly",
+    energising: "otherworldly",
+    glacial: "otherworldly",
+    unshackling: "otherworldly",
+    "of reverberation": "otherworldly",
+    "of imbuing": "otherworldly",
+    "of exertion": "otherworldly",
+    "of unending": "otherworldly",
+    "instructor's": "otherworldly",
+    monstrous: "otherworldly",
+    "underling's": "otherworldly",
+    "of coherence": "otherworldly",
+    "of ravaging": "otherworldly",
+    "of binding": "otherworldly",
+
+    // breach
+    shining: "breach",
+    glimmering: "breach",
+    glittering: "breach",
+    glowing: "breach",
+    radiating: "breach",
+    pulsing: "breach",
+    blazing: "breach",
+    dazzling: "breach",
+    scintillating: "breach",
+    incandescent: "breach",
+    "of excitement": "breach",
+    "of joy": "breach",
+    "of elation": "breach",
+    "of bliss": "breach",
+    "of euphoria": "breach",
+    "of nirvana": "breach",
+    "apprentice's": "breach",
+    "adept's": "breach",
+    "scholar's": "breach",
+    "professor's": "breach",
+    "occultist's": "breach",
+    "incanter's": "breach",
+    glyphic: "breach",
+    runic: "breach",
+    thoughtful: "breach",
+    considerate: "breach",
+    prudent: "breach",
+    astute: "breach",
+    sagacious: "breach",
+    calculating: "breach",
+    eager: "breach",
+    enthusiastic: "breach",
+    spirited: "breach",
+    passionate: "breach",
+    "of menace": "breach",
+    "of havoc": "breach",
+    "of disaster": "breach",
+    "of calamity": "breach",
+    "of ruin": "breach",
+    "of unmaking": "breach",
+    "of ire": "breach",
+    "of anger": "breach",
+    "of rage": "breach",
+    "of fury": "breach",
+    "of ferocity": "breach",
+    "of destruction": "breach",
+    activating: "breach",
+    stimulating: "breach",
+    awakening: "breach",
+    elevating: "breach",
+    exhilarating: "breach",
+    taxing: "breach",
+    draining: "breach",
+    exhausting: "breach",
+    enervating: "breach",
+    "of accumulation": "breach",
+    "of proliferation": "breach",
+    "of expansion": "breach",
+    "of magnification": "breach",
+    "of multiplication": "breach",
+    "of hurrying": "breach",
+    "of quickening": "breach",
+    "of hastening": "breach",
+    "of accelerating": "breach",
+    hexing: "breach",
+    condemning: "breach",
+    maledicting: "breach",
+    dooming: "breach",
+    "of jordan": "breach",
+    "of analysis": "breach",
+    "of experimentation": "breach",
+    "of understanding": "breach",
+    "of receiving": "breach",
+    "of collecting": "breach",
+    "of amassing": "breach",
+    "of absorbing": "breach",
+    "of engulfing": "breach",
+    imagninative: "breach",
+    inventive: "breach",
+    pioneering: "breach",
+    trailblazing: "breach",
+    ingenious: "breach",
+    "hustler's": "breach",
+    "conniver's": "breach",
+    "schemer's": "breach",
+    "plotter's": "breach",
+    "conspirator's": "breach",
+    "exploiter's": "breach",
+    "manipulator's": "breach",
+    "puppeteer's": "breach",
+    "of persuasion": "breach",
+    "of pressure": "breach",
+    "of coercion": "breach",
+    "of compulsion": "breach",
+    "of numbness": "breach",
+    "of dullness": "breach",
+    "of desensitisation": "breach",
+    "of conditioning": "breach",
+    "of acclimatisation": "breach",
+    "of adaptation": "breach",
+    "of guidance": "breach",
+    "of direction": "breach",
+    "of management": "breach",
+    "of control": "breach",
+    "of pricking": "breach",
+    "of stinging": "breach",
+    "of gouging": "breach",
+    "of puncturing": "breach",
+    "of lacinating": "breach",
+    "of piercing": "breach",
+    "of quashing": "breach",
+    "of purging": "breach",
+    "of elimination": "breach",
+    "of devastation": "breach",
+    "of eradication": "breach",
+    "of extinction": "breach",
+    bearing: "breach",
+    bracing: "breach",
+    toughening: "breach",
+    reinforcing: "breach",
+    bolstering: "breach",
+    fortifying: "breach",
+    stirring: "breach",
+    rousing: "breach",
+    waking: "breach",
+    restless: "breach",
+    "guide's": "breach",
+    "lookout's": "breach",
+    "watcher's": "breach",
+    "sentry's": "breach",
+    "shepherd's": "breach",
+    "custodian's": "breach",
+    "of the taskmaster": "breach",
+    "of the despot": "breach",
+    "of clutching": "breach",
+    "of grasping": "breach",
+    "of gripping": "breach",
+    "of snaring": "breach",
+    "of grappling": "breach",
+    "of seizing": "breach",
+    "of tradition": "breach",
+    "of observance": "breach",
+    "of the rite": "breach",
+    "of ceremony": "breach",
+    "of liturgy": "breach",
+    "of scurrying": "breach",
+    "of bustling": "breach",
+    "of trampling": "breach",
+    "of storming": "breach",
+    "of stampeding": "breach",
+
+    // abyss
+    "amanamu's": "abyss",
+    "kurgal's": "abyss",
+    "ulaman's": "abyss",
+    "of amanamu": "abyss",
+    "of kurgal": "abyss",
+    "of ulaman": "abyss",
+    abyssal: "abyss",
+    "of consumption": "abyss",
+    "of cycling": "abyss",
+    "of deceleration": "abyss",
+    "of retribution": "abyss",
+    "of siphoning": "abyss",
+    "of union": "abyss",
+    lightless: "abyss",
+    "of the abyss": "abyss",
+
+    // kolr
+    "kolr's": "kolr",
+    "of the hunt": "kolr",
+
+    // thrud
+    "thrud's": "thrud",
+
+    // vorana
+    "vorana's": "vorana",
+    "of the berserker": "vorana",
+
+    // katla
+    "katla's": "katla",
+    "of decay": "katla",
+
+    // uthred
+    "of chronomancy": "uthred",
+    "uhtred's": "uthred",
+
+    // medved
+    "medved's": "medved",
+    "of the soul": "medved",
+  },
+  FR: {},
+  DE: {},
+  JP: {},
+  BR: {},
+  RU: {},
+  ES: {},
+  TH: {},
+};
+
+export function resolveModKeyByName(
+  normalizedName: string,
+  isPoe2: boolean,
+  lang: string,
+): string | undefined {
+  const code = (lang.trim().toUpperCase() || "EN") as SupportedLang;
+  const table = isPoe2
+    ? POE2_MOD_NAME_TO_KEY_BY_LANG
+    : POE1_MOD_NAME_TO_KEY_BY_LANG;
+
+  return table[code]?.[normalizedName] ?? table.EN[normalizedName];
+}
