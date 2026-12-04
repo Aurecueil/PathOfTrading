@@ -297,6 +297,7 @@ export const POE2_MOD_NAME_TO_KEY_BY_LANG: Record<SupportedLang, ModNameMap> = {
 
     // thrud
     "thrud's": "thrud",
+    "of Destruction": "thrud",
 
     // vorana
     "vorana's": "vorana",

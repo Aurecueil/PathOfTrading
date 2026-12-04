@@ -23,8 +23,6 @@
   export let values: Record<string, any> = {};
   export let collapsed: boolean = false;
   export let uniqueItems: ItemEntry[] = [];
-  export let staticCatalog: any[] = [];
-
   const dispatch = createEventDispatcher<{
     toggle: void;
     change: { filterId: string; field: string; value: any };
@@ -70,7 +68,6 @@
           {realm}
           value={values[fEntry.id] || {}}
           {uniqueItems}
-          {staticCatalog}
           on:change={(e) =>
             dispatch("change", {
               filterId: fEntry.id,
@@ -142,10 +139,12 @@
   }
 
   .group-symbol-icon {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     object-fit: contain;
     flex-shrink: 0;
+    filter: drop-shadow(0 0 0.4px rgba(255, 255, 255, 1))
+      drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.6));
   }
 
   .group-title-text {

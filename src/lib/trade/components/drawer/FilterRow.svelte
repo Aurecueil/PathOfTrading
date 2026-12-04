@@ -4,15 +4,40 @@
   import type { FilterEntry, FilterOptionEntry } from "$lib/types/filters";
   import type { ItemEntry } from "$lib/types/baseItem";
   import type { Realm } from "$lib/types/leagues";
-  import StatColorText from "$lib/trade/components/drawer/StatColorText.svelte";
-  import { coloredFilters, filterIcons } from "$lib/trade/tradeStore";
+  import {
+    coloredFilters,
+    filterIcons,
+    staticsPoe,
+    staticsPoe2,
+  } from "$lib/trade/tradeStore";
   import { getModSymbolByFilterID } from "$lib/trade/components/item/categorySymbols";
   import {
     getCurrencyIdsForRealm,
     prettifyCurrencyId,
   } from "$lib/trade/components/drawer/tileDisplay";
 
-  // Hardcoded filter ID -> color maps per game
+  type KnownItemKind = "unique" | "currency" | "cards";
+  type ResolvedFilterOption = FilterOptionEntry & {
+    itemKind?: KnownItemKind;
+    fromKnownItem?: boolean;
+  };
+
+  type StaticCatalogCategory = {
+    id: string;
+    label?: string | null;
+    entries?: Array<{
+      id: string;
+      text: string;
+      image?: string | null;
+      pseudo?: boolean | null;
+      subtext?: string | null;
+      description?: string | null;
+    }>;
+  };
+
+  const PAGE_SIZE = 60;
+
+  // Hardcoded filter / option ID -> color maps per game
   const POE1_FILTER_COLORS: Record<string, string> = {
     searing_item: "#793E30",
     tangled_item: "#698C89",
@@ -34,6 +59,14 @@
     ev: "#30EB6E",
     es: "#7EEBEB",
     ward: "#FFDC90",
+    DoubleCurrency: "#aa9e82",
+    DoubleDivCards: "#0ebaff",
+    ExchangeUnique: "#af6025",
+    normal: "#c8c8c8",
+    magic: "#8888ff",
+    rare: "#ffff77",
+    unique: "#af6025",
+    uniquefoil: "#af6025",
   };
 
   const POE2_FILTER_COLORS: Record<string, string> = {
@@ -53,24 +86,17 @@
     desecrated: "#78b20a",
     veiled: "#78b20a",
     sanctified: "#d6ba70",
+    normal: "#c8c8c8",
+    magic: "#8888ff",
+    rare: "#ffff77",
+    unique: "#af6025",
+    uniquefoil: "#af6025",
   };
 
   export let filter: FilterEntry;
   export let realm: Realm = "pc";
   export let value: Record<string, any> = {};
   export let uniqueItems: ItemEntry[] = [];
-  export let staticCatalog: Array<{
-    id: string;
-    label?: string | null;
-    entries?: Array<{
-      id: string;
-      text: string;
-      image?: string | null;
-      pseudo?: boolean | null;
-      subtext?: string | null;
-      description?: string | null;
-    }>;
-  }> = [];
 
   const dispatch = createEventDispatcher<{
     change: { field: string; value: any };
@@ -79,6 +105,15 @@
   let isComboboxOpen: boolean = false;
   let comboboxQuery: string = "";
   let highlightedIndex: number = -1;
+  let visibleLimit: number = PAGE_SIZE;
+  let dropdownEl: HTMLUListElement | null = null;
+
+  function extractArray<T>(storeVal: any): T[] {
+    if (!storeVal) return [];
+    if (Array.isArray(storeVal)) return storeVal;
+    if (Array.isArray(storeVal.result)) return storeVal.result;
+    return [];
+  }
 
   function updateField(field: string, val: any) {
     dispatch("change", {
@@ -108,26 +143,70 @@
     );
   }
 
-  function resolveImageUrl(img?: string | null): string | null {
-    if (!img) return null;
+  function classifyKnownKey(key: string): KnownItemKind | undefined {
+    const lower = key.trim().toLowerCase();
+    if (lower === "uniques" || lower === "unique") return "unique";
+    if (lower === "currency" || lower === "currencies") return "currency";
     if (
-      img.startsWith("http://") ||
-      img.startsWith("https://") ||
-      img.startsWith("data:") ||
-      img.startsWith("blob:")
+      lower === "cards" ||
+      lower === "card" ||
+      lower === "divination" ||
+      lower === "divinationcards" ||
+      lower === "divination_cards"
     ) {
-      return img;
+      return "cards";
     }
-    return `https://web.poecdn.com${img.startsWith("/") ? "" : "/"}${img}`;
+    return undefined;
+  }
+
+  function getKnownItemColor(kind?: KnownItemKind): string | undefined {
+    if (kind === "unique") return "#af6025";
+    if (kind === "currency") return "#aa9e82";
+    if (kind === "cards") return "#0eb3ff";
+    return undefined;
+  }
+
+  function resolveHardcodedColor(
+    id: string | null | undefined,
+    enabled: boolean,
+    colorMap: Record<string, string>,
+  ): string | null {
+    if (!enabled || !id) return null;
+    return colorMap[id] ?? colorMap[id.toLowerCase()] ?? null;
+  }
+
+  function resolveOptionVisual(
+    opt: ResolvedFilterOption | undefined,
+    enabledColors: boolean,
+    colorMap: Record<string, string>,
+    enabledIcons: boolean,
+    poe2: boolean,
+  ): {
+    color: string | undefined;
+    symbol: ReturnType<typeof getModSymbolByFilterID>;
+  } {
+    if (!opt || opt.id === null) {
+      return { color: undefined, symbol: null };
+    }
+    if (opt.fromKnownItem) {
+      return { color: getKnownItemColor(opt.itemKind), symbol: null };
+    }
+    const color =
+      resolveHardcodedColor(opt.id, enabledColors, colorMap) ?? undefined;
+    const symbol = enabledIcons ? getModSymbolByFilterID(opt.id, poe2) : null;
+    return { color, symbol };
   }
 
   $: isPoe2 = realm === "poe2";
-  $: isPriceFilter = isBuyoutPriceFilter(filter);
+  $: staticCatalog = extractArray<StaticCatalogCategory>(
+    isPoe2 ? $staticsPoe2 : $staticsPoe,
+  );
+  $: activeColorMap = isPoe2 ? POE2_FILTER_COLORS : POE1_FILTER_COLORS;
 
-  // Build lookup maps for currency labels and icon URLs from staticCatalog
-  $: currencyInfoById = (() => {
-    const map = new Map<string, { text: string; icon: string | null }>();
-    const sortedCatalog = [...(staticCatalog || [])].sort((a, b) => {
+  // Build lookup map for currency labels from staticCatalog
+  $: currencyLabelById = (() => {
+    const map = new Map<string, string>();
+    const sortedCatalog = [...staticCatalog].sort((a, b) => {
       const aCurr = (a?.id || "").toLowerCase() === "currency" ? 0 : 1;
       const bCurr = (b?.id || "").toLowerCase() === "currency" ? 0 : 1;
       return aCurr - bCurr;
@@ -135,41 +214,95 @@
 
     for (const cat of sortedCatalog) {
       for (const entry of cat?.entries ?? []) {
-        if (!entry?.id) continue;
-        const existing = map.get(entry.id);
-        const icon = resolveImageUrl(entry.image);
-        if (!existing) {
-          map.set(entry.id, {
-            text: entry.text || prettifyCurrencyId(entry.id),
-            icon,
-          });
-        } else if (!existing.icon && icon) {
-          existing.icon = icon;
-        }
+        if (!entry?.id || map.has(entry.id)) continue;
+        map.set(entry.id, entry.text || prettifyCurrencyId(entry.id, realm));
       }
     }
     return map;
   })();
 
+  function appendKnownKeyOptions(
+    rawKey: string,
+    list: ResolvedFilterOption[],
+    byId: Map<string | null, ResolvedFilterOption>,
+    catalog: StaticCatalogCategory[],
+    uniques: ItemEntry[],
+  ) {
+    const lowerKey = rawKey.trim().toLowerCase();
+    if (!lowerKey) return;
+    const itemKind = classifyKnownKey(lowerKey);
+
+    if (lowerKey === "uniques" || lowerKey === "unique") {
+      for (const item of uniques) {
+        if (!item.name) continue;
+        const existing = byId.get(item.name);
+        if (existing) {
+          existing.itemKind = "unique";
+          existing.fromKnownItem = true;
+        } else {
+          const entry: ResolvedFilterOption = {
+            id: item.name,
+            text: item.text || item.name,
+            itemKind: "unique",
+            fromKnownItem: true,
+          };
+          byId.set(item.name, entry);
+          list.push(entry);
+        }
+      }
+      return;
+    }
+
+    const matchedCat = catalog.find(
+      (c) =>
+        String(c?.id ?? "")
+          .trim()
+          .toLowerCase() === lowerKey,
+    );
+    if (matchedCat && Array.isArray(matchedCat.entries)) {
+      for (const entry of matchedCat.entries) {
+        const identifier = entry.text || entry.id;
+        if (!identifier) continue;
+        const existing = byId.get(identifier) ?? byId.get(entry.id);
+        if (existing) {
+          existing.itemKind = itemKind;
+          existing.fromKnownItem = true;
+        } else {
+          const opt: ResolvedFilterOption = {
+            id: identifier,
+            text: identifier,
+            itemKind,
+            fromKnownItem: true,
+          };
+          byId.set(identifier, opt);
+          list.push(opt);
+        }
+      }
+    }
+  }
+
   function getResolvedOptions(
     f: FilterEntry,
     currentRealm: Realm,
-    currMap: Map<string, { text: string; icon: string | null }>,
-  ): FilterOptionEntry[] {
-    const list: FilterOptionEntry[] = [];
+    currMap: Map<string, string>,
+    catalog: StaticCatalogCategory[],
+    uniques: ItemEntry[],
+  ): ResolvedFilterOption[] {
+    const list: ResolvedFilterOption[] = [];
+    const byId = new Map<string | null, ResolvedFilterOption>();
     let hasNullOpt = false;
 
     if (f.option?.options) {
       for (const opt of f.option.options) {
         if (opt.id === null) hasNullOpt = true;
-        list.push(opt);
+        const resolved: ResolvedFilterOption = { ...opt };
+        list.push(resolved);
+        byId.set(resolved.id, resolved);
       }
     }
 
     const known = f.option?.knownItem;
     if (known) {
-      const seen = new Set(list.map((o) => o.id));
-
       if (typeof known === "object" && known !== null) {
         const knownObj = known as unknown as Record<
           string,
@@ -177,76 +310,30 @@
         >;
         for (const [key, val] of Object.entries(knownObj)) {
           if (!val) continue;
-          const lowerKey = key.trim().toLowerCase();
-
-          if (lowerKey === "uniques" || lowerKey === "unique") {
-            for (const item of uniqueItems) {
-              if (item.name && !seen.has(item.name)) {
-                seen.add(item.name);
-                list.push({ id: item.name, text: item.text || item.name });
-              }
-            }
-          } else {
-            const matchedCat = (staticCatalog || []).find(
-              (c) =>
-                String(c?.id ?? "")
-                  .trim()
-                  .toLowerCase() === lowerKey,
-            );
-            if (matchedCat && Array.isArray(matchedCat.entries)) {
-              for (const entry of matchedCat.entries) {
-                const identifier = entry.text || entry.id;
-                if (identifier && !seen.has(identifier)) {
-                  seen.add(identifier);
-                  list.push({ id: identifier, text: identifier });
-                }
-              }
-            }
-          }
+          appendKnownKeyOptions(key, list, byId, catalog, uniques);
         }
       } else {
-        const knownKey = String(known).trim().toLowerCase();
-        if (knownKey === "uniques" || knownKey === "unique") {
-          for (const item of uniqueItems) {
-            if (item.name && !seen.has(item.name)) {
-              seen.add(item.name);
-              list.push({ id: item.name, text: item.text || item.name });
-            }
-          }
-        } else if (knownKey) {
-          const matchedCat = (staticCatalog || []).find(
-            (c) =>
-              String(c?.id ?? "")
-                .trim()
-                .toLowerCase() === knownKey,
-          );
-          if (matchedCat && Array.isArray(matchedCat.entries)) {
-            for (const entry of matchedCat.entries) {
-              const identifier = entry.text || entry.id;
-              if (identifier && !seen.has(identifier)) {
-                seen.add(identifier);
-                list.push({ id: identifier, text: identifier });
-              }
-            }
-          }
-        }
+        appendKnownKeyOptions(String(known), list, byId, catalog, uniques);
       }
     }
 
     if (!hasNullOpt) {
-      list.unshift({ id: null, text: "Any" });
+      const anyOpt: ResolvedFilterOption = { id: null, text: "Any" };
+      list.unshift(anyOpt);
+      byId.set(null, anyOpt);
     }
 
-    // Expand `price` options with all viable currencies not already present
+    // Expand `price` options with all viable currencies not already present (no icons)
     if (isBuyoutPriceFilter(f)) {
-      const existingIds = new Set(list.map((o) => o.id));
       for (const currId of getCurrencyIdsForRealm(currentRealm)) {
-        if (!existingIds.has(currId)) {
-          existingIds.add(currId);
-          list.push({
+        if (!byId.has(currId)) {
+          const currOpt: ResolvedFilterOption = {
             id: currId,
-            text: currMap.get(currId)?.text ?? prettifyCurrencyId(currId),
-          });
+            text:
+              currMap.get(currId) ?? prettifyCurrencyId(currId, currentRealm),
+          };
+          byId.set(currId, currOpt);
+          list.push(currOpt);
         }
       }
     }
@@ -254,33 +341,56 @@
     return list;
   }
 
+  $: rawSelectedOption =
+    value?.option && typeof value.option === "object"
+      ? (value.option.id ?? value.option.text ?? null)
+      : (value?.option ?? null);
+
   $: allOptions = filter.option
-    ? getResolvedOptions(filter, realm, currencyInfoById)
+    ? getResolvedOptions(
+        filter,
+        realm,
+        currencyLabelById,
+        staticCatalog,
+        uniqueItems,
+      )
     : [];
   $: alwaysSelect = isAlwaysSelectFilter(filter) || allOptions.length <= 8;
   $: selectedOpt = allOptions.find((o) =>
-    value?.option ? o.id === value.option : o.id === null,
+    rawSelectedOption
+      ? o.id === rawSelectedOption || o.text === rawSelectedOption
+      : o.id === null,
   );
   $: nullOpt = allOptions.find((o) => o.id === null);
+  $: selectedVisual = resolveOptionVisual(
+    selectedOpt,
+    $coloredFilters,
+    activeColorMap,
+    $filterIcons,
+    isPoe2,
+  );
 
-  $: filteredOptions =
+  $: matchingOptions =
     !alwaysSelect && comboboxQuery.trim()
-      ? allOptions
-          .filter((o) =>
-            o.text.toLowerCase().includes(comboboxQuery.toLowerCase().trim()),
-          )
-          .slice(0, 50)
-      : isPriceFilter
-        ? allOptions
-        : allOptions.slice(0, 50);
+      ? allOptions.filter((o) =>
+          o.text.toLowerCase().includes(comboboxQuery.toLowerCase().trim()),
+        )
+      : allOptions;
+
+  $: filteredOptions = matchingOptions.slice(0, visibleLimit);
+
+  // Reset dynamic scroll window when search query or option set changes
+  $: if (comboboxQuery !== undefined && allOptions) {
+    visibleLimit = PAGE_SIZE;
+    if (dropdownEl) dropdownEl.scrollTop = 0;
+  }
 
   // Filter label color & mod icon resolution
-  $: activeColorMap = isPoe2 ? POE2_FILTER_COLORS : POE1_FILTER_COLORS;
-  $: customFilterColor = $coloredFilters
-    ? (activeColorMap[filter.id] ??
-      activeColorMap[filter.id.toLowerCase()] ??
-      null)
-    : null;
+  $: customFilterColor = resolveHardcodedColor(
+    filter.id,
+    $coloredFilters,
+    activeColorMap,
+  );
   $: modSymbol = $filterIcons
     ? getModSymbolByFilterID(filter.id, isPoe2)
     : null;
@@ -307,18 +417,48 @@
     bModified ||
     wModified;
 
-  function selectOption(opt: FilterOptionEntry) {
-    updateField("option", opt.id);
+  function openDropdown() {
+    isComboboxOpen = true;
+    visibleLimit = PAGE_SIZE;
+    highlightedIndex = 0;
+  }
+
+  function closeDropdown() {
     isComboboxOpen = false;
-    comboboxQuery = "";
     highlightedIndex = -1;
+    visibleLimit = PAGE_SIZE;
+  }
+
+  function selectOption(opt: ResolvedFilterOption) {
+    updateField("option", opt.id);
+    closeDropdown();
+    comboboxQuery = "";
+  }
+
+  function handleDropdownScroll(e: Event) {
+    const el = e.currentTarget as HTMLUListElement;
+    if (
+      visibleLimit < matchingOptions.length &&
+      el.scrollTop + el.clientHeight >= el.scrollHeight - 48
+    ) {
+      visibleLimit = Math.min(matchingOptions.length, visibleLimit + PAGE_SIZE);
+    }
+  }
+
+  function scrollHighlightedIntoView() {
+    requestAnimationFrame(() => {
+      if (!dropdownEl || highlightedIndex < 0) return;
+      const item = dropdownEl.children[highlightedIndex] as
+        | HTMLElement
+        | undefined;
+      item?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   function handleComboboxKeyDown(e: KeyboardEvent) {
-    if (!isComboboxOpen && filteredOptions.length > 0) {
+    if (!isComboboxOpen && matchingOptions.length > 0) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        isComboboxOpen = true;
-        highlightedIndex = 0;
+        openDropdown();
         e.preventDefault();
         e.stopPropagation();
         return;
@@ -327,8 +467,7 @@
 
     if (!isComboboxOpen) {
       if (e.key === "Enter" && alwaysSelect) {
-        isComboboxOpen = true;
-        highlightedIndex = 0;
+        openDropdown();
         e.preventDefault();
         e.stopPropagation();
       } else if (e.key === "Enter") {
@@ -341,13 +480,29 @@
     if (e.key === "ArrowDown") {
       e.preventDefault();
       e.stopPropagation();
-      highlightedIndex = (highlightedIndex + 1) % filteredOptions.length;
+      const next = highlightedIndex + 1;
+      if (
+        next >= filteredOptions.length &&
+        visibleLimit < matchingOptions.length
+      ) {
+        visibleLimit = Math.min(
+          matchingOptions.length,
+          visibleLimit + PAGE_SIZE,
+        );
+      }
+      if (filteredOptions.length > 0) {
+        highlightedIndex = (highlightedIndex + 1) % filteredOptions.length;
+        scrollHighlightedIntoView();
+      }
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       e.stopPropagation();
-      highlightedIndex =
-        (highlightedIndex - 1 + filteredOptions.length) %
-        filteredOptions.length;
+      if (filteredOptions.length > 0) {
+        highlightedIndex =
+          (highlightedIndex - 1 + filteredOptions.length) %
+          filteredOptions.length;
+        scrollHighlightedIntoView();
+      }
     } else if (e.key === "Enter") {
       e.preventDefault();
       e.stopPropagation();
@@ -359,15 +514,14 @@
     } else if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
-      isComboboxOpen = false;
-      highlightedIndex = -1;
+      closeDropdown();
     }
   }
 
   function handleWindowClick(e: MouseEvent) {
     const target = e.target as HTMLElement;
     if (!target.closest(`.combobox-${filter.id}`)) {
-      isComboboxOpen = false;
+      closeDropdown();
     }
   }
 </script>
@@ -408,50 +562,75 @@
             id={`filter-${filter.id}-opt`}
             class="custom-dropdown-trigger"
             class:is-modified={optionModified}
+            style:--selected-opt-color={selectedVisual.color}
             aria-label={filter.text || filter.id}
             aria-expanded={isComboboxOpen}
             on:click={() => {
-              isComboboxOpen = !isComboboxOpen;
               if (isComboboxOpen) {
-                highlightedIndex = 0;
+                closeDropdown();
+              } else {
+                openDropdown();
               }
             }}
             on:keydown={handleComboboxKeyDown}
           >
             <span class="trigger-label">
-              {selectedOpt?.id !== null
-                ? (selectedOpt?.text ?? "Any")
-                : nullOpt?.text || "Any"}
+              {#if selectedVisual.symbol}
+                <img
+                  class="option-symbol-icon"
+                  src={selectedVisual.symbol.url}
+                  alt={selectedVisual.symbol.label}
+                />
+              {/if}
+              <span class="trigger-label-text">
+                {selectedOpt?.id !== null
+                  ? (selectedOpt?.text ?? "Any")
+                  : nullOpt?.text || "Any"}
+              </span>
             </span>
           </button>
         {:else}
-          <input
-            id={`filter-${filter.id}-opt-search`}
-            name={`filter_${filter.id}_opt_search`}
-            type="text"
-            autocomplete="off"
-            class="custom-combobox-input"
-            class:is-modified={optionModified}
-            placeholder={selectedOpt?.id !== null
-              ? (selectedOpt?.text ?? "")
-              : nullOpt?.text || "Any"}
-            value={isComboboxOpen
-              ? comboboxQuery
-              : selectedOpt?.id !== null
+          <div class="combobox-input-shell">
+            {#if !isComboboxOpen && selectedVisual.symbol}
+              <img
+                class="option-symbol-icon input-leading-symbol"
+                src={selectedVisual.symbol.url}
+                alt={selectedVisual.symbol.label}
+              />
+            {/if}
+            <input
+              id={`filter-${filter.id}-opt-search`}
+              name={`filter_${filter.id}_opt_search`}
+              type="text"
+              autocomplete="off"
+              class="custom-combobox-input"
+              class:has-leading-symbol={!isComboboxOpen &&
+                Boolean(selectedVisual.symbol)}
+              class:is-modified={optionModified}
+              style:--selected-opt-color={!isComboboxOpen
+                ? selectedVisual.color
+                : undefined}
+              placeholder={selectedOpt?.id !== null
                 ? (selectedOpt?.text ?? "")
-                : ""}
-            on:focus={() => {
-              isComboboxOpen = true;
-              highlightedIndex = 0;
-              comboboxQuery = "";
-            }}
-            on:input={(e) => {
-              isComboboxOpen = true;
-              comboboxQuery = e.currentTarget.value;
-              highlightedIndex = 0;
-            }}
-            on:keydown={handleComboboxKeyDown}
-          />
+                : nullOpt?.text || "Any"}
+              value={isComboboxOpen
+                ? comboboxQuery
+                : selectedOpt?.id !== null
+                  ? (selectedOpt?.text ?? "")
+                  : ""}
+              on:focus={() => {
+                openDropdown();
+                comboboxQuery = "";
+              }}
+              on:input={(e) => {
+                isComboboxOpen = true;
+                comboboxQuery = e.currentTarget.value;
+                visibleLimit = PAGE_SIZE;
+                highlightedIndex = 0;
+              }}
+              on:keydown={handleComboboxKeyDown}
+            />
+          </div>
         {/if}
 
         {#if optionModified}
@@ -469,27 +648,41 @@
         {/if}
 
         {#if isComboboxOpen && filteredOptions.length > 0}
-          <ul class="dropdown" on:wheel|stopPropagation>
-            {#each filteredOptions as opt, idx}
-              {@const currencyIcon =
-                isPriceFilter && opt.id
-                  ? currencyInfoById.get(opt.id)?.icon
-                  : null}
+          <ul
+            bind:this={dropdownEl}
+            class="dropdown"
+            on:scroll={handleDropdownScroll}
+            on:wheel|stopPropagation
+          >
+            {#each filteredOptions as opt, idx (opt.id ?? `__null_${idx}`)}
+              {@const optVisual = resolveOptionVisual(
+                opt,
+                $coloredFilters,
+                activeColorMap,
+                $filterIcons,
+                isPoe2,
+              )}
               <li
                 class:highlighted={highlightedIndex === idx}
                 class:selected={opt.id === value?.option ||
                   (opt.id === null && !value?.option)}
+                class:known-unique={opt.itemKind === "unique"}
+                class:known-currency={opt.itemKind === "currency"}
+                class:known-cards={opt.itemKind === "cards"}
+                style={optVisual.color
+                  ? `color: ${optVisual.color} !important;`
+                  : undefined}
                 on:mousedown|preventDefault={() => selectOption(opt)}
               >
                 <span class="dropdown-option-content">
-                  {#if currencyIcon}
+                  {#if optVisual.symbol}
                     <img
-                      class="currency-option-icon"
-                      src={currencyIcon}
-                      alt=""
+                      class="option-symbol-icon"
+                      src={optVisual.symbol.url}
+                      alt={optVisual.symbol.label}
                     />
                   {/if}
-                  <StatColorText text={opt.text} />
+                  <span class="dropdown-option-text">{opt.text}</span>
                 </span>
               </li>
             {/each}
@@ -633,10 +826,12 @@
   }
 
   .filter-symbol-icon {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
     object-fit: contain;
     flex-shrink: 0;
+    filter: drop-shadow(0 0 0.4px rgba(255, 255, 255, 1))
+      drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.6));
   }
 
   .filter-controls {
@@ -772,15 +967,14 @@
 
   input.is-modified,
   .custom-dropdown-trigger.is-modified {
-    color: #ffffff;
+    color: var(--selected-opt-color, #ffffff);
     border-color: #ffffff;
   }
 
   .custom-combobox-input.is-modified::placeholder {
-    color: #ffffff;
+    color: var(--selected-opt-color, #ffffff);
     opacity: 1;
   }
-
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -802,11 +996,31 @@
     z-index: 50;
   }
 
+  .combobox-input-shell {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
   .combobox-wrapper input,
   .combobox-wrapper .custom-dropdown-trigger {
     width: 100%;
     padding-right: 1.25rem;
     min-width: 0;
+  }
+
+  .combobox-wrapper input.has-leading-symbol {
+    padding-left: 20px;
+  }
+
+  .input-leading-symbol {
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
   }
 
   .custom-dropdown-trigger {
@@ -818,10 +1032,21 @@
   }
 
   .trigger-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     width: 100%;
+    min-width: 0;
+  }
+
+  .trigger-label-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
   }
 
   .trigger-arrow,
@@ -900,10 +1125,14 @@
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    display: flex;
+    align-items: center;
+    height: 16px;
   }
 
+  /* In <style> of src/lib/trade/components/drawer/FilterRow.svelte */
   .dropdown-option-content {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 4px;
     min-width: 0;
@@ -913,11 +1142,15 @@
     white-space: nowrap;
   }
 
-  .currency-option-icon {
+  .option-symbol-icon {
     width: 14px;
     height: 14px;
+    margin: -1px 0;
     object-fit: contain;
     flex-shrink: 0;
+    display: block;
+    filter: drop-shadow(0 0 0.4px rgba(255, 255, 255, 1))
+      drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.6));
   }
 
   .dropdown li:hover,
@@ -929,6 +1162,36 @@
   .dropdown li.selected {
     color: #ffffff !important;
     background: #000000 !important;
+  }
+
+  .dropdown li.known-unique {
+    color: #af6025 !important;
+  }
+
+  .dropdown li.known-unique:hover,
+  .dropdown li.known-unique.highlighted {
+    background: #545454 !important;
+    color: #db792f !important;
+  }
+
+  .dropdown li.known-currency {
+    color: #aa9e82 !important;
+  }
+
+  .dropdown li.known-currency:hover,
+  .dropdown li.known-currency.highlighted {
+    background: #545454 !important;
+    color: #d8c8a4 !important;
+  }
+
+  .dropdown li.known-cards {
+    color: #0eb3ff !important;
+  }
+
+  .dropdown li.known-cards:hover,
+  .dropdown li.known-cards.highlighted {
+    background: #545454 !important;
+    color: #5ccbff !important;
   }
 
   .tooltip-icon {

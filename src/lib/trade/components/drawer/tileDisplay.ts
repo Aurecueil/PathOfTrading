@@ -1,5 +1,9 @@
+import { get } from "svelte/store";
 import type { TileDisplayOptions } from "$lib/types/types";
+import type { StaticCategory } from "$lib/types/statics";
 import { POE1_TARGETS, POE2_TARGETS } from "$lib/trade/pricing";
+import { staticsPoe, staticsPoe2 } from "$lib/trade/tradeStore";
+
 export const DEFAULT_CURRENCY = "chaos";
 export const DEFAULT_SEARCH_ON_LOAD = true;
 
@@ -117,63 +121,9 @@ export function getModVisibility(
   for (const f of MOD_DISPLAY_FIELDS) out[f.key] = n[f.flag];
   return out;
 }
-export const POE1_CURRENCIES = [
-  "chaos",
-  "divine",
-  "alch",
-  "exalted",
-  "alt",
-  "mirror",
-  "chrome",
-  "blessed",
-  "fusing",
-  "jewellers",
-  "regal",
-  "vaal",
-  "chance",
-  "annul",
-  "aug",
-  "regret",
-  "scour",
-  "transmute",
-  "wisdom",
-  "portal",
-  "scrap",
-  "whetstone",
-  "gcp",
-  "bauble",
-  "offer",
-];
 
-export const POE2_CURRENCIES = [
-  "exalted",
-  "greater-exalted-orb",
-  "perfect-exalted-orb",
-  "divine",
-  "chaos",
-  "greater-chaos-orb",
-  "perfect-chaos-orb",
-  "alch",
-  "annul",
-  "regal",
-  "greater-regal-orb",
-  "perfect-regal-orb",
-  "transmute",
-  "greater-orb-of-transmutation",
-  "perfect-orb-of-transmutation",
-  "aug",
-  "greater-orb-of-augmentation",
-  "perfect-orb-of-augmentation",
-  "chance",
-  "vaal",
-  "artificers",
-  "fracturing-orb",
-  "mirror",
-  "wisdom",
-];
-
-export function getCurrencyIdsForRealm(realm: string): string[] {
-  return realm === "poe2" ? POE2_CURRENCIES : POE1_CURRENCIES;
+export function getCurrencyIdsForRealm(realm: string): readonly string[] {
+  return realm === "poe2" ? POE2_TARGETS : POE1_TARGETS;
 }
 
 export function isCurrencyValidForRealm(
@@ -183,8 +133,41 @@ export function isCurrencyValidForRealm(
   return getCurrencyIdsForRealm(realm).includes(currency);
 }
 
-/** "greater-exalted-orb" -> "Greater Exalted Orb" (fallback when the catalog has no label) */
-export function prettifyCurrencyId(id: string): string {
+function extractStaticCategories(storeVal: unknown): StaticCategory[] {
+  if (!storeVal) return [];
+  if (Array.isArray(storeVal)) return storeVal;
+  if (
+    typeof storeVal === "object" &&
+    Array.isArray((storeVal as { result?: unknown }).result)
+  ) {
+    return (storeVal as { result: StaticCategory[] }).result;
+  }
+  return [];
+}
+
+/**
+ * Resolves the localized currency name from `staticsPoe` / `staticsPoe2` based on `realm`.
+ * Falls back to title-casing the ID if the catalog has not loaded yet.
+ */
+export function prettifyCurrencyId(id: string, realm: string = "pc"): string {
+  if (!id) return "";
+
+  const storeVal = realm === "poe2" ? get(staticsPoe2) : get(staticsPoe);
+  const categories = extractStaticCategories(storeVal);
+
+  if (categories.length > 0) {
+    const prioritized = [...categories].sort((a, b) => {
+      const aIsCurr = (a?.id || "").toLowerCase() === "currency" ? 0 : 1;
+      const bIsCurr = (b?.id || "").toLowerCase() === "currency" ? 0 : 1;
+      return aIsCurr - bIsCurr;
+    });
+
+    for (const cat of prioritized) {
+      const match = cat?.entries?.find((e) => e.id === id);
+      if (match?.text) return match.text;
+    }
+  }
+
   return id
     .split("-")
     .map((p) => (p ? p[0].toUpperCase() + p.slice(1) : p))

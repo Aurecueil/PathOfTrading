@@ -1,7 +1,12 @@
 // src/lib/searchTile/categorySymbols.ts
-import { get } from "svelte/store";
+import { derived, get } from "svelte/store";
 import type { Item } from "$lib/types/tradeItem";
-import { currentLanguage } from "$lib/trade/tradeStore";
+import type { StaticCategory } from "$lib/types/statics";
+import {
+  currentLanguage,
+  staticsPoe,
+  staticsPoe2,
+} from "$lib/trade/tradeStore";
 import { resolveModKeyByName } from "$lib/trade/components/item/stats/modNameMaps";
 
 export interface CategorySymbol {
@@ -146,12 +151,6 @@ const POE1_SYMBOLS: Sym[] = [
     test: () => false,
   },
   {
-    key: "identified",
-    label: "Identified",
-    url: SYM("scroll"),
-    test: () => false,
-  },
-  {
     key: "crafted",
     label: "crafted",
     url: SYM("crafted"),
@@ -161,12 +160,6 @@ const POE1_SYMBOLS: Sym[] = [
     key: "beastiary",
     label: "Beastiary",
     url: SYM("beastiary"),
-    test: () => false,
-  },
-  {
-    key: "corrupted",
-    label: "Corrupted",
-    url: SYM("vaal"),
     test: () => false,
   },
   {
@@ -182,12 +175,6 @@ const POE1_SYMBOLS: Sym[] = [
     test: () => false,
   },
   {
-    key: "mirrored",
-    label: "Mirrored",
-    url: SYM("mirrored"),
-    test: () => false,
-  },
-  {
     key: "memory-strand",
     label: "Memory Strand",
     url: SYM("memory-icon"),
@@ -197,18 +184,6 @@ const POE1_SYMBOLS: Sym[] = [
     key: "intangibility",
     label: "Intangibility",
     url: SYM("intangibility-icon"),
-    test: () => false,
-  },
-  {
-    key: "map",
-    label: "Map",
-    url: SYM("map"),
-    test: () => false,
-  },
-  {
-    key: "lock",
-    label: "Forseeing",
-    url: SYM("lock"),
     test: () => false,
   },
   {
@@ -266,24 +241,6 @@ const POE1_SYMBOLS: Sym[] = [
     test: () => false,
   },
   {
-    key: "blighted",
-    label: "blighted",
-    url: SYM("blighted"),
-    test: () => false,
-  },
-  {
-    key: "blightravaged",
-    label: "blightravaged",
-    url: SYM("blightravaged"),
-    test: () => false,
-  },
-  {
-    key: "valdo",
-    label: "valdo",
-    url: SYM("valdo"),
-    test: () => false,
-  },
-  {
     key: "ultimatum",
     label: "inscribed_ultimatum",
     url: SYM("inscribed_ultimatum"),
@@ -296,27 +253,21 @@ const POE1_SYMBOLS: Sym[] = [
     test: () => false,
   },
   {
-    key: "blueprint",
-    label: "blueprint",
-    url: SYM("blueprint"),
+    key: "vaalgem",
+    label: "vaalgem",
+    url: SYM("vaalgem"),
     test: () => false,
   },
   {
-    key: "scrap",
-    label: "scrap",
-    url: SYM("scrap"),
+    key: "rgem",
+    label: "rgem",
+    url: SYM("rgem"),
     test: () => false,
   },
   {
-    key: "wheatstone",
-    label: "wheatstone",
-    url: SYM("wheatstone"),
-    test: () => false,
-  },
-  {
-    key: "jeweller",
-    label: "jeweller",
-    url: SYM("jeweller"),
+    key: "transgem",
+    label: "transgem",
+    url: SYM("transgem"),
     test: () => false,
   },
 ];
@@ -329,7 +280,7 @@ const POE2_SYMBOLS: Sym[] = [
     test: (i) => Boolean(i.desecrated),
   },
   {
-    key: "vaal",
+    key: "mutated",
     label: "Mutated",
     url: SYM("vaal-symbol"),
     test: (i) => Boolean(i.mutated),
@@ -371,57 +322,9 @@ const POE2_SYMBOLS: Sym[] = [
     test: () => false,
   },
   {
-    key: "map2",
-    label: "Map2",
-    url: SYM("map2"),
-    test: () => false,
-  },
-  {
-    key: "identified",
-    label: "Identified",
-    url: SYM("identified"),
-    test: () => false,
-  },
-  {
     key: "crafted",
     label: "crafted",
     url: SYM("crafted"),
-    test: () => false,
-  },
-  {
-    key: "corrupted",
-    label: "Corrupted",
-    url: SYM("vaal"),
-    test: () => false,
-  },
-  {
-    key: "mirrored",
-    label: "Mirrored",
-    url: SYM("mirrored"),
-    test: () => false,
-  },
-  {
-    key: "fractured",
-    label: "Fractured",
-    url: SYM("fractured-symbol"),
-    test: (i) => Boolean(i.fractured),
-  },
-  {
-    key: "lock",
-    label: "Forseeing",
-    url: SYM("lock"),
-    test: () => false,
-  },
-  {
-    key: "cultivated",
-    label: "cultivated",
-    url: SYM("cultivated"),
-    test: () => false,
-  },
-  {
-    key: "sanct",
-    label: "sanct",
-    url: SYM("sanct"),
     test: () => false,
   },
   {
@@ -442,38 +345,107 @@ const POE2_SYMBOLS: Sym[] = [
     url: SYM("desecrated-symbol"),
     test: () => false,
   },
+  {
+    key: "inscribed_ultimatum2",
+    label: "inscribed_ultimatum2",
+    url: SYM("inscribed_ultimatum2"),
+    test: () => false,
+  },
+  {
+    key: "barya",
+    label: "barya",
+    url: SYM("barya"),
+    test: () => false,
+  },
 ];
 
-const POE1_SYMBOL_BY_KEY = new Map<string, CategorySymbol>(
-  POE1_SYMBOLS.map(({ key, label, url }) => [key, { key, label, url }]),
+function extractStaticCategories(storeVal: unknown): StaticCategory[] {
+  if (!storeVal) return [];
+  if (Array.isArray(storeVal)) return storeVal;
+  if (
+    typeof storeVal === "object" &&
+    Array.isArray((storeVal as { result?: unknown }).result)
+  ) {
+    return (storeVal as { result: StaticCategory[] }).result;
+  }
+  return [];
+}
+
+function resolveStaticImageUrl(img?: string | null): string | null {
+  if (!img) return null;
+  if (
+    img.startsWith("http://") ||
+    img.startsWith("https://") ||
+    img.startsWith("data:") ||
+    img.startsWith("blob:")
+  ) {
+    return img;
+  }
+  return `https://web.poecdn.com${img.startsWith("/") ? "" : "/"}${img}`;
+}
+
+function buildSymbolMap(
+  baseSymbols: Sym[],
+  staticStoreVal: unknown,
+): Map<string, CategorySymbol> {
+  const map = new Map<string, CategorySymbol>(
+    baseSymbols.map(({ key, label, url }) => [key, { key, label, url }]),
+  );
+
+  const categories = extractStaticCategories(staticStoreVal);
+  for (const category of categories) {
+    if (!category?.entries) continue;
+
+    for (const entry of category.entries) {
+      if (!entry?.id) continue;
+      const url = resolveStaticImageUrl(entry.image);
+      if (!url) continue;
+
+      const normalizedKey = entry.id.trim().toLowerCase();
+      if (!map.has(normalizedKey)) {
+        map.set(normalizedKey, {
+          key: entry.id,
+          label: entry.text || entry.id,
+          url,
+        });
+      }
+    }
+  }
+
+  return map;
+}
+
+const poe1SymbolByKeyStore = derived(staticsPoe, ($staticsPoe) =>
+  buildSymbolMap(POE1_SYMBOLS, $staticsPoe),
 );
 
-const POE2_SYMBOL_BY_KEY = new Map<string, CategorySymbol>(
-  POE2_SYMBOLS.map(({ key, label, url }) => [key, { key, label, url }]),
+const poe2SymbolByKeyStore = derived(staticsPoe2, ($staticsPoe2) =>
+  buildSymbolMap(POE2_SYMBOLS, $staticsPoe2),
 );
 
 const POE1_FILTER_ID_TO_KEY: Record<string, string> = {
-  identified: "identified",
-  unidentified_tier: "identified",
-  searing_item: "searing",
-  tangled_item: "tangled",
-  veiled: "veiled",
-  fractured: "fractured",
-  synthesised_item: "synthesis",
-  replica: "replica",
-  mutated: "breach",
-  vestigial: "vestigial",
+  //weapon
+  weapon_filters: "whetstone",
 
-  crafted: "crafted",
-  // vestigial: "beastiary",
-  corrupted: "corrupted",
-  twice_corrupted: "corrupted",
-  gem_imbued: "imbued",
-  mirrored: "mirrored",
-  memory_level: "memory-strand",
-  intangibility: "intangibility",
-  map_tier: "map",
-  foreseeing: "lock",
+  // armour
+  armour_filters: "scrap",
+
+  // socket
+  socket_filters: "chrome",
+
+  sockets: "jewellers",
+  links: "fusing",
+
+  // map
+  map_filters: "map-tier-16",
+
+  map_tier: "map-tier-16",
+  map_blighted: "blighted-map-tier-16",
+  map_uberblighted: "blight-ravaged-map-tier-16",
+  map_completion_reward: "valdo-map",
+
+  // heist
+  heist_filters: "rogues-marker",
 
   heist_agility: "agility",
   heist_counter_thaumaturgy: "thaumaturgy",
@@ -485,33 +457,65 @@ const POE1_FILTER_ID_TO_KEY: Record<string, string> = {
   heist_brute_force: "force",
   heist_deception: "deception",
 
-  map_blighted: "blighted",
-  map_uberblighted: "blightravaged",
-  map_completion_reward: "valdo",
-
-  weapon_filters: "wheatstone",
-  socket_filters: "jeweller",
-  armour_filters: "scrap",
+  //sanctum
   sanctum_filters: "sanctum",
+
+  //ultimatum
   ultimatum_filters: "ultimatum",
-  heist_filters: "blueprint",
-  map_filters: "map",
+
+  // misc
+  gem_level: "rgem",
+  gem_transfigured: "transgem",
+  gem_vaal: "vaalgem",
+
+  identified: "wisdom",
+  unidentified_tier: "wisdom",
+
+  searing_item: "searing",
+  tangled_item: "tangled",
+
+  veiled: "veiled",
+  fractured: "fractured",
+  synthesised_item: "synthesis",
+  replica: "replica",
+  mutated: "breach",
+  vestigial: "vestigial",
+  crafted: "crafted",
+  // vestigial: "beastiary",
+  corrupted: "vaal",
+  twice_corrupted: "vaal",
+  gem_imbued: "imbued",
+  mirrored: "mirror",
+  memory_level: "memory-strand",
+  intangibility: "intangibility",
+  foreseeing: "hinekoras-lock",
 };
 
 const POE2_FILTER_ID_TO_KEY: Record<string, string> = {
-  identified: "identified",
-  unidentified_tier: "identified",
+  identified: "wisdom",
+  unidentified_tier: "wisdom",
   veiled: "desecrated",
-  fractured: "fractured",
-  mutated: "cultivated",
+  fractured: "fracturing-orb",
+  mutated: "vaal-cultivation-orb",
 
   crafted: "crafted",
-  corrupted: "corrupted",
-  twice_corrupted: "corrupted",
-  mirrored: "mirrored",
-  map_tier: "map2",
-  foreseeing: "lock",
-  sanctified: "sanct",
+  corrupted: "vaal",
+  twice_corrupted: "vaal",
+  mirrored: "mirror",
+  map_tier: "waystone-15",
+  foreseeing: "hinekoras-lock",
+  sanctified: "omen-of-sanctification",
+
+  gem_level: "uncut-skill-gem-20",
+  gem_sockets: "perfect-jewellers-orb",
+  sanctum_gold: "barya",
+  rune_sockets: "artificers",
+  total_augment_sockets: "artificers",
+  ultimatum_hint: "inscribed_ultimatum2",
+
+  cowardly: "cowardly-fate",
+  victorious: "victorious-fate",
+  deadly: "deadly-fate",
 };
 
 export function getModSymbolByName(
@@ -523,9 +527,8 @@ export function getModSymbolByName(
   const normalized = name.trim().toLowerCase();
   const key = resolveModKeyByName(normalized, isPoe2, lang);
   if (!key) return null;
-  return (
-    (isPoe2 ? POE2_SYMBOL_BY_KEY.get(key) : POE1_SYMBOL_BY_KEY.get(key)) ?? null
-  );
+  const byKey = get(isPoe2 ? poe2SymbolByKeyStore : poe1SymbolByKeyStore);
+  return byKey.get(key) ?? null;
 }
 
 export function getModSymbolByFilterID(
@@ -536,7 +539,7 @@ export function getModSymbolByFilterID(
   const normalized = filterId.trim().toLowerCase();
   const stripped = normalized.replace(/_(item|mod|mods)$/, "");
   const map = isPoe2 ? POE2_FILTER_ID_TO_KEY : POE1_FILTER_ID_TO_KEY;
-  const byKey = isPoe2 ? POE2_SYMBOL_BY_KEY : POE1_SYMBOL_BY_KEY;
+  const byKey = get(isPoe2 ? poe2SymbolByKeyStore : poe1SymbolByKeyStore);
 
   const key = map[normalized] ?? map[stripped] ?? stripped;
   return byKey.get(key) ?? null;

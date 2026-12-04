@@ -28,8 +28,6 @@
     statsPoe,
     statsPoe2,
     leaguesAll,
-    staticsPoe,
-    staticsPoe2,
     currentLanguage,
     isLoading,
     initItemData,
@@ -81,8 +79,27 @@
   // Top bar custom dropdown state ("realm" | "league" | "status" | null)
   let openTopDropdown: "realm" | "league" | "status" | null = null;
 
+  const DRAWER_WIDTH_STORAGE_KEY = "poe_trade_filter_drawer_width";
+  const DEFAULT_DRAWER_WIDTH = 720;
+
+  function loadSavedDrawerWidth(): number {
+    if (typeof window === "undefined") return DEFAULT_DRAWER_WIDTH;
+    try {
+      const raw = window.localStorage.getItem(DRAWER_WIDTH_STORAGE_KEY);
+      if (raw !== null) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed >= 460) {
+          return Math.min(window.innerWidth - 60, parsed);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return DEFAULT_DRAWER_WIDTH;
+  }
+
   // Drawer Width & Resize state
-  let drawerWidth: number = 720;
+  let drawerWidth: number = loadSavedDrawerWidth();
   let isResizing: boolean = false;
 
   // Title inline editing
@@ -166,10 +183,6 @@
   $: currentStatCatalog = extractArray<StatGroupType>(
     realm === "poe2" ? $statsPoe2 : $statsPoe,
   );
-  $: currentStaticCatalog = extractArray<any>(
-    realm === "poe2" ? $staticsPoe2 : $staticsPoe,
-  );
-
   $: rawLeagues = extractArray<League>($leaguesAll);
 
   $: availableLeagues = rawLeagues.filter(
@@ -257,8 +270,7 @@
                     (c) => c.entries || [],
                   );
             const matchedUnique = targetEntries.find(
-              (e) =>
-                Boolean(e.flags?.unique) && e.name === selectedItem!.name,
+              (e) => Boolean(e.flags?.unique) && e.name === selectedItem!.name,
             );
             if (matchedUnique) {
               selectedItem = matchedUnique;
@@ -616,9 +628,18 @@
   }
 
   function stopResize() {
+    if (!isResizing) return;
     isResizing = false;
     window.removeEventListener("pointermove", handleResize);
     window.removeEventListener("pointerup", stopResize);
+    try {
+      window.localStorage.setItem(
+        DRAWER_WIDTH_STORAGE_KEY,
+        String(Math.round(drawerWidth)),
+      );
+    } catch {
+      // Ignore storage access errors
+    }
   }
 
   function handleFilterChange(
@@ -753,6 +774,10 @@
 
   onDestroy(() => {
     clearTimeout(autoSaveTimeout);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("pointermove", handleResize);
+      window.removeEventListener("pointerup", stopResize);
+    }
   });
 
   function handleWindowClick(e: MouseEvent) {
@@ -974,39 +999,40 @@
       </div>
 
       <div class="main-columns">
-        <div class="groups-section">
-          <div class="filter-groups">
-            {#each renderedFilterGroups as group (group.id)}
-              <FilterGroup
-                {group}
-                {realm}
-                values={filterValues[group.id] || {}}
-                collapsed={groupCollapsed[group.id] ?? true}
-                {uniqueItems}
-                staticCatalog={currentStaticCatalog}
-                on:toggle={() => {
-                  groupCollapsed[group.id] = !groupCollapsed[group.id];
-                  groupCollapsed = { ...groupCollapsed };
-                }}
-                on:change={(e) =>
-                  handleFilterChange(
-                    group.id,
-                    e.detail.filterId,
-                    e.detail.field,
-                    e.detail.value,
-                  )}
-              />
-            {/each}
+        <div class="left-column">
+          <div class="groups-section">
+            <div class="filter-groups">
+              {#each renderedFilterGroups as group (group.id)}
+                <FilterGroup
+                  {group}
+                  {realm}
+                  values={filterValues[group.id] || {}}
+                  collapsed={groupCollapsed[group.id] ?? true}
+                  {uniqueItems}
+                  on:toggle={() => {
+                    groupCollapsed[group.id] = !groupCollapsed[group.id];
+                    groupCollapsed = { ...groupCollapsed };
+                  }}
+                  on:change={(e) =>
+                    handleFilterChange(
+                      group.id,
+                      e.detail.filterId,
+                      e.detail.field,
+                      e.detail.value,
+                    )}
+                />
+              {/each}
+            </div>
           </div>
+          <DisplayOptionsGroup
+            bind:displayOptions
+            bind:currency
+            bind:searchOnLoad
+            {realm}
+            on:change={autoSave}
+          />
         </div>
-        <DisplayOptionsGroup
-          bind:displayOptions
-          bind:currency
-          bind:searchOnLoad
-          {realm}
-          staticCatalog={currentStaticCatalog}
-          on:change={autoSave}
-        />
+
         <StatGroupsSection
           bind:statGroups
           bind:isAddGroupMenuOpen
@@ -1269,7 +1295,7 @@
 
   .filter-groups :global(.is-modified),
   .filter-groups :global([data-modified="true"]) {
-    color: #ffffff !important;
+    color: var(--selected-opt-color, #ffffff) !important;
     border-color: #ffffff !important;
   }
 
@@ -1389,7 +1415,12 @@
     border-color: #ffffff !important;
     color: #ffffff !important;
   }
-
+  .left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
   .loading-banner {
     display: flex;
     align-items: center;
