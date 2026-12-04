@@ -6,10 +6,20 @@
 - added color coding and icons to filters section
   - icons and colors can be independently disabled.
   - neither is editable
+
+  <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/filters.webp" alt="filters" width="400" />
+
 - special mods now gets icons to indicate them
   - special mods refers to eg. influenced mods, delve mods, desecrated mods and otherwordly mods
   - this can be disabled, but icons cannot be altered
+
+  <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/mod_icons_poe.webp" alt="poe_mods_icons" width="400" />
+  <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/mod_icons_poe2.webp" alt="poe2_mods_icons" width="400" />
+
 - poe1 items that grant gems (skills and supports) now have working tooltips
+
+  <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/gems.webp" alt="gems" width="400" />
+
 - fixed extraction of sort value for mixed search
 - VPN warning
 
