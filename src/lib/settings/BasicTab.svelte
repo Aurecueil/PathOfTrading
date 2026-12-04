@@ -6,6 +6,9 @@
     isLoading,
     displayTiers,
     displayRune,
+    displaySpecialModIcons,
+    coloredFilters,
+    filterIcons,
     showTooltips,
     compactMercenaryDisplay,
     tpHotkey,
@@ -21,7 +24,6 @@
     maskShaperBgWithCdnAlpha,
     enableShaperEffect,
   } from "$lib/trade/tradeStore";
-  // Adjust this import path to wherever your fetchCdnImage file is located:
   import {
     getCacheStats,
     clearAllCaches,
@@ -34,9 +36,7 @@
   import { telemetryLevel, setTelemetryLevel } from "$lib/project/telemetry";
 
   const DEFAULT_HOTKEY = "CommandOrControl+Shift+T";
-  let customFileName = $derived(
-    ($liveSoundCustomData ?? "").split(/[\\/]/).pop() ?? "",
-  );
+
   let {
     onStatus,
     isDraggingOpacity = $bindable(false),
@@ -74,12 +74,15 @@
   let clearingCache = $state(false);
 
   let fileInput: HTMLInputElement | undefined = $state();
+  let soundFileInput: HTMLInputElement | undefined = $state();
+
   function handleTelemetryChange(e: Event) {
     const value = (e.currentTarget as HTMLSelectElement).value;
     if (value !== "0" && value !== "1") return;
     setTelemetryLevel(value === "1" ? 1 : 0);
     onStatus(`Telemetry set to ${value === "1" ? "Basic" : "None"}`);
   }
+
   function formatHotkeyDisplay(accel: string): string {
     if (!accel) return "";
     return accel
@@ -219,7 +222,6 @@
       lastSegment,
     );
 
-    // Wait until a non-modifier key has been included in the chord
     if (!hasMainKey) return;
 
     const targetHotkey = pendingBackendHotkey;
@@ -278,8 +280,6 @@
     onStatus("Background image cleared");
   }
 
-  let soundFileInput: HTMLInputElement | undefined = $state();
-
   function handleSoundFileSelect(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -291,9 +291,6 @@
     }
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        liveSoundCustomData.set(reader.result);
-      }
       if (typeof reader.result === "string") {
         liveSoundCustomData.set(reader.result);
         liveSoundCustomName.set(file.name);
@@ -310,10 +307,11 @@
     liveSoundCustomName.set("");
     onStatus("Live blip reset to default");
   }
+
   function clampGain(e: Event) {
     const el = e.currentTarget as HTMLInputElement;
     let v = parseFloat(el.value.replace(",", "."));
-    if (!Number.isFinite(v)) v = $liveSoundGainDb; // invalid input: keep previous value
+    if (!Number.isFinite(v)) v = $liveSoundGainDb;
     v = Math.min(96, Math.max(-96, v));
     liveSoundGainDb.set(v);
     el.value = String(v);
@@ -324,295 +322,385 @@
   }
 </script>
 
-<!-- Checkboxes -->
-<label class="pb-check">
-  <input type="checkbox" bind:checked={$displayTiers} />
-  <span class="pb-box"></span>
-  <span class="pb-check-text">Always display modifier tiers</span>
-</label>
+<div class="st-sections">
+  <!-- 1. Display -->
+  <div class="st-section">
+    <h3 class="st-section-title">Display</h3>
 
-<!-- Inverted: checked = hide socketable modifiers = displayRune false -->
-<label class="pb-check">
-  <input
-    type="checkbox"
-    checked={!$displayRune}
-    onchange={(e) => displayRune.set(!e.currentTarget.checked)}
-  />
-  <span class="pb-box"></span>
-  <span class="pb-check-text">Hide socketable modifiers</span>
-</label>
+    <div class="st-check-list">
+      <label class="pb-check">
+        <input type="checkbox" bind:checked={$displayTiers} />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Always display modifier tiers</span>
+      </label>
 
-<label class="pb-check">
-  <input type="checkbox" bind:checked={$showTooltips} />
-  <span class="pb-box"></span>
-  <span class="pb-check-text">Show tooltips</span>
-</label>
+      <label class="pb-check">
+        <input type="checkbox" bind:checked={$displaySpecialModIcons} />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Non-rollable mod icons</span>
+      </label>
 
-<label class="pb-check">
-  <input type="checkbox" bind:checked={$compactMercenaryDisplay} />
-  <span class="pb-box"></span>
-  <span class="pb-check-text">Compact mercenary display</span>
-</label>
-<label class="pb-check">
-  <input type="checkbox" bind:checked={$liveSoundEnabled} />
-  <span class="pb-box"></span>
-  <span class="pb-check-text">Livesearch blip</span>
-</label>
-<label class="pb-check">
-  <input
-    type="checkbox"
-    bind:checked={() => !$doubleTitle, (v) => ($doubleTitle = !v)}
-  />
-  <span class="pb-box"></span>
-  <span class="pb-check-text">Compact Item Names</span>
-</label>
-
-<label class="pb-check">
-  <input type="checkbox" bind:checked={$enableShaperEffect} />
-  <span class="pb-box"></span>
-  <span class="pb-check-text">Animate Shaper BG</span>
-</label>
-
-{#if $enableShaperEffect}
-  <!-- Inverted: checked = fill Shaper BG = maskShaperBgWithCdnAlpha false -->
-  <label class="pb-check">
-    <input
-      type="checkbox"
-      checked={!$maskShaperBgWithCdnAlpha}
-      onchange={(e) => maskShaperBgWithCdnAlpha.set(!e.currentTarget.checked)}
-    />
-    <span class="pb-box"></span>
-    <span class="pb-check-text">Fill Shaper BG</span>
-  </label>
-{/if}
-
-<div class="st-form-grid">
-  <div class="st-grid-row">
-    <label class="pb-check-text" for="telemetry-select">Frame Style</label>
-    <div class="st-col-control">
-      <select id="telemetry-select" class="st-select" bind:value={$styleType}>
-        <option value={null} disabled hidden></option>
-        <option value={0}>Simple</option>
-        <option value={1}>Styled</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- Language -->
-  <div class="st-grid-row">
-    <label class="pb-check-text" for="language-select">Language</label>
-    <div class="st-col-control">
-      <select
-        id="language-select"
-        class="st-select"
-        bind:value={selected}
-        disabled={saving || $isLoading}
-      >
-        {#each languages as lang}
-          <option value={lang.code}>{lang.label}</option>
-        {/each}
-      </select>
-      <button
-        type="button"
-        class="st-btn primary"
-        onclick={confirm}
-        disabled={saving || $isLoading || selected === saved}
-      >
-        {saving || $isLoading ? "Updating…" : "Confirm"}
-      </button>
-    </div>
-  </div>
-
-  <!-- Telemetry -->
-  <div class="st-grid-row">
-    <label class="pb-check-text" for="telemetry-select">Telemetry</label>
-    <div class="st-col-control">
-      <select
-        id="telemetry-select"
-        class="st-select"
-        value={$telemetryLevel === null ? "" : String($telemetryLevel)}
-        onchange={handleTelemetryChange}
-      >
-        <option value="" disabled hidden></option>
-        <option value="0">None</option>
-        <option value="1">Basic</option>
-      </select>
-    </div>
-  </div>
-  <!-- Teleport Hotkey -->
-  <div class="st-grid-row">
-    <label class="pb-check-text" for="tp-hotkey-box">Teleport Hotkey</label>
-    <div class="st-col-control">
-      <button
-        id="tp-hotkey-box"
-        type="button"
-        class="st-select st-hotkey-box"
-        class:recording={recordingHotkey}
-        onclick={startRecordingHotkey}
-        onblur={cancelRecordingHotkey}
-        onkeydown={handleHotkeyKeydown}
-        onkeyup={handleHotkeyKeyup}
-        disabled={savingHotkey}
-        title="Click and press keys to bind shortcut"
-      >
-        {#if recordingHotkey}
-          {pendingBackendHotkey
-            ? formatHotkeyDisplay(pendingBackendHotkey)
-            : "Press keys…"}
-        {:else}
-          {formatHotkeyDisplay($tpHotkey)}
-        {/if}
-      </button>
-      <button
-        type="button"
-        class="st-btn"
-        onclick={resetHotkey}
-        disabled={savingHotkey || $tpHotkey === DEFAULT_HOTKEY}
-      >
-        Reset
-      </button>
-    </div>
-  </div>
-  <!-- Live search blip -->
-  <div class="st-grid-row">
-    <span class="pb-check-text">Livesearch Blip</span>
-    <div class="st-col-control">
-      <input
-        bind:this={soundFileInput}
-        type="file"
-        accept="audio/*"
-        style="display: none;"
-        onchange={handleSoundFileSelect}
-      />
-      <span class="pb-check-text st-file-name" title={$liveSoundCustomName}>
-        {$liveSoundCustomData
-          ? $liveSoundCustomName || "Custom file"
-          : "Default Bip"}
-      </span>
-      <button
-        type="button"
-        class="st-btn"
-        onclick={() => soundFileInput?.click()}
-      >
-        Select…
-      </button>
-      {#if $liveSoundCustomData}
-        <button type="button" class="st-btn" onclick={resetLiveSound}
-          >Reset</button
-        >
-      {/if}
-      <button type="button" class="st-btn" onclick={previewLiveBlip}>
-        ▶ Preview
-      </button>
-      <button
-        type="button"
-        class="st-btn"
-        onclick={stopLiveBlips}
-        disabled={!$livePreviewPlaying}
-      >
-        ■ Stop
-      </button>
-    </div>
-  </div>
-  <div class="st-grid-row">
-    <label class="pb-check-text" for="blip-gain-input">Blip Gain</label>
-    <div class="st-col-control">
-      <input
-        id="blip-gain-input"
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        class="st-select st-db-input"
-        value={$liveSoundGainDb}
-        onchange={clampGain}
-        onkeydown={gainKeydown}
-      />
-      <span class="pb-check-text">dB</span>
-    </div>
-  </div>
-  <!-- Background Image -->
-  <div class="st-grid-row st-align-top">
-    <span class="pb-check-text st-label-pad">Background Image</span>
-    <div class="st-col-stack">
-      <div class="st-col-control">
+      <!-- Inverted: checked = hide socketable modifiers = displayRune false -->
+      <label class="pb-check">
         <input
-          bind:this={fileInput}
-          type="file"
-          accept="image/*"
-          style="display: none;"
-          onchange={handleBgFileSelect}
+          type="checkbox"
+          checked={!$displayRune}
+          onchange={(e) => displayRune.set(!e.currentTarget.checked)}
         />
-        <button type="button" class="st-btn" onclick={() => fileInput?.click()}>
-          {$canvasBgPath ? "Change Image" : "Select Image"}
-        </button>
-        {#if $canvasBgPath}
-          <button type="button" class="st-btn" onclick={clearBgImage}>
-            Clear
-          </button>
-        {/if}
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Hide socketable modifiers</span>
+      </label>
+
+      <label class="pb-check">
+        <input
+          type="checkbox"
+          bind:checked={() => !$doubleTitle, (v) => ($doubleTitle = !v)}
+        />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Compact Item Names</span>
+      </label>
+
+      <label class="pb-check">
+        <input type="checkbox" bind:checked={$compactMercenaryDisplay} />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Compact mercenary display</span>
+      </label>
+
+      <label class="pb-check">
+        <input type="checkbox" bind:checked={$showTooltips} />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Show tooltips</span>
+      </label>
+
+      <label class="pb-check">
+        <input type="checkbox" bind:checked={$enableShaperEffect} />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Animate Shaper BG</span>
+      </label>
+
+      {#if $enableShaperEffect}
+        <!-- Inverted: checked = fill Shaper BG = maskShaperBgWithCdnAlpha false -->
+        <label class="pb-check">
+          <input
+            type="checkbox"
+            checked={!$maskShaperBgWithCdnAlpha}
+            onchange={(e) =>
+              maskShaperBgWithCdnAlpha.set(!e.currentTarget.checked)}
+          />
+          <span class="pb-box"></span>
+          <span class="pb-check-text">Fill Shaper BG</span>
+        </label>
+      {/if}
+    </div>
+
+    <div class="st-form-grid">
+      <div class="st-grid-row">
+        <label class="pb-check-text" for="frame-style-select">
+          Frame Style
+        </label>
+        <div class="st-col-control">
+          <select
+            id="frame-style-select"
+            class="st-select"
+            bind:value={$styleType}
+          >
+            <option value={null} disabled hidden></option>
+            <option value={0}>Simple</option>
+            <option value={1}>Styled</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Appearance -->
+  <div class="st-section">
+    <h3 class="st-section-title">Appearance</h3>
+
+    <div class="st-check-list">
+      <label class="pb-check">
+        <input type="checkbox" bind:checked={$filterIcons} />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Icons next to filter names</span>
+      </label>
+
+      <label class="pb-check">
+        <input type="checkbox" bind:checked={$coloredFilters} />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Color-coded filter names</span>
+      </label>
+    </div>
+
+    <div class="st-form-grid">
+      <div class="st-grid-row st-align-top">
+        <span class="pb-check-text st-label-pad">Background Image</span>
+        <div class="st-col-stack">
+          <div class="st-col-control">
+            <input
+              bind:this={fileInput}
+              type="file"
+              accept="image/*"
+              style="display: none;"
+              onchange={handleBgFileSelect}
+            />
+            <button
+              type="button"
+              class="st-btn"
+              onclick={() => fileInput?.click()}
+            >
+              {$canvasBgPath ? "Change Image" : "Select Image"}
+            </button>
+            {#if $canvasBgPath}
+              <button type="button" class="st-btn" onclick={clearBgImage}>
+                Clear
+              </button>
+            {/if}
+          </div>
+
+          {#if $canvasBgPath}
+            <div class="st-bg-preview-wrap">
+              <img
+                src={$canvasBgPath}
+                alt="Background preview"
+                class="st-bg-preview"
+              />
+            </div>
+          {/if}
+        </div>
       </div>
 
-      {#if $canvasBgPath}
-        <div class="st-bg-preview-wrap">
-          <img
-            src={$canvasBgPath}
-            alt="Background preview"
-            class="st-bg-preview"
+      <div class="st-grid-row">
+        <label class="pb-check-text" for="bg-opacity-slider">
+          Background Opacity
+        </label>
+        <div class="st-col-control">
+          <input
+            id="bg-opacity-slider"
+            type="range"
+            class="st-slider"
+            min="0"
+            max="1"
+            step="0.01"
+            bind:value={$canvasBgOpacity}
+            onpointerdown={() => setSliderHolding(true)}
+            onpointerup={() => setSliderHolding(false)}
+            onpointercancel={() => setSliderHolding(false)}
+            onkeydown={() => setSliderHolding(true)}
+            onkeyup={() => setSliderHolding(false)}
+            onblur={() => setSliderHolding(false)}
           />
+          <span class="pb-check-text st-slider-val">
+            {Math.round($canvasBgOpacity * 100)}%
+          </span>
         </div>
-      {/if}
+      </div>
     </div>
   </div>
 
-  <!-- Background Opacity -->
-  <div class="st-grid-row">
-    <label class="pb-check-text" for="bg-opacity-slider">
-      Background Opacity
-    </label>
-    <div class="st-col-control">
-      <input
-        id="bg-opacity-slider"
-        type="range"
-        class="st-slider"
-        min="0"
-        max="1"
-        step="0.01"
-        bind:value={$canvasBgOpacity}
-        onpointerdown={() => setSliderHolding(true)}
-        onpointerup={() => setSliderHolding(false)}
-        onpointercancel={() => setSliderHolding(false)}
-        onkeydown={() => setSliderHolding(true)}
-        onkeyup={() => setSliderHolding(false)}
-        onblur={() => setSliderHolding(false)}
-      />
-      <span class="pb-check-text st-slider-val">
-        {Math.round($canvasBgOpacity * 100)}%
+  <!-- 3. Live Search -->
+  <div class="st-section">
+    <h3 class="st-section-title">Live Search</h3>
+
+    <div class="st-check-list">
+      <label class="pb-check">
+        <input type="checkbox" bind:checked={$liveSoundEnabled} />
+        <span class="pb-box"></span>
+        <span class="pb-check-text">Livesearch blip</span>
+      </label>
+    </div>
+
+    <div class="st-form-grid">
+      <div class="st-grid-row">
+        <span class="pb-check-text">Livesearch Blip</span>
+        <div class="st-col-control">
+          <input
+            bind:this={soundFileInput}
+            type="file"
+            accept="audio/*"
+            style="display: none;"
+            onchange={handleSoundFileSelect}
+          />
+          <span class="pb-check-text st-file-name" title={$liveSoundCustomName}>
+            {$liveSoundCustomData
+              ? $liveSoundCustomName || "Custom file"
+              : "Default Bip"}
+          </span>
+          <button
+            type="button"
+            class="st-btn"
+            onclick={() => soundFileInput?.click()}
+          >
+            Select…
+          </button>
+          {#if $liveSoundCustomData}
+            <button type="button" class="st-btn" onclick={resetLiveSound}>
+              Reset
+            </button>
+          {/if}
+          <button type="button" class="st-btn" onclick={previewLiveBlip}>
+            ▶ Preview
+          </button>
+          <button
+            type="button"
+            class="st-btn"
+            onclick={stopLiveBlips}
+            disabled={!$livePreviewPlaying}
+          >
+            ■ Stop
+          </button>
+        </div>
+      </div>
+
+      <div class="st-grid-row">
+        <label class="pb-check-text" for="blip-gain-input">Blip Gain</label>
+        <div class="st-col-control">
+          <input
+            id="blip-gain-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            class="st-select st-db-input"
+            value={$liveSoundGainDb}
+            onchange={clampGain}
+            onkeydown={gainKeydown}
+          />
+          <span class="pb-check-text">dB</span>
+        </div>
+      </div>
+
+      <div class="st-grid-row">
+        <label class="pb-check-text" for="tp-hotkey-box">Teleport Hotkey</label>
+        <div class="st-col-control">
+          <button
+            id="tp-hotkey-box"
+            type="button"
+            class="st-select st-hotkey-box"
+            class:recording={recordingHotkey}
+            onclick={startRecordingHotkey}
+            onblur={cancelRecordingHotkey}
+            onkeydown={handleHotkeyKeydown}
+            onkeyup={handleHotkeyKeyup}
+            disabled={savingHotkey}
+            title="Click and press keys to bind shortcut"
+          >
+            {#if recordingHotkey}
+              {pendingBackendHotkey
+                ? formatHotkeyDisplay(pendingBackendHotkey)
+                : "Press keys…"}
+            {:else}
+              {formatHotkeyDisplay($tpHotkey)}
+            {/if}
+          </button>
+          <button
+            type="button"
+            class="st-btn"
+            onclick={resetHotkey}
+            disabled={savingHotkey || $tpHotkey === DEFAULT_HOTKEY}
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. System -->
+  <div class="st-section">
+    <h3 class="st-section-title">System</h3>
+
+    <div class="st-form-grid">
+      <div class="st-grid-row">
+        <label class="pb-check-text" for="telemetry-select">Telemetry</label>
+        <div class="st-col-control">
+          <select
+            id="telemetry-select"
+            class="st-select"
+            value={$telemetryLevel === null ? "" : String($telemetryLevel)}
+            onchange={handleTelemetryChange}
+          >
+            <option value="" disabled hidden></option>
+            <option value="0">None</option>
+            <option value="1">Basic</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="st-grid-row">
+        <label class="pb-check-text" for="language-select">Language</label>
+        <div class="st-col-control">
+          <select
+            id="language-select"
+            class="st-select"
+            bind:value={selected}
+            disabled={saving || $isLoading}
+          >
+            {#each languages as lang}
+              <option value={lang.code}>{lang.label}</option>
+            {/each}
+          </select>
+          <button
+            type="button"
+            class="st-btn primary"
+            onclick={confirm}
+            disabled={saving || $isLoading || selected === saved}
+          >
+            {saving || $isLoading ? "Updating…" : "Confirm"}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="st-row">
+      <span class="pb-check-text">
+        Image Cache:
+        {#if loadingCache}
+          Calculating…
+        {:else}
+          {cacheCount} {cacheCount === 1 ? "item" : "items"} ({cacheSize})
+        {/if}
       </span>
+      <button
+        type="button"
+        class="st-btn"
+        onclick={handleClearCache}
+        disabled={clearingCache || loadingCache || cacheCount === 0}
+      >
+        {clearingCache ? "Clearing…" : "Clear Cache"}
+      </button>
     </div>
   </div>
-</div>
-
-<!-- Image Cache -->
-<div class="st-row">
-  <span class="pb-check-text">
-    Image Cache:
-    {#if loadingCache}
-      Calculating…
-    {:else}
-      {cacheCount} {cacheCount === 1 ? "item" : "items"} ({cacheSize})
-    {/if}
-  </span>
-  <button
-    type="button"
-    class="st-btn"
-    onclick={handleClearCache}
-    disabled={clearingCache || loadingCache || cacheCount === 0}
-  >
-    {clearingCache ? "Clearing…" : "Clear Cache"}
-  </button>
 </div>
 
 <style>
+  .st-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .st-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .st-section-title {
+    margin: 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .st-check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
   /* 2-column compact layout where column 1 hugs the longest label */
   .st-form-grid {
     display: grid;
@@ -620,7 +708,6 @@
     column-gap: 18px;
     row-gap: 10px;
     align-items: center;
-    margin-bottom: 12px;
   }
 
   .st-grid-row {
@@ -635,6 +722,7 @@
   .st-col-control {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
@@ -690,11 +778,13 @@
     outline: none;
     cursor: pointer;
   }
+
   .st-db-input {
     width: 70px;
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
+
   .st-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
