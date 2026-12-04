@@ -13,9 +13,9 @@
   - special mods refers to eg. influenced mods, delve mods, desecrated mods and otherwordly mods
   - this can be disabled, but icons cannot be altered
 
-  <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/mod_icons_poe.webp" alt="poe_mods_icons" width="400" />
-
-  <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/mod_icons_poe2.webp" alt="poe2_mods_icons" width="400" />
+   <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/mod_icons_poe.webp" alt="poe_mods_icons" width="400" />
+   <br>
+   <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/mod_icons_poe2.webp" alt="poe2_mods_icons" width="400" />
 
 - poe1 items that grant gems (skills and supports) now have working tooltips
 
