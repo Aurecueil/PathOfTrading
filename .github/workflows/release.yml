@@ -38,13 +38,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22.11.0" # or use node-version-file: '.nvmrc'
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: latest
-          run_install: false
+          run_install: false # reads exact version from "packageManager" in package.json
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Get pnpm store directory
         shell: bash

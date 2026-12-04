@@ -20,7 +20,7 @@
 
   let loading = $state(true);
   let searchQuery = $state("");
-  let newProjectRealm = $state<Realm>("pc");
+  let newProjectRealm = $state<Realm>("poe2");
   let newProjectLeague = $state("");
 
   let openHeaderDropdown = $state<"realm" | "league" | null>(null);
@@ -430,9 +430,9 @@
     <div class="pob-groupbox modal-box" onclick={(e) => e.stopPropagation()}>
       <div class="modal-header">Confirm Deletion</div>
       <p class="modal-text">
-        Are you sure you want to delete project <strong class="highlight-name"
-          >"{confirmingDeleteEntry.name}"</strong
-        > permanently?
+        Are you sure you want to delete project <strong class="highlight-name">
+          "{confirmingDeleteEntry.name}"
+        </strong> permanently?
       </p>
       <div class="modal-actions">
         <button

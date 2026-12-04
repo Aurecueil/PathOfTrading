@@ -12,10 +12,12 @@
   const dispatch = createEventDispatcher<{
     select: ItemEntry;
     clear: void;
+    termchange: string;
   }>();
 
   let highlightedIndex: number = -1;
   let dropdownEl: HTMLUListElement | undefined;
+  let visibleCount: number = 50;
 
   async function scrollHighlightedIntoView() {
     await tick();
@@ -24,7 +26,6 @@
       ?.scrollIntoView({ block: "nearest" });
   }
 
-  // Move highlight by one; grow the lazily rendered slice when reaching its end.
   function moveHighlight(dir: 1 | -1) {
     const shown = displayedItems.length;
     if (shown === 0) return;
@@ -36,11 +37,11 @@
         highlightedIndex = (highlightedIndex + 1) % shown;
       }
     } else {
-      highlightedIndex = (highlightedIndex - 1 + shown) % shown;
+      highlightedIndex =
+        highlightedIndex <= 0 ? shown - 1 : highlightedIndex - 1;
     }
     scrollHighlightedIntoView();
   }
-  let visibleCount: number = 50;
 
   $: matchingItems = searchQuery.trim()
     ? allItemEntries.filter((entry) =>
@@ -74,12 +75,14 @@
       e.stopPropagation();
       moveHighlight(-1);
     } else if (e.key === "Enter") {
-      e.preventDefault();
-      e.stopPropagation();
       if (highlightedIndex >= 0 && highlightedIndex < displayedItems.length) {
+        e.preventDefault();
+        e.stopPropagation();
         selectItem(displayedItems[highlightedIndex]);
-      } else if (displayedItems.length > 0) {
-        selectItem(displayedItems[0]);
+      } else {
+        // No dropdown option highlighted: close dropdown and allow form submit with free-text `term`
+        isOpen = false;
+        highlightedIndex = -1;
       }
     } else if (e.key === "Escape") {
       e.preventDefault();
@@ -90,12 +93,26 @@
   }
 
   function handleInput() {
-    if (selectedItem && getItemDisplayName(selectedItem) !== searchQuery) {
-      selectedItem = null;
-      dispatch("clear");
+    const trimmed = searchQuery.trim().toLowerCase();
+    const exactMatch = trimmed
+      ? allItemEntries.find(
+          (e) => getItemDisplayName(e).toLowerCase() === trimmed,
+        ) ?? null
+      : null;
+
+    if (exactMatch) {
+      selectedItem = exactMatch;
+      dispatch("select", exactMatch);
+    } else {
+      if (selectedItem !== null) {
+        selectedItem = null;
+        dispatch("clear");
+      }
+      dispatch("termchange", searchQuery);
     }
+
     isOpen = true;
-    highlightedIndex = 0;
+    highlightedIndex = -1;
     visibleCount = 50;
   }
 
@@ -136,7 +153,7 @@
     on:keydown={handleKeyDown}
     on:focus={() => {
       isOpen = true;
-      highlightedIndex = 0;
+      highlightedIndex = -1;
       visibleCount = 50;
     }}
     placeholder="Search item name..."

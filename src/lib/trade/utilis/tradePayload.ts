@@ -7,12 +7,13 @@ import {
   statsPoe2,
   itemsPoe,
   itemsPoe2,
-  currentLanguage,
 } from "$lib/trade/tradeStore";
 import type { ItemEntry, ItemCategory } from "$lib/types/baseItem";
 import type { FilterGroup, FilterEntry } from "$lib/types/filters";
 import type { StatGroup } from "$lib/types/stats";
-export type Realm = "pc" | "poe2" | "xbox" | "sony";
+import type { League, Realm } from "$lib/types/leagues";
+
+export type { Realm };
 
 export interface StatGroupPayloadState {
   id: string;
@@ -63,51 +64,11 @@ export function trimTrailingEmptyGroup<
     : groups;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Item reference code: "<realm>:<language>:<index>"                          */
-/* -------------------------------------------------------------------------- */
-export interface ItemRef {
-  realm: Realm;
-  language: string;
-  index: number;
-}
-export function formatItemRef(ref: ItemRef): string {
-  return `${ref.realm}:${ref.language}:${ref.index}`;
-}
-
-export function parseItemRef(code: unknown): ItemRef | null {
-  if (!code) return null;
-  const validRealms = new Set(["poe", "poe2", "xbox", "sony"]);
-
-  if (typeof code === "object") {
-    const obj = code as Record<string, any>;
-    const rawRealm = String(obj.realm ?? "").toLowerCase();
-    const realm = normalizeRealm(rawRealm);
-    const language = String(obj.language ?? "");
-    const index = Number(obj.index);
-    if (validRealms.has(rawRealm) && Number.isInteger(index) && index >= 0) {
-      return { realm, language, index };
-    }
-    return null;
-  }
-  if (typeof code !== "string") return null;
-  const first = code.indexOf(":");
-  const last = code.lastIndexOf(":");
-  if (first <= 0 || last <= first) return null;
-
-  const rawRealm = code.slice(0, first).toLowerCase();
-  const language = code.slice(first + 1, last);
-  const index = Number(code.slice(last + 1));
-
-  if (!validRealms.has(rawRealm)) return null;
-  if (!Number.isInteger(index) || index < 0) return null;
-  return { realm: normalizeRealm(rawRealm), language, index };
-}
-function toBaseRealm(realm: string | undefined | null): "poe" | "poe2" {
+export function toBaseRealm(realm: string | undefined | null): "poe" | "poe2" {
   return String(realm ?? "").toLowerCase() === "poe2" ? "poe2" : "poe";
 }
 
-function normalizeRealm(realm: string | undefined | null): Realm {
+export function normalizeRealm(realm: string | undefined | null): Realm {
   const r = String(realm ?? "").toLowerCase();
   if (r === "poe2") return "poe2";
   if (r === "xbox") return "xbox";
@@ -115,26 +76,11 @@ function normalizeRealm(realm: string | undefined | null): Realm {
   return "pc";
 }
 
-export function getCurrentLanguage(): string {
-  return String(get(currentLanguage) ?? "");
-}
-
 export function getRealmItemEntries(realm: string): ItemEntry[] {
   const cats = extractStoreArray<ItemCategory>(
     toBaseRealm(realm) === "poe2" ? get(itemsPoe2) : get(itemsPoe),
   );
   return cats.flatMap((cat) => cat.entries || []);
-}
-
-export function findItemIndex(entries: ItemEntry[], item: ItemEntry): number {
-  const direct = entries.indexOf(item);
-  if (direct >= 0) return direct;
-  return entries.findIndex(
-    (e) =>
-      e.name === item.name &&
-      e.type === item.type &&
-      (e.disc || undefined) === (item.disc || undefined),
-  );
 }
 
 export function findEntryIndexByQuery(
@@ -154,6 +100,7 @@ export function findEntryIndexByQuery(
 }
 
 function applyEntryToQuery(query: any, entry: ItemEntry) {
+  delete query.term;
   if (entry.name) query.name = entry.name;
   else delete query.name;
 
@@ -164,165 +111,81 @@ function applyEntryToQuery(query: any, entry: ItemEntry) {
   }
 }
 
-function entryMatchesQueryText(entry: ItemEntry, query: any): boolean {
-  const type = query?.type;
-  const targetType = typeof type === "object" ? type?.option : type;
-  return (
-    (entry.name || undefined) === (query?.name || undefined) &&
-    entry.type === targetType
-  );
-}
-
 function clearItemFromQuery(query: any) {
   delete query.name;
   delete query.type;
+  delete query.term;
 }
 
-export function isItemRefStale(
-  fullPayload: any,
+/**
+ * Resolves a league string against existing leagues for a realm.
+ * - If the league exists in `realmLeagues`, returns its canonical id.
+ * - If not, checks for `hardcore` / `hc ` (with trailing space) and `ruthless` flags
+ *   and matches the first league from the top sharing those flags.
+ * - If neither hc/hardcore nor ruthless is present in the name, returns the first league from the top.
+ */
+export function resolveValidLeague(
+  targetLeague: string | undefined | null,
+  allLeagues: League[],
   realm: string,
-  language: string = getCurrentLanguage(),
-): boolean {
-  const ref = parseItemRef(fullPayload?.item_ref);
-  if (!ref) return false;
-  return ref.realm !== normalizeRealm(realm) || ref.language !== language;
+): string {
+  const normalizedRealm = normalizeRealm(realm);
+  const realmLeagues = allLeagues.filter(
+    (l) => (l.realm ?? "").toString().toLowerCase() === normalizedRealm,
+  );
+
+  if (realmLeagues.length === 0) {
+    return (targetLeague ?? "").toString();
+  }
+
+  const raw = (targetLeague ?? "").toString().trim();
+  if (raw) {
+    const exact = realmLeagues.find(
+      (l) =>
+        l.id.toString().toLowerCase() === raw.toLowerCase() ||
+        (l.text ?? "").toLowerCase() === raw.toLowerCase(),
+    );
+    if (exact) {
+      return exact.id.toString();
+    }
+  }
+
+  const lower = raw.toLowerCase();
+  const hasHcFlag = (str: string) =>
+    str.includes("hardcore") || /(?:^|\s)hc\s/.test(str);
+  const hasRuthlessFlag = (str: string) => str.includes("ruthless");
+
+  const wantsHc = hasHcFlag(lower);
+  const wantsRuthless = hasRuthlessFlag(lower);
+
+  if (!wantsHc && !wantsRuthless) {
+    return realmLeagues[0].id.toString();
+  }
+
+  const candidateLabel = (l: League) =>
+    `${l.id ?? ""} ${l.text ?? ""}`.toLowerCase();
+
+  const exactFlagMatch = realmLeagues.find((l) => {
+    const label = candidateLabel(l);
+    return (
+      hasHcFlag(label) === wantsHc && hasRuthlessFlag(label) === wantsRuthless
+    );
+  });
+  if (exactFlagMatch) {
+    return exactFlagMatch.id.toString();
+  }
+
+  const partialFlagMatch = realmLeagues.find((l) => {
+    const label = candidateLabel(l);
+    return (wantsHc && hasHcFlag(label)) || (wantsRuthless && hasRuthlessFlag(label));
+  });
+  if (partialFlagMatch) {
+    return partialFlagMatch.id.toString();
+  }
+
+  return realmLeagues[0].id.toString();
 }
 
-export function migrateItemRef(
-  fullPayload: any,
-  realm: string,
-  language: string = getCurrentLanguage(),
-  opts: { catalogReady?: boolean } = {},
-): { payload: any; changed: boolean } {
-  const unchanged = { payload: fullPayload, changed: false };
-  if (!fullPayload || typeof fullPayload !== "object") return unchanged;
-
-  const targetRealm = normalizeRealm(realm);
-  const targetBase = toBaseRealm(targetRealm);
-  const entries = getRealmItemEntries(targetRealm);
-  if (entries.length === 0) return unchanged;
-
-  const ref = parseItemRef(fullPayload.item_ref);
-  const hasItem = Boolean(fullPayload.query?.name || fullPayload.query?.type);
-  if (!ref && !hasItem) return unchanged;
-
-  const next = JSON.parse(JSON.stringify(fullPayload));
-  next.query = next.query || {};
-
-  if (!ref) {
-    const idx = findEntryIndexByQuery(entries, next.query);
-    if (idx >= 0) {
-      applyEntryToQuery(next.query, entries[idx]);
-      next.item_ref = formatItemRef({
-        realm: targetRealm,
-        language,
-        index: idx,
-      });
-    } else {
-      clearItemFromQuery(next.query);
-      delete next.item_ref;
-    }
-    return { payload: next, changed: true };
-  }
-
-  // Same catalog pool (poe / xbox / sony are interchangeable index pools)
-  const isSameCatalog = toBaseRealm(ref.realm) === targetBase;
-
-  if (ref.realm === targetRealm && ref.language === language) {
-    let idx = findEntryIndexByQuery(entries, next.query);
-
-    if (idx < 0 && ref.index >= 0 && ref.index < entries.length) {
-      const cand = entries[ref.index];
-      const q = next.query;
-      const qDisc =
-        typeof q?.type === "object" ? q.type?.discriminator : undefined;
-      if (
-        cand &&
-        Boolean(cand.name) === Boolean(q?.name) &&
-        Boolean(cand.disc) === Boolean(qDisc)
-      ) {
-        idx = ref.index;
-      }
-    }
-
-    if (idx >= 0) {
-      const before = JSON.stringify([next.query?.name, next.query?.type]);
-      applyEntryToQuery(next.query, entries[idx]);
-      const after = JSON.stringify([next.query?.name, next.query?.type]);
-      const expectedRef = formatItemRef({
-        realm: targetRealm,
-        language,
-        index: idx,
-      });
-      if (next.item_ref !== expectedRef || before !== after) {
-        next.item_ref = expectedRef;
-        return { payload: next, changed: true };
-      }
-      return unchanged;
-    }
-
-    clearItemFromQuery(next.query);
-    delete next.item_ref;
-    return { payload: next, changed: true };
-  }
-
-  let entry: ItemEntry | null = null;
-  let index = -1;
-
-  if (isSameCatalog && ref.language !== language) {
-    index = ref.index;
-    entry = index >= 0 && index < entries.length ? entries[index] : null;
-
-    if (
-      !opts.catalogReady &&
-      entry &&
-      entryMatchesQueryText(entry, next.query)
-    ) {
-      return unchanged;
-    }
-  } else if (!isSameCatalog && ref.language === language) {
-    const name = next.query.name;
-    if (name) {
-      index = entries.findIndex(
-        (e) => Boolean(e.flags?.unique) && e.name === name,
-      );
-      entry = index >= 0 ? entries[index] : null;
-    }
-  } else if (isSameCatalog && ref.language === language) {
-    // Platform change within PoE 1 family (e.g. poe -> xbox/sony)
-    index = ref.index;
-    entry = index >= 0 && index < entries.length ? entries[index] : null;
-  } else {
-    const sourceEntries = getRealmItemEntries(ref.realm);
-    if (sourceEntries.length === 0) return unchanged;
-
-    const sourceItem =
-      ref.index >= 0 && ref.index < sourceEntries.length
-        ? sourceEntries[ref.index]
-        : null;
-
-    if (sourceItem && sourceItem.flags?.unique && sourceItem.name) {
-      if (!opts.catalogReady && entryMatchesQueryText(sourceItem, next.query)) {
-        return unchanged;
-      }
-
-      index = entries.findIndex(
-        (e) => Boolean(e.flags?.unique) && e.name === sourceItem.name,
-      );
-      entry = index >= 0 ? entries[index] : null;
-    }
-  }
-
-  if (entry && index >= 0) {
-    applyEntryToQuery(next.query, entry);
-    next.item_ref = formatItemRef({ realm: targetRealm, language, index });
-  } else {
-    clearItemFromQuery(next.query);
-    delete next.item_ref;
-  }
-
-  return { payload: next, changed: true };
-}
 function buildFilterDefinitionsMap(
   groups: FilterGroup[],
 ): Map<string, Map<string, FilterEntry>> {
@@ -352,8 +215,7 @@ export function buildRegularPayload(
   const normalizedRealm = normalizeRealm(realm);
   const baseRealm = toBaseRealm(normalizedRealm);
 
-  const resolved = migrateItemRef(fullPayload, normalizedRealm).payload;
-  const base = resolved ? JSON.parse(JSON.stringify(resolved)) : {};
+  const base = fullPayload ? JSON.parse(JSON.stringify(fullPayload)) : {};
   delete base.item_ref;
 
   const baseQuery: any = { ...(base.query || {}) };
@@ -363,6 +225,7 @@ export function buildRegularPayload(
   }
 
   if (baseQuery.name || baseQuery.type) {
+    delete baseQuery.term;
     const realmItems = getRealmItemEntries(normalizedRealm);
     if (
       realmItems.length > 0 &&
@@ -370,6 +233,12 @@ export function buildRegularPayload(
     ) {
       clearItemFromQuery(baseQuery);
     }
+  } else if (typeof baseQuery.term === "string" && baseQuery.term.trim() !== "") {
+    baseQuery.term = baseQuery.term.trim();
+    delete baseQuery.name;
+    delete baseQuery.type;
+  } else {
+    clearItemFromQuery(baseQuery);
   }
 
   const realmFilterGroups = extractStoreArray<FilterGroup>(
@@ -482,7 +351,7 @@ export function buildRegularPayload(
     }
   }
 
-  // 2. Build active filter groups
+  // 2. Build active filter groups: omit disabled groups, groups/filters not in this realm, and empty enabled groups
   const rawFiltersObj =
     baseQuery.filters && typeof baseQuery.filters === "object"
       ? baseQuery.filters
@@ -580,14 +449,13 @@ export function buildPayloads(params: {
   realm: Realm;
   statusOption: string;
   selectedItem: ItemEntry | null;
+  searchQuery?: string;
   filterValues: Record<string, Record<string, any>>;
   groupCollapsed: Record<string, boolean>;
   renderedFilterGroups: FilterGroup[];
   allKnownFilterGroups: FilterGroup[];
   sortKey: string;
   sortDirection: "asc" | "desc";
-  itemLanguage?: string;
-  itemRef?: string | null;
 }): { payload: any; full_payload: any } {
   const {
     initialPayload,
@@ -595,19 +463,19 @@ export function buildPayloads(params: {
     realm,
     statusOption,
     selectedItem,
+    searchQuery = "",
     filterValues,
     groupCollapsed,
     renderedFilterGroups,
     allKnownFilterGroups,
     sortKey,
     sortDirection,
-    itemLanguage,
-    itemRef,
   } = params;
 
   const base = initialPayload ? JSON.parse(JSON.stringify(initialPayload)) : {};
+  delete base.item_ref;
 
-  // 1. Build fullStats (keep all groups & filters; do NOT sticky-lock group.disabled)
+  // 1. Build fullStats
   const fullStats: any[] = [];
   const fullGroupIndexMap = new Map<string, number>();
   const baseRealm = toBaseRealm(realm);
@@ -643,7 +511,6 @@ export function buildPayloads(params: {
         fVal.weight = Number(f.value.weight);
       }
       fil.value = fVal;
-      // Preserve explicit user checkbox disabled state only
       fil.disabled = Boolean(f.disabled);
       return fil;
     });
@@ -662,23 +529,12 @@ export function buildPayloads(params: {
   const baseQuery: any = { ...(base.query || {}) };
   if (statusOption) baseQuery.status = { option: statusOption };
 
-  let itemRefCode: string | null = null;
-  const realmEntries = getRealmItemEntries(realm);
+  const trimmedTerm = searchQuery.trim();
   if (selectedItem) {
-    const idx = findItemIndex(realmEntries, selectedItem);
-    if (idx >= 0) {
-      const matchedEntry = realmEntries[idx];
-      applyEntryToQuery(baseQuery, matchedEntry);
-      itemRefCode = formatItemRef({
-        realm,
-        language: itemLanguage ?? getCurrentLanguage(),
-        index: idx,
-      });
-    } else {
-      applyEntryToQuery(baseQuery, selectedItem);
-      const keep = itemRef ?? base.item_ref;
-      if (keep) itemRefCode = keep;
-    }
+    applyEntryToQuery(baseQuery, selectedItem);
+  } else if (trimmedTerm.length > 0) {
+    clearItemFromQuery(baseQuery);
+    baseQuery.term = trimmedTerm;
   } else {
     clearItemFromQuery(baseQuery);
   }
@@ -823,8 +679,6 @@ export function buildPayloads(params: {
     },
     sort: fullSortObj,
   };
-  if (itemRefCode) full_payload.item_ref = itemRefCode;
-  else delete full_payload.item_ref;
 
   if (fullStats.length === 0) delete full_payload.query.stats;
   if (Object.keys(fullFilters).length === 0) delete full_payload.query.filters;

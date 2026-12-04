@@ -13,10 +13,9 @@
   } from "$lib/trade/utilis/tradeDisplayName";
   import {
     buildPayloads,
-    migrateItemRef,
     findEntryIndexByQuery,
-    findItemIndex,
-    formatItemRef,
+    resolveValidLeague,
+    toBaseRealm,
     type StatGroupPayloadState,
     trimTrailingEmptyGroup,
   } from "$lib/trade/utilis/tradePayload";
@@ -72,10 +71,7 @@
   let realm: Realm = initialRealm;
   let previousRealm: Realm = realm;
   let previousLanguage: string = $currentLanguage || "EN";
-  let previousLeague: string = initialLeague || initialPayload?.league || "";
   let league: string = initialLeague || initialPayload?.league || "";
-
-  let pendingLangCatalog: ItemEntry[] | null = null;
 
   // Sorting state
   let sortKey: string = "filter:price";
@@ -94,7 +90,6 @@
 
   // Item Search State
   let selectedItem: ItemEntry | null = null;
-  let currentItemRef: string | null = initialPayload?.item_ref ?? null;
   let searchQuery: string = "";
   let isItemDropdownOpen: boolean = false;
 
@@ -149,6 +144,7 @@
     if (Array.isArray(storeVal.result)) return storeVal.result;
     return [];
   }
+
   onMount(() => {
     const isPoeEmpty =
       !$itemsPoe?.length || !$filtersPoe?.length || !$statsPoe?.length;
@@ -181,8 +177,10 @@
   );
 
   $: if (availableLeagues.length > 0) {
-    const exists = availableLeagues.some((l) => l.id.toString() === league);
-    if (!exists) league = availableLeagues[0].id.toString();
+    const resolved = resolveValidLeague(league, rawLeagues, realm);
+    if (resolved && resolved !== league) {
+      league = resolved;
+    }
   }
 
   $: allKnownFilterGroups = [
@@ -223,94 +221,58 @@
   );
 
   function handleUserItemSelect(item: ItemEntry | null) {
-    if (!item) {
-      selectedItem = null;
-      currentItemRef = null;
-      return;
-    }
     selectedItem = item;
-    const idx = findItemIndex(allItemEntries, item);
-    currentItemRef =
-      idx >= 0
-        ? formatItemRef({
-            realm,
-            language: previousLanguage,
-            index: idx,
-          })
-        : null;
   }
 
+  // Handle language & realm changes:
+  // - Language change: keep field if `term` (!selectedItem), else clear
+  // - PoE1 <-> PoE2 change: match unique with same name if unique, else clear (if `term`, keep)
   $: {
     const lang = $currentLanguage || "EN";
     const realmChanged = realm !== previousRealm;
     const langChanged = lang !== previousLanguage;
-    const leagueChanged = league !== previousLeague;
 
-    if (
-      itemHydrated &&
-      allItemEntries.length > 0 &&
-      (realmChanged || langChanged || leagueChanged)
-    ) {
-      if (selectedItem || currentItemRef) {
-        if (langChanged && pendingLangCatalog === null) {
-          pendingLangCatalog = allItemEntries;
-        }
-        const catalogReady =
-          langChanged &&
-          pendingLangCatalog !== null &&
-          pendingLangCatalog !== allItemEntries;
+    if (itemHydrated && (realmChanged || langChanged)) {
+      const prevBase = toBaseRealm(previousRealm);
+      const nextBase = toBaseRealm(realm);
+      previousRealm = realm;
+      previousLanguage = lang;
 
-        const tempPayload: any = {
-          query: {},
-          ...(currentItemRef ? { item_ref: currentItemRef } : {}),
-        };
+      if (langChanged) {
         if (selectedItem) {
-          if (selectedItem.name) tempPayload.query.name = selectedItem.name;
-          if (selectedItem.disc) {
-            tempPayload.query.type = {
-              option: selectedItem.type,
-              discriminator: selectedItem.disc,
-            };
-          } else {
-            tempPayload.query.type = selectedItem.type;
-          }
+          selectedItem = null;
+          searchQuery = "";
         }
-
-        const { payload: migrated, changed } = migrateItemRef(
-          tempPayload,
-          realm,
-          lang,
-          { catalogReady },
-        );
-
-        if (langChanged && !changed && currentItemRef && !catalogReady) {
-          // Wait for store update
-        } else {
-          previousRealm = realm;
-          previousLanguage = lang;
-          previousLeague = league;
-          pendingLangCatalog = null;
-
-          const idx = findEntryIndexByQuery(allItemEntries, migrated?.query);
-          if (idx >= 0) {
-            selectedItem = allItemEntries[idx];
-            currentItemRef =
-              migrated.item_ref ??
-              formatItemRef({ realm, language: lang, index: idx });
-            searchQuery = getItemDisplayName(selectedItem);
+        // If `term` (!selectedItem), keep `searchQuery` intact
+        isItemDropdownOpen = false;
+      } else if (realmChanged && prevBase !== nextBase) {
+        if (selectedItem) {
+          if (selectedItem.flags?.unique && selectedItem.name) {
+            const targetEntries =
+              nextBase === "poe2"
+                ? extractArray<ItemCategory>($itemsPoe2).flatMap(
+                    (c) => c.entries || [],
+                  )
+                : extractArray<ItemCategory>($itemsPoe).flatMap(
+                    (c) => c.entries || [],
+                  );
+            const matchedUnique = targetEntries.find(
+              (e) =>
+                Boolean(e.flags?.unique) && e.name === selectedItem!.name,
+            );
+            if (matchedUnique) {
+              selectedItem = matchedUnique;
+              searchQuery = getItemDisplayName(matchedUnique);
+            } else {
+              selectedItem = null;
+              searchQuery = "";
+            }
           } else {
             selectedItem = null;
-            currentItemRef = null;
             searchQuery = "";
           }
-          isItemDropdownOpen = false;
         }
-      } else {
-        previousRealm = realm;
-        previousLanguage = lang;
-        previousLeague = league;
-        pendingLangCatalog = null;
-        searchQuery = "";
+        // If `term` (!selectedItem), keep `searchQuery` intact
         isItemDropdownOpen = false;
       }
     }
@@ -339,6 +301,11 @@
   $: {
     let fvChanged = false;
     let gcChanged = false;
+    const hasInitialFilters = Boolean(
+      initialPayload &&
+        typeof initialPayload === "object" &&
+        initialPayload.query,
+    );
     for (const group of currentFilterGroups) {
       if (group.id === "status_filters") continue;
       if (!filterValues[group.id]) {
@@ -346,7 +313,10 @@
         fvChanged = true;
       }
       if (groupCollapsed[group.id] === undefined) {
-        groupCollapsed[group.id] = Boolean(group.hidden);
+        // When loading in payload, absent filter group -> collapsed/disabled (true)
+        groupCollapsed[group.id] = hasInitialFilters
+          ? true
+          : Boolean(group.hidden);
         gcChanged = true;
       }
       if (Array.isArray(group.filters)) {
@@ -388,7 +358,7 @@
     for (const [key, label] of activeSortMap) {
       if (/price/i.test(key) || /price/i.test(label)) return `filter:${key}`;
     }
-    return "filter:price"; // fallback if the map has no price entry
+    return "filter:price";
   })();
 
   $: sortableFilterFields = (() => {
@@ -396,7 +366,6 @@
     for (const [key, label] of activeSortMap) {
       list.push({ id: `filter:${key}`, category: "filter", label });
     }
-    // Guarantee the price option exists so the fallback is always selectable
     if (!list.some((o) => o.id === sortPrice)) {
       list.unshift({
         id: sortPrice,
@@ -441,40 +410,32 @@
 
   function tryHydrateItem() {
     if (itemHydrated) return;
-    if (!initialPayload?.query && !initialPayload?.item_ref) {
+    const q = initialPayload?.query;
+    if (!q) {
       itemHydrated = true;
       return;
     }
-    const hasQueryItem = Boolean(
-      initialPayload.query?.name || initialPayload.query?.type,
-    );
-    if (!hasQueryItem && !initialPayload.item_ref) {
+
+    if (typeof q.term === "string" && q.term.trim() !== "") {
+      selectedItem = null;
+      searchQuery = q.term.trim();
+      itemHydrated = true;
+      return;
+    }
+
+    const hasQueryItem = Boolean(q.name || q.type);
+    if (!hasQueryItem) {
       itemHydrated = true;
       return;
     }
     if (!allItemEntries || allItemEntries.length === 0) return;
 
-    const { payload: migrated } = migrateItemRef(
-      initialPayload,
-      realm,
-      $currentLanguage || "EN",
-    );
-    initialPayload = migrated;
-
-    const matchedIdx = findEntryIndexByQuery(allItemEntries, migrated?.query);
+    const matchedIdx = findEntryIndexByQuery(allItemEntries, q);
     if (matchedIdx >= 0) {
       selectedItem = allItemEntries[matchedIdx];
-      currentItemRef =
-        migrated.item_ref ??
-        formatItemRef({
-          realm,
-          language: $currentLanguage || "EN",
-          index: matchedIdx,
-        });
       searchQuery = getItemDisplayName(selectedItem);
     } else {
       selectedItem = null;
-      currentItemRef = null;
       searchQuery = "";
     }
     itemHydrated = true;
@@ -491,30 +452,49 @@
 
     if (initialPayload.league && !league) {
       league = initialPayload.league;
-      previousLeague = league;
     }
 
     if (initialPayload.query?.status?.option) {
       statusOption = initialPayload.query.status.option;
     }
 
-    if (initialPayload.query?.filters) {
-      for (const [groupId, gData] of Object.entries(
-        initialPayload.query.filters as Record<string, any>,
-      )) {
-        groupCollapsed[groupId] = gData.disabled ?? true;
-        if (!filterValues[groupId]) filterValues[groupId] = {};
-        if (gData.filters) {
-          for (const [filterId, fVal] of Object.entries(
-            gData.filters as Record<string, any>,
-          )) {
-            filterValues[groupId][filterId] = { ...(fVal || {}) };
-          }
+    const payloadFilters =
+      initialPayload.query?.filters &&
+      typeof initialPayload.query.filters === "object"
+        ? (initialPayload.query.filters as Record<string, any>)
+        : {};
+
+    // Filter group hydration rules:
+    // - if filter group isn't present -> collapsed/disabled (true)
+    // - if present but no `disabled` field -> enabled (false)
+    // - else use `disabled` field to decide
+    for (const group of currentFilterGroups) {
+      if (group.id === "status_filters") continue;
+      if (!Object.prototype.hasOwnProperty.call(payloadFilters, group.id)) {
+        groupCollapsed[group.id] = true;
+      }
+    }
+
+    for (const [groupId, gData] of Object.entries(payloadFilters)) {
+      if (groupId === "status_filters") continue;
+      if (!gData || typeof gData !== "object") {
+        groupCollapsed[groupId] = true;
+        continue;
+      }
+      groupCollapsed[groupId] =
+        gData.disabled === undefined ? false : Boolean(gData.disabled);
+
+      if (!filterValues[groupId]) filterValues[groupId] = {};
+      if (gData.filters) {
+        for (const [filterId, fVal] of Object.entries(
+          gData.filters as Record<string, any>,
+        )) {
+          filterValues[groupId][filterId] = { ...(fVal || {}) };
         }
       }
-      filterValues = { ...filterValues };
-      groupCollapsed = { ...groupCollapsed };
     }
+    filterValues = { ...filterValues };
+    groupCollapsed = { ...groupCollapsed };
 
     if (initialPayload.query?.stats !== undefined) {
       if (
@@ -524,7 +504,6 @@
         statGroups = initialPayload.query.stats.map((sg: any, idx: number) => ({
           id: `stat_group_${idx}_${Date.now()}`,
           type: sg.type || "and",
-          // Fix: use collapsed state; do not set a sticky `disabled` property on the the group
           collapsed: sg.collapsed ?? sg.disabled ?? false,
           value: sg.value ? { ...sg.value } : undefined,
           filters: (sg.filters || []).map((f: any) => ({
@@ -569,6 +548,7 @@
   $: if (!itemHydrated && allItemEntries.length > 0) {
     tryHydrateItem();
   }
+
   $: if (
     hasHydrated &&
     sortKey.startsWith("group:") &&
@@ -584,7 +564,6 @@
     initialPayload = null;
 
     selectedItem = null;
-    currentItemRef = null;
     searchQuery = "";
     isItemDropdownOpen = false;
     openTopDropdown = null;
@@ -659,31 +638,28 @@
   }
 
   function getPayloads() {
+    const resolvedLeague = resolveValidLeague(league, rawLeagues, realm);
     const payloads = buildPayloads({
       initialPayload,
       statGroups,
       realm,
       statusOption,
       selectedItem,
+      searchQuery,
       filterValues,
       groupCollapsed,
       renderedFilterGroups,
       allKnownFilterGroups,
       sortKey,
       sortDirection,
-      itemLanguage: previousLanguage,
-      itemRef: currentItemRef,
     });
 
-    if (payloads.payload && league) {
-      payloads.payload.league = league;
+    if (payloads.payload && resolvedLeague) {
+      payloads.payload.league = resolvedLeague;
     }
-    if (payloads.full_payload && league) {
-      payloads.full_payload.league = league;
+    if (payloads.full_payload && resolvedLeague) {
+      payloads.full_payload.league = resolvedLeague;
     }
-
-    currentItemRef =
-      payloads.full_payload?.item_ref ?? (selectedItem ? currentItemRef : null);
 
     return payloads;
   }
@@ -705,6 +681,7 @@
       sortKey !== undefined ||
       sortDirection !== undefined ||
       selectedItem !== undefined ||
+      searchQuery !== undefined ||
       filterValues !== undefined ||
       groupCollapsed !== undefined ||
       statGroups !== undefined ||
@@ -717,12 +694,13 @@
 
   function handleSearchAndClose() {
     clearTimeout(autoSaveTimeout);
+    const resolvedLeague = resolveValidLeague(league, rawLeagues, realm);
     const { payload, full_payload } = getPayloads();
     dispatch("save_and_search", {
       title,
       displayName: computedDisplayName,
       realm,
-      league,
+      league: resolvedLeague,
       payload,
       full_payload,
       close: true,
@@ -735,12 +713,13 @@
 
   function handleSearchOnly() {
     clearTimeout(autoSaveTimeout);
+    const resolvedLeague = resolveValidLeague(league, rawLeagues, realm);
     const { payload, full_payload } = getPayloads();
     dispatch("save_and_search", {
       title,
       displayName: computedDisplayName,
       realm,
-      league,
+      league: resolvedLeague,
       payload,
       full_payload,
       close: false,
@@ -752,12 +731,13 @@
 
   export function saveWithoutSearch() {
     clearTimeout(autoSaveTimeout);
+    const resolvedLeague = resolveValidLeague(league, rawLeagues, realm);
     const { payload, full_payload } = getPayloads();
     dispatch("save_only", {
       title,
       displayName: computedDisplayName,
       realm,
-      league,
+      league: resolvedLeague,
       payload,
       full_payload,
       displayOptions,
@@ -1001,7 +981,7 @@
                 {group}
                 {realm}
                 values={filterValues[group.id] || {}}
-                collapsed={groupCollapsed[group.id] ?? Boolean(group.hidden)}
+                collapsed={groupCollapsed[group.id] ?? true}
                 {uniqueItems}
                 staticCatalog={currentStaticCatalog}
                 on:toggle={() => {

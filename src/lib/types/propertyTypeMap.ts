@@ -1,4 +1,4 @@
-const propertyType = new Map<number, string>([
+export const propertyType = new Map<number, string>([
   [1, "map_tier"],
   [2, "map_iiq"], // Item Quantity
   [3, "map_iir"], // Item Rarity

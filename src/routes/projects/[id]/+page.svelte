@@ -4,6 +4,7 @@
   import { listen, type UnlistenFn } from "@tauri-apps/api/event";
   import { page } from "$app/stores";
   import { onMount, onDestroy, tick, setContext } from "svelte";
+  import { get } from "svelte/store";
   import Tile from "$lib/SearchTile.svelte";
   import FilterDrawer from "$lib/FilterForm.svelte";
   import CanvasToolbar from "$lib/viewport/CanvasToolbar.svelte";
@@ -36,7 +37,7 @@
     SavedProject,
     ShareCodePayload,
   } from "$lib/types/types";
-  import { migrateItemRef } from "$lib/trade/utilis/tradePayload";
+  import { resolveValidLeague } from "$lib/trade/utilis/tradePayload";
   import {
     normalizeTileExtras,
     normalizeDisplayOptions,
@@ -45,10 +46,8 @@
   } from "$lib/trade/components/drawer/tileDisplay";
   import {
     authState,
-    currentLanguage,
-    isLoading,
-    itemsPoe,
-    itemsPoe2,
+    leaguesAll,
+    initLeaguesData,
     canvasBgPath,
     canvasBgOpacity,
   } from "$lib/trade/tradeStore";
@@ -88,21 +87,18 @@
     tpTileId = tpTileId === id ? null : id;
   }
 
-  // logged out or tile deleted -> no teleport tile
   $: if (
     !$authState ||
     (tpTileId !== null && !tiles.some((t) => t.id === tpTileId))
   ) {
     tpTileId = null;
   }
-  // Rust unregisters the hotkey when nothing is active
   $: if (tpTileId === null) {
     invoke("tp_set_active", { active: null }).catch(() => {});
   }
 
   function showTpMessage(msg: string) {
     tpMessage = msg;
-    console.log(msg);
     clearTimeout(tpMessageTimer);
     tpMessageTimer = setTimeout(() => (tpMessage = ""), 3000);
   }
@@ -112,6 +108,7 @@
   let currentProjectRealm: Realm = "pc";
   let currentProjectLeague: string = "Standard";
   let isHydratingProject: boolean = false;
+  let loadGeneration: number = 0;
 
   let scale: number = 1;
   let offsetX: number = 0;
@@ -152,12 +149,11 @@
   function bringToFront(ids: (string | number)[]) {
     if (ids.length === 0) return;
     const next = new Map(zOrder);
-    // keep the relative order of a multi-selection
     const sorted = [...ids].sort(
       (a, b) => (next.get(a) ?? 0) - (next.get(b) ?? 0),
     );
     for (const id of sorted) next.set(id, ++zCounter);
-    zOrder = next; // reassign so Svelte reacts
+    zOrder = next;
   }
 
   function makeTileId(): string {
@@ -190,37 +186,31 @@
     }
   }
 
-  function migrateTileItems() {
-    let changedAny = false;
+  // Reconcile tile leagues whenever $leaguesAll loads or updates, without marking project dirty
+  $: if (!isHydratingProject && $leaguesAll && $leaguesAll.length > 0 && tiles.length > 0) {
+    let updated = false;
     for (const t of tiles) {
-      if (!t.full_payload) continue;
-      const { payload, changed } = migrateItemRef(
-        t.full_payload,
-        t.realm || "poe",
-        $currentLanguage,
+      const resolved = resolveValidLeague(
+        t.league || currentProjectLeague,
+        $leaguesAll,
+        t.realm || currentProjectRealm,
       );
-      if (!changed) continue;
-      t.full_payload = payload;
-      t.payload = ""; // force the regular payload to rebuild
-      changedAny = true;
+      if (resolved && resolved !== t.league) {
+        t.league = resolved;
+        if (t.payload && typeof t.payload === "object") {
+          t.payload.league = resolved;
+        }
+        if (t.full_payload && typeof t.full_payload === "object") {
+          t.full_payload.league = resolved;
+        }
+        updated = true;
+      }
     }
-    if (changedAny) {
+    if (updated) {
       tiles = tiles;
-      markDirty();
     }
   }
 
-  // runs after hydration, after catalogs finish (re)loading, and on any tile/realm change
-  $: if (
-    !isHydratingProject &&
-    !$isLoading &&
-    $currentLanguage &&
-    $itemsPoe &&
-    $itemsPoe2 &&
-    tiles
-  ) {
-    migrateTileItems();
-  }
   // Sync camera movements into session memory without marking project dirty
   $: if (!isHydratingProject && currentProjectId) {
     setSessionCamera(currentProjectId, { scale, offsetX, offsetY });
@@ -231,7 +221,17 @@
     loadWorkspaceForProject(routeProjectId);
   }
 
+  async function ensureLeaguesReady() {
+    if (get(leaguesAll)?.length > 0) return;
+    try {
+      await initLeaguesData();
+    } catch (err) {
+      console.error("Failed to ensure leagues data before project load:", err);
+    }
+  }
+
   async function loadWorkspaceForProject(id: string) {
+    const myGen = ++loadGeneration;
     isHydratingProject = true;
     currentProjectId = id;
     workspaceState.activeProjectId = id;
@@ -244,29 +244,36 @@
     annotations = [];
     tileRefs = {};
 
-    let loaded: SavedProject;
-    try {
-      loaded = await loadProjectFromBackend(id);
-    } catch {
-      const existingTab = openTabs.find((t) => t.id === id);
-      loaded = {
-        id,
-        name: existingTab?.name ?? "",
-        realm: existingTab?.realm || "pc",
-        league: "Standard",
-        camera: { scale: 1, offsetX: 0, offsetY: 0 },
-        updated_at: Date.now(),
-        items: [],
-      };
-    }
+    // Fetch project & ensure leagues catalog is ready in parallel
+    const [loaded] = await Promise.all([
+      loadProjectFromBackend(id).catch(() => {
+        const existingTab = openTabs.find((t) => t.id === id);
+        return {
+          id,
+          name: existingTab?.name ?? "",
+          realm: existingTab?.realm || "pc",
+          league: "Standard",
+          camera: { scale: 1, offsetX: 0, offsetY: 0 },
+          updated_at: Date.now(),
+          items: [],
+        } as SavedProject;
+      }),
+      ensureLeaguesReady(),
+    ]);
 
+    if (myGen !== loadGeneration) return;
+
+    const availableLeaguesList = get(leaguesAll) || [];
     currentProjectName = loaded.name ?? "";
     currentProjectRealm = loaded.realm || "poe";
-    currentProjectLeague = loaded.league || "Standard";
+    currentProjectLeague = resolveValidLeague(
+      loaded.league || "Standard",
+      availableLeaguesList,
+      currentProjectRealm,
+    );
     workspaceState.activeProjectRealm = currentProjectRealm;
     workspaceState.activeProjectLeague = currentProjectLeague;
 
-    // Restore camera from session memory if visited in session, else from saved file
     const sessionCam = getSessionCamera(id);
     const initialCam = sessionCam ??
       loaded.camera ?? { scale: 1, offsetX: 0, offsetY: 0 };
@@ -286,10 +293,10 @@
     } else {
       existingTab.name = currentProjectName;
       existingTab.realm = currentProjectRealm;
+      existingTab.dirty = false;
     }
 
     let idCounter = 1;
-    zOrder = new Map();
     zCounter = 0;
     const hydratedZ = new Map<string | number, number>();
     const hydratedTiles: SearchTile[] = [];
@@ -308,7 +315,11 @@
       } else {
         const tileUniqueId = makeTileId();
         const tileRealm = item.realm || currentProjectRealm;
-        const tileLeague = item.league || currentProjectLeague;
+        const tileLeague = resolveValidLeague(
+          item.league || currentProjectLeague,
+          availableLeaguesList,
+          tileRealm,
+        );
         const clonedFullPayload = deepClone(
           item.full_payload ?? {
             league: tileLeague,
@@ -319,12 +330,11 @@
             sort: { price: "asc" },
           },
         );
-        if (
-          tileLeague &&
-          clonedFullPayload &&
-          typeof clonedFullPayload === "object"
-        ) {
-          clonedFullPayload.league = tileLeague;
+        if (clonedFullPayload && typeof clonedFullPayload === "object") {
+          delete clonedFullPayload.item_ref;
+          if (tileLeague) {
+            clonedFullPayload.league = tileLeague;
+          }
         }
         hydratedTiles.push({
           id: tileUniqueId,
@@ -342,22 +352,21 @@
           results: [],
           payload: "",
           full_payload: clonedFullPayload,
-          // displayOptions / currency / searchOnLoad (defaults for old saves)
           ...normalizeTileExtras(item),
         });
         hydratedZ.set(tileUniqueId, ++zCounter);
       }
     }
+
     zOrder = hydratedZ;
     nextId = idCounter;
     tiles = hydratedTiles;
     annotations = hydratedAnnotations;
 
     await tick();
+    if (myGen !== loadGeneration) return;
     isHydratingProject = false;
 
-    // Run cached search & fetch (cache_ok = true) for non-disabled tiles that opted in.
-    // executeSearch also starts live mode, so searchOnLoad=false tiles won't auto-connect.
     for (const t of tiles) {
       if (!t.disabled && t.searchOnLoad) {
         tileRefs[t.id]?.executeSearch(undefined, true);
@@ -423,7 +432,11 @@
 
   function handleSetProjectDefaults(realm: Realm, league: string) {
     currentProjectRealm = realm;
-    currentProjectLeague = league;
+    currentProjectLeague = resolveValidLeague(
+      league,
+      get(leaguesAll) || [],
+      realm,
+    );
     markDirty();
   }
 
@@ -431,6 +444,7 @@
     if (!items.length) return;
     saveSnapshot();
 
+    const availableLeaguesList = get(leaguesAll) || [];
     const newSelection = new Set<string | number>();
     const addedTiles: SearchTile[] = [];
     const addedAnnotations: CanvasAnnotation[] = [];
@@ -450,7 +464,11 @@
         const assignedId = makeTileId();
         newSelection.add(assignedId);
         const tileRealm = item.realm || currentProjectRealm;
-        const tileLeague = item.league || currentProjectLeague;
+        const tileLeague = resolveValidLeague(
+          item.league || currentProjectLeague,
+          availableLeaguesList,
+          tileRealm,
+        );
         const clonedFullPayload = deepClone(
           item.full_payload ?? {
             league: tileLeague,
@@ -461,12 +479,11 @@
             sort: { price: "asc" },
           },
         );
-        if (
-          tileLeague &&
-          clonedFullPayload &&
-          typeof clonedFullPayload === "object"
-        ) {
-          clonedFullPayload.league = tileLeague;
+        if (clonedFullPayload && typeof clonedFullPayload === "object") {
+          delete clonedFullPayload.item_ref;
+          if (tileLeague) {
+            clonedFullPayload.league = tileLeague;
+          }
         }
         addedTiles.push({
           id: assignedId,
@@ -484,7 +501,6 @@
           results: [],
           payload: "",
           full_payload: clonedFullPayload,
-          // displayOptions / currency / searchOnLoad (defaults for old share codes)
           ...normalizeTileExtras(item),
         });
       }
@@ -514,7 +530,6 @@
       setProjectDefaults: handleSetProjectDefaults,
     });
 
-    // Periodic Auto-Save for named projects with unsaved changes
     autoSaveTimer = setInterval(async () => {
       if (
         currentProjectId &&
@@ -531,6 +546,7 @@
 
   onDestroy(() => {
     if (autoSaveTimer) clearInterval(autoSaveTimer);
+    if (unlistenTp) unlistenTp();
     unregisterCanvasHandlers();
   });
 
@@ -570,7 +586,6 @@
     tiles = prev.tiles.map((snapTile) => {
       const live = existingMap.get(snapTile.id);
       const restored = deepClone(snapTile);
-      // Preserve live search results if the tile was already on the canvas
       if (live && live.results?.length) {
         restored.results = live.results;
       }
@@ -766,7 +781,6 @@
 
   let worldEl: HTMLDivElement;
 
-  // Visible area of the viewport, in world coordinates
   function getVisibleWorldBounds() {
     const w = viewportEl?.clientWidth ?? window.innerWidth;
     const h = viewportEl?.clientHeight ?? window.innerHeight;
@@ -818,7 +832,11 @@
     const rawY = center.y - 460;
 
     const tileRealm = currentProjectRealm;
-    const tileLeague = currentProjectLeague;
+    const tileLeague = resolveValidLeague(
+      currentProjectLeague,
+      get(leaguesAll) || [],
+      tileRealm,
+    );
 
     const defaultFullPayload = {
       league: tileLeague,
@@ -845,7 +863,6 @@
       results: [],
       payload: "",
       full_payload: deepClone(defaultFullPayload),
-      // defaults: all mods shown, chaos, search on load
       ...normalizeTileExtras(null),
     };
     tiles = [...tiles, newTile];
@@ -858,11 +875,7 @@
     if (activeTileId === id) {
       activeTileId = null;
     }
-    // Clean up refs and runtime cache so they don't bleed into other tiles
     delete tileRefs[id];
-    // If you can import cloneTileRuntimeCache or clear cache, do it here:
-    // tileRuntimeCache.delete(id);
-
     tiles = tiles.filter((t) => t.id !== id);
     selectedIds.delete(id);
   }
@@ -920,7 +933,6 @@
       }
     }
 
-    // Mutate x/y in place on the existing objects so child component instances & state are never recreated
     for (const t of tiles) {
       const init = dragInitialPositions.get(t.id);
       if (init) {
@@ -964,16 +976,14 @@
       const target = e.target as HTMLElement;
 
       if (!isCtrl) {
-        // Without Ctrl: only zoom if we are directly on the empty canvas background
         const isCanvasBg =
           target === viewportEl ||
           target.classList.contains("viewport") ||
           target.classList.contains("world");
 
-        if (!isCanvasBg) return; // Let tiles/drawers scroll normally
+        if (!isCanvasBg) return;
       }
 
-      // Block browser zoom and stop child elements from receiving the wheel event
       e.preventDefault();
       e.stopPropagation();
 
@@ -998,6 +1008,7 @@
       },
     };
   }
+
   function onPointerDown(e: PointerEvent) {
     contextMenu = null;
     const target = e.target as HTMLElement;
@@ -1191,7 +1202,6 @@
       return;
     }
 
-    // If FilterDrawer is open, FilterForm handles Escape itself
     if (e.key === "Escape") {
       if (activeTileId !== null) return;
       if (contextMenu !== null) {
@@ -1248,7 +1258,6 @@
       e.preventDefault();
       deleteSelected();
     } else if (e.key === "Enter") {
-      // If drawer is open and focused, let FilterForm handle Enter/Shift+Enter
       if (isInsideDrawer || selectedIds.size === 0) return;
       e.preventDefault();
       for (const t of tiles) {
@@ -1306,26 +1315,28 @@
     saveSnapshot();
     const targets = new Set(contextMenu.targetTileIds);
     const { realm, league } = e.detail;
+    const resolvedLeague = resolveValidLeague(
+      league,
+      get(leaguesAll) || [],
+      realm,
+    );
 
     for (const t of tiles) {
       if (targets.has(t.id)) {
         const realmChanged = t.realm !== realm;
         t.realm = realm;
-        t.league = league;
+        t.league = resolvedLeague;
 
         if (realmChanged) {
-          // regular payload was built for the old realm: drop it so the next
-          // search rebuilds it from full_payload for the new realm
           t.payload = "";
           t.results = [];
           t.searchId = undefined;
         } else if (t.payload && typeof t.payload === "object") {
-          // league-only change keeps the payload, just retargets the league
-          t.payload = { ...t.payload, league };
+          t.payload = { ...t.payload, league: resolvedLeague };
         }
 
         if (t.full_payload && typeof t.full_payload === "object") {
-          t.full_payload = { ...t.full_payload, league };
+          t.full_payload = { ...t.full_payload, league: resolvedLeague };
         }
       }
     }
@@ -1349,7 +1360,12 @@
     } = e.detail;
 
     const resolvedTitle = displayName?.trim() || title?.trim() || "";
-    const effectiveLeague = league || currentProjectLeague;
+    const targetRealm = realm || currentProjectRealm;
+    const effectiveLeague = resolveValidLeague(
+      league || currentProjectLeague,
+      get(leaguesAll) || [],
+      targetRealm,
+    );
     const effectivePayload =
       payload && typeof payload === "object"
         ? { ...payload, league: effectiveLeague }
@@ -1363,7 +1379,7 @@
     if (target) {
       target.title = resolvedTitle;
       target.displayName = resolvedTitle;
-      target.realm = realm || target.realm;
+      target.realm = targetRealm;
       target.league = effectiveLeague;
       target.payload = effectivePayload;
       target.full_payload = effectiveFullPayload;
@@ -1392,7 +1408,12 @@
     const targetId = activeTileId;
 
     const resolvedTitle = displayName?.trim() || title?.trim() || "";
-    const effectiveLeague = league || currentProjectLeague;
+    const targetRealm = realm || currentProjectRealm;
+    const effectiveLeague = resolveValidLeague(
+      league || currentProjectLeague,
+      get(leaguesAll) || [],
+      targetRealm,
+    );
     const effectivePayload =
       payload && typeof payload === "object"
         ? { ...payload, league: effectiveLeague }
@@ -1406,7 +1427,7 @@
     if (target) {
       target.title = resolvedTitle;
       target.displayName = resolvedTitle;
-      target.realm = realm || target.realm;
+      target.realm = targetRealm;
       target.league = effectiveLeague;
       target.payload = effectivePayload;
       target.full_payload = effectiveFullPayload;
@@ -1422,7 +1443,6 @@
 
     await tick();
     const ref = tileRefs[targetId];
-    // Explicit user search: always runs, regardless of searchOnLoad
     ref?.executeSearch(effectivePayload, false);
   }
 
@@ -1604,12 +1624,10 @@
   :global(*) {
     font-family: "Fontin", sans-serif !important;
     box-sizing: border-box;
-    /* Firefox custom scrollbar */
     scrollbar-width: thin;
     scrollbar-color: #555555 #000000;
   }
 
-  /* Custom WebKit Scrollbar styling matching PoB standard */
   :global(*::-webkit-scrollbar) {
     width: 12px;
     height: 12px;
@@ -1659,7 +1677,6 @@
     height: 100%;
     background-position: center;
     background-repeat: no-repeat;
-    /* Use "cover" to fill the viewport while keeping aspect ratio, or "100% 100%" to stretch */
     background-size: cover;
     pointer-events: none;
     z-index: 0;

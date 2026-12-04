@@ -50,6 +50,9 @@
   const poe1PcLeagues = $derived(
     ($leaguesAll || []).filter((l: League) => l.realm === "pc"),
   );
+  const poe2Leagues = $derived(
+    ($leaguesAll || []).filter((l: League) => l.realm === "poe2"),
+  );
 
   onMount(async () => {
     // 1. Critical Priority Phase: Load settings & leagues concurrently
@@ -111,10 +114,10 @@
     } else if (isMod && event.key.toLowerCase() === "n") {
       event.preventDefault();
       const defaultLeague =
-        poe1PcLeagues.length > 0 ? String(poe1PcLeagues[0].id) : "Standard";
+        poe2Leagues.length > 0 ? String(poe2Leagues[0].id) : "Standard";
       const created = await createNewProject({
         name: "",
-        realm: "pc",
+        realm: "poe2",
         league: defaultLeague,
       });
       openProject({

@@ -3,20 +3,22 @@
   import { createEventDispatcher, onDestroy, onMount, tick } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-  import { buildRegularPayload } from "$lib/trade/utilis/tradePayload";
+  import {
+    buildRegularPayload,
+    resolveValidLeague,
+  } from "$lib/trade/utilis/tradePayload";
   import type {
     SearchTile,
     SearchMode,
     ResolvedDisplayStyle,
   } from "$lib/types/types";
   import type {
-    ItemMod,
     TradeFetchResult,
     TradeFetchResponse,
   } from "$lib/types/tradeItem";
   import SearchItemRow from "$lib/searchTile/SearchItemRow.svelte";
   import ItemJsonModal from "$lib/trade/components/item/ItemJsonModal.svelte";
-  import { authState, isDev, leagueToRealm } from "$lib/trade/tradeStore";
+  import { authState, isDev, leaguesAll } from "$lib/trade/tradeStore";
   import { playLiveBlip } from "$lib/trade/utilis/liveSound";
 
   export let tile: SearchTile;
@@ -98,6 +100,7 @@
   let jsonModalTitle: string = "";
   let jsonModalData: any = null;
   let searchErrorMsg: string | null = null;
+
   /* ---------- Global teleport hotkey (Rust does the work) ---------- */
   $: tpTarget =
     tpActive && $authState && !disabled && tile.searchId
@@ -112,7 +115,6 @@
 
   let lastTpTargetKey = "";
   let lastTpItemsKey = "";
-  let tpItemsTimer: ReturnType<typeof setTimeout> | undefined;
 
   $: if (!tpActive) {
     lastTpTargetKey = "";
@@ -120,7 +122,6 @@
   }
   $: if (tpTarget) pushTpTarget(tpTarget);
   $: if (tpTarget && tpTarget.mode !== "live") {
-    // Immediate push on target change, or schedule if entries change
     pushTpItems();
   }
 
@@ -187,7 +188,7 @@
       console.error(err);
     }
   }
-  // Rust reached an item that isn't fetched yet: expand the list and fetch it
+
   async function revealIndex(index: number, id: string) {
     if (isDestroyed || !tile.searchId) return;
     const idx =
@@ -202,7 +203,6 @@
       await tick();
     }
 
-    // target first, so it is part of the first chunk the batcher resolves
     const batch: string[] = [];
     for (
       let i = idx;
@@ -229,7 +229,7 @@
 
     listen<{ tile_id: string; item_id: string }>("tp-gone", (e) => {
       if (e.payload.tile_id !== String(tile.id)) return;
-      markGone(e.payload.item_id, false); // Rust already knows
+      markGone(e.payload.item_id, false);
     }).then((u) => (cancelled ? u() : (offGone = u)));
     listen<{ tile_id: string; index: number; id: string }>("tp-reveal", (e) => {
       if (e.payload.tile_id !== String(tile.id)) return;
@@ -280,9 +280,10 @@
       if (tpStatusTimer) clearTimeout(tpStatusTimer);
       offReveal?.();
       offStatus?.();
+      offGone?.();
     };
   });
-  // Supports both a Svelte readable/writable store and a plain boolean export
+
   $: devEnabled =
     typeof isDev === "object" && isDev !== null && "subscribe" in isDev
       ? $isDev
@@ -405,7 +406,6 @@
     displayedItems = orderedEntries.slice(0, visibleCount);
   }
 
-  // Re-evaluate visible capacity when tile dimensions or effectiveStyle change
   $: if (
     !isDestroyed &&
     tile.w &&
@@ -486,7 +486,7 @@
     const { id, value } = e.detail;
     const existing = itemsMap.get(id);
     if (!existing || existing.sortValue === value) return;
-    existing.sortValue = value; // overwrite with the row's latest value
+    existing.sortValue = value;
     if (mode === "mixed") scheduleSort();
   }
 
@@ -594,7 +594,6 @@
     const batchIds: string[] = [];
     const batchSet = new Set<string>();
 
-    // 1. Prioritize items currently in view (top-to-bottom)
     for (const entry of missingInView) {
       if (batchIds.length >= BATCH_SIZE) break;
       batchIds.push(entry.id);
@@ -605,7 +604,6 @@
       );
     }
 
-    // 2. Fill remaining batch capacity (up to 10) top-to-bottom from firstInViewIndex onwards
     for (
       let i = firstInViewIndex;
       i < orderedEntries.length && batchIds.length < BATCH_SIZE;
@@ -631,6 +629,12 @@
   export async function executeSearch(payload?: any, cacheOk: boolean = false) {
     if (isDestroyed || disabled || tile.disabled) return;
 
+    const hadActiveWork =
+      Boolean(tile.loading) ||
+      inFlightIds.size > 0 ||
+      isLiveActive ||
+      isLiveConnecting;
+
     inFlightIds.clear();
     inViewRetryCounts.clear();
     tpVisitedIds = new Set();
@@ -648,30 +652,33 @@
         tile.full_payload,
         tile.realm || "poe",
       );
-      if (
-        currentLeague &&
-        generatedPayload &&
-        typeof generatedPayload === "object"
-      ) {
-        generatedPayload.league = currentLeague;
-      }
       tile.payload = generatedPayload;
     }
 
     const payloadToRun = tile.payload;
     if (!payloadToRun || typeof payloadToRun !== "object") return;
 
-    const effectiveLeague =
+    const rawLeague =
       tile.league || payloadToRun.league || tile.full_payload?.league || "";
-    if (effectiveLeague && payloadToRun.league !== effectiveLeague) {
+    const effectiveLeague =
+      $leaguesAll && $leaguesAll.length > 0
+        ? resolveValidLeague(rawLeague, $leaguesAll, tile.realm || "pc")
+        : rawLeague;
+
+    if (effectiveLeague) {
+      tile.league = effectiveLeague;
       payloadToRun.league = effectiveLeague;
+      if (tile.full_payload && typeof tile.full_payload === "object") {
+        tile.full_payload.league = effectiveLeague;
+      }
     }
 
     lastCacheOk = cacheOk;
     const uiId = String(tile.id);
 
-    // Cancel any existing queued/in-flight jobs for this tile before starting a fresh search
-    await cancelUiJobs(uiId);
+    if (hadActiveWork) {
+      await cancelUiJobs(uiId);
+    }
 
     if (isLiveActive || isLiveConnecting) {
       await stopLive();
@@ -755,7 +762,6 @@
             : String(err);
         console.error(`[SearchTile ${tile.id}] Search error:`, err);
 
-        // Clear entries and results on error
         itemsMap.clear();
         orderedEntries = [];
         displayedItems = [];
@@ -769,9 +775,6 @@
     }
   }
 
-  /**
-   * Regular search batch fetch (`is_token: false`, `wait_ms: 200`, `min: ceil(ids.length / 2)`).
-   */
   async function fetchRegularBatch(
     ids: string[],
     queryId: string,
@@ -862,9 +865,6 @@
     }
   }
 
-  /**
-   * Live token fetch (`is_token: true`, `ids: [token]`, `wait_ms: 0`, `min: 1`).
-   */
   async function fetchLiveToken(
     token: string,
     placeholders: DisplayEntry[],
@@ -921,7 +921,6 @@
       const realId = itemData.id;
 
       if (itemsMap.has(realId)) {
-        // Already known: update in place, (maybe) move to top afterwards
         const existing = itemsMap.get(realId)!;
         existing.data = itemData;
         existing.isLive = true;
@@ -948,7 +947,6 @@
     }
     noteGone(fetchedResults);
 
-    // Drop placeholders that were not used (their item already existed)
     const unusedPlaceholderUids = new Set(
       placeholders
         .filter((p) => !usedPlaceholderUids.has(p.uid))
@@ -962,10 +960,8 @@
     }
 
     if (mode === "mixed") {
-      // Only update; sorting decides the position
       sortOrderedList();
     } else {
-      // Live mode: push refreshed existing items to the top
       if (bumpedEntries.length > 0) {
         const bumpedSet = new Set(bumpedEntries);
         orderedEntries = [
@@ -973,7 +969,7 @@
           ...orderedEntries.filter((e) => !bumpedSet.has(e)),
         ];
       } else {
-        orderedEntries = [...orderedEntries]; // trigger reactivity for data updates
+        orderedEntries = [...orderedEntries];
       }
       syncDisplayedSlice();
     }
@@ -1090,7 +1086,6 @@
           }
         },
       );
-      // Listen for backend error notifications
       unlistenError = await listen<{ tile_id: string; message: string }>(
         `live-error-${tile.id}`,
         (event) => {
@@ -1136,7 +1131,7 @@
           }
         },
       );
-      console.log(tile.league);
+
       await invoke("start_live_search", {
         tileId: String(tile.id),
         realm: tile.realm,
@@ -1162,6 +1157,7 @@
       }
     }
   }
+
   function markGone(id: string, notifyBackend = true) {
     if (!id || goneIds.has(id)) return;
     goneIds.add(id);
@@ -1180,7 +1176,6 @@
     }
   }
 
-  // Row-triggered refresh. `realId` = data.id of the row (never a live token).
   async function refreshItem(realId: string): Promise<void> {
     if (isDestroyed || !tile.searchId || !realId) return;
     const uiId = String(tile.id);
@@ -1209,7 +1204,6 @@
       (r): r is TradeFetchResult => !!r && r.id === realId,
     );
 
-    // requested but not returned = sold / removed
     if (!fresh) {
       markGone(realId);
       return;
@@ -1222,6 +1216,7 @@
     if (mode === "mixed") sortOrderedList();
     else displayedItems = orderedEntries.slice(0, visibleCount);
   }
+
   async function stopLive() {
     try {
       await invoke("stop_live_search", { tileId: String(tile.id) });
@@ -1246,7 +1241,9 @@
   onDestroy(() => {
     isDestroyed = true;
     const targetUiId = String(tile?.id || initialUiId);
-    cancelUiJobs(targetUiId);
+    if (inFlightIds.size > 0 || tile?.loading) {
+      cancelUiJobs(targetUiId);
+    }
 
     if (isLiveActive || isLiveConnecting) {
       stopLive();
@@ -1294,7 +1291,6 @@
   }
 
   function handleBodyClick(e: MouseEvent) {
-    // If clicking directly on empty body space or status messages (not an active item row)
     const target = e.target as HTMLElement;
     if (
       hasNoSearchYet ||
@@ -1305,10 +1301,6 @@
     ) {
       dispatch("openfilters");
     }
-  }
-
-  function onResizePointerDown(e: ResizeDirection, dir: ResizeDirection) {
-    // handled below
   }
 
   function onResizePointerDownEvent(e: PointerEvent, dir: ResizeDirection) {
@@ -1401,7 +1393,7 @@
   style:width="{tile.w}px"
   style:height="{tile.h}px"
   on:pointerdown={(e) => {
-    if (e.button === 1) return; // Let middle click pass through for viewport panning
+    if (e.button === 1) return;
     e.stopPropagation();
     (document.activeElement as HTMLElement)?.blur();
     dispatch("select", { shiftKey: e.shiftKey });

@@ -71,6 +71,10 @@
   }
 
   const LOGIN_NOTICE_DELAY_SECS = 5;
+  const VPN_LOGIN_NOTICE_DELAY_SECS = 10;
+  const VPN_RISK_DELAY_SECS = 15;
+  const VPN_DOCS_URL =
+    "https://github.com/Aurecueil/PathOfTrading/blob/main/docs/vpn.md";
 
   let fileMenuOpen = $state(false);
   let realmLeagueExpanded = $state(false);
@@ -83,6 +87,9 @@
   let accountName = $state<string | null>(null);
   let loginModalOpen = $state(false);
   let proceedCountdown = $state(0);
+  let isVpnDetected = $state(false);
+  let vpnRiskModalOpen = $state(false);
+  let vpnRiskCountdown = $state(0);
   let sessionExpiredOpen = $state(false);
 
   const currentPathname = $derived($page.url.pathname);
@@ -96,13 +103,26 @@
     ),
   );
 
-  // "Proceed & Login" is locked for a few seconds each time the notice opens
+  // "Proceed & Login" is locked for 5s normally, or 10s when VPN is detected
   $effect(() => {
     if (!loginModalOpen) return;
-    proceedCountdown = LOGIN_NOTICE_DELAY_SECS;
+    proceedCountdown = isVpnDetected
+      ? VPN_LOGIN_NOTICE_DELAY_SECS
+      : LOGIN_NOTICE_DELAY_SECS;
     const id = setInterval(() => {
       proceedCountdown = Math.max(0, proceedCountdown - 1);
       if (proceedCountdown === 0) clearInterval(id);
+    }, 1000);
+    return () => clearInterval(id);
+  });
+
+  // "RISK MY ACC" is locked for 15s each time the VPN risk notice opens
+  $effect(() => {
+    if (!vpnRiskModalOpen) return;
+    vpnRiskCountdown = VPN_RISK_DELAY_SECS;
+    const id = setInterval(() => {
+      vpnRiskCountdown = Math.max(0, vpnRiskCountdown - 1);
+      if (vpnRiskCountdown === 0) clearInterval(id);
     }, 1000);
     return () => clearInterval(id);
   });
@@ -147,6 +167,7 @@
     closeFileMenu();
     closeAccountMenu();
     loginModalOpen = false;
+    vpnRiskModalOpen = false;
     sessionExpiredOpen = true;
   }
 
@@ -230,6 +251,7 @@
       if (fileMenuOpen) closeFileMenu();
       if (accountMenuOpen) closeAccountMenu();
       if (loginModalOpen) loginModalOpen = false;
+      if (vpnRiskModalOpen) vpnRiskModalOpen = false;
       if (sessionExpiredOpen) sessionExpiredOpen = false;
       if (tradeImportOpen) tradeImportOpen = false;
       if (telemetryModalOpen) closeTelemetryModal();
@@ -244,7 +266,20 @@
     }
   }
 
-  function handleLoginClick() {
+  async function detectVpn(): Promise<boolean> {
+    try {
+      const active = await invoke<boolean>("is_vpn_active");
+      isVpnDetected = Boolean(active);
+      return isVpnDetected;
+    } catch (err) {
+      console.error("Failed to check VPN status:", err);
+      isVpnDetected = false;
+      return false;
+    }
+  }
+
+  async function handleLoginClick() {
+    await detectVpn();
     loginModalOpen = true;
   }
 
@@ -260,11 +295,26 @@
   async function confirmLogin() {
     if (proceedCountdown > 0) return;
     loginModalOpen = false;
+    if (isVpnDetected) {
+      vpnRiskModalOpen = true;
+      return;
+    }
+    await startLogin();
+  }
+
+  async function confirmVpnRiskLogin() {
+    if (vpnRiskCountdown > 0) return;
+    vpnRiskModalOpen = false;
     await startLogin();
   }
 
   async function reloginFromExpired() {
     sessionExpiredOpen = false;
+    const vpnActive = await detectVpn();
+    if (vpnActive) {
+      vpnRiskModalOpen = true;
+      return;
+    }
     await startLogin();
   }
 
@@ -574,8 +624,10 @@
           onclick={(e) => {
             e.stopPropagation();
             closeProject(tab.id, currentPathname);
-          }}>×</button
+          }}
         >
+          ×
+        </button>
       </div>
     {/each}
   </nav>
@@ -685,8 +737,10 @@
           type="button"
           class="modal-close-btn"
           onclick={() => (tradeImportOpen = false)}
-          title="Close (Esc)">✕</button
+          title="Close (Esc)"
         >
+          ✕
+        </button>
       </div>
       <div class="modal-content">
         <input
@@ -711,8 +765,10 @@
         <button
           type="button"
           class="btn-secondary"
-          onclick={() => (tradeImportOpen = false)}>Cancel</button
+          onclick={() => (tradeImportOpen = false)}
         >
+          Cancel
+        </button>
         <button
           type="button"
           class="btn-primary"
@@ -826,9 +882,9 @@
       </div>
 
       <div class="tele-footer">
-        <span class="tele-footer-text"
-          >You can change this later in Settings.</span
-        >
+        <span class="tele-footer-text">
+          You can change this later in Settings.
+        </span>
         <button type="button" class="btn-primary" onclick={confirmTelemetry}>
           Confirm
         </button>
@@ -862,10 +918,9 @@
       </div>
 
       <div class="modal-content">
-        <h4>TOU-unsafety</h4>
+        <h4>TOU-grayzone</h4>
         <p>
-          Login works by allowing you to login in webview and then pulling
-          authentication from it. This break <a
+          Login function is technically breaks <a
             href="https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy"
             target="_blank"
             rel="noreferrer"
@@ -874,9 +929,30 @@
               openExternalUrl(
                 "https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy",
               );
-            }}>GGG ToU</a
-          > section 7i.
+            }}
+          >
+            GGG TOU
+          </a> section 7i, but isnt actively punnished if not abused.
         </p>
+        {#if isVpnDetected}
+          <p class="vpn-warning-line">
+            <span class="vpn-red">VPN</span> or other
+            <span class="vpn-red">proxy via public IP</span> has
+            <span class="vpn-red">high risk</span> of
+            <span class="vpn-red">Trade Ban</span>
+            <a
+              href={VPN_DOCS_URL}
+              target="_blank"
+              rel="noreferrer"
+              onclick={(e) => {
+                e.preventDefault();
+                openExternalUrl(VPN_DOCS_URL);
+              }}
+            >
+              Learn More
+            </a>
+          </p>
+        {/if}
         <p class="small-text">You use the login feature at your own risk.</p>
         <p class="small-text">
           Login is only required to use "Live Search" and "Teleport to hideout".
@@ -892,8 +968,10 @@
             onclick={(e) => {
               e.preventDefault();
               openExternalUrl("https://github.com/Aurecueil/PathOfTrading");
-            }}>source code.</a
+            }}
           >
+            source code.
+          </a>
         </p>
       </div>
 
@@ -914,6 +992,78 @@
           {proceedCountdown > 0
             ? `Proceed & Login (${proceedCountdown})`
             : "Proceed & Login"}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+<!-- Second Confirmation Modal for VPN / Proxy Risk -->
+{#if vpnRiskModalOpen}
+  <div
+    class="modal-backdrop"
+    role="presentation"
+    onclick={() => (vpnRiskModalOpen = false)}
+  >
+    <div
+      class="modal-card"
+      role="dialog"
+      aria-label="VPN Trade Ban Warning"
+      onclick={(e) => e.stopPropagation()}
+    >
+      <div class="modal-header">
+        <h3 class="modal-title vpn-red">Warning</h3>
+        <button
+          type="button"
+          class="modal-close-btn"
+          onclick={() => (vpnRiskModalOpen = false)}
+          title="Close"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-content vpn-risk-content">
+        <p>
+          Using the app with <span class="vpn-red">VPN</span> or other
+          <span class="vpn-red">IP proxy</span> carries
+          <span class="vpn-red">HIGH risk</span> of
+          <span class="vpn-red">TRADE BAN</span>,
+          <a
+            href={VPN_DOCS_URL}
+            target="_blank"
+            rel="noreferrer"
+            onclick={(e) => {
+              e.preventDefault();
+              openExternalUrl(VPN_DOCS_URL);
+            }}
+          >
+            Learn More
+          </a>
+        </p>
+        <p>It is recommended that u do not use the app with them.</p>
+        <p>
+          You are doing this at you <span class="vpn-red">OWN RISK</span>
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn-green"
+          onclick={() => (vpnRiskModalOpen = false)}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-red"
+          disabled={vpnRiskCountdown > 0}
+          onclick={confirmVpnRiskLogin}
+        >
+          {vpnRiskCountdown > 0
+            ? `RISK MY ACC (${vpnRiskCountdown})`
+            : "RISK MY ACC"}
         </button>
       </div>
     </div>
@@ -1413,6 +1563,20 @@
     color: #9a9a9a;
   }
 
+  .vpn-warning-line,
+  .vpn-risk-content {
+    color: #ffffff;
+  }
+
+  .vpn-risk-content {
+    gap: 10px;
+  }
+
+  .vpn-red {
+    color: #ff4d4d;
+    font-weight: bold;
+  }
+
   .modal-actions {
     display: flex;
     justify-content: flex-end;
@@ -1421,7 +1585,9 @@
   }
 
   .btn-primary,
-  .btn-secondary {
+  .btn-secondary,
+  .btn-green,
+  .btn-red {
     font-family: "Fontin", monospace, sans-serif;
     font-size: 12px;
     height: 26px;
@@ -1465,6 +1631,37 @@
     color: #ffffff;
     outline: none;
   }
+
+  .btn-green {
+    color: #7ee787;
+  }
+
+  .btn-green:hover,
+  .btn-green:focus {
+    background: #111111;
+    border-color: #ffffff;
+    color: #7ee787;
+    outline: none;
+  }
+
+  .btn-red {
+    color: #ff4d4d;
+    font-weight: bold;
+  }
+
+  .btn-red:hover:not(:disabled),
+  .btn-red:focus:not(:disabled) {
+    background: #111111;
+    border-color: #ffffff;
+    color: #ff4d4d;
+    outline: none;
+  }
+
+  .btn-red:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
   .tele-options {
     display: flex;
     flex-direction: column;
@@ -1524,6 +1721,7 @@
     font-size: 11px;
     color: #9a9a9a;
   }
+
   .trade-input {
     background: #000000;
     border: 1px solid #777777;
@@ -1535,9 +1733,11 @@
     width: 100%;
     user-select: text;
   }
+
   .trade-input:focus {
     border-color: #ffffff;
   }
+
   .import-error {
     color: #ff6666;
     font-size: 11px;

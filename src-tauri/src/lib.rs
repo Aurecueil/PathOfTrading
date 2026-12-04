@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod project;
+pub mod proxy_check;
 pub mod settings;
 pub mod trade;
 
@@ -144,6 +145,7 @@ pub fn run() {
             project::fetch_prices::fetch_pricing_index,
             project::fetch_prices::fetch_realm_pricing,
             project::telemetry::send_telemetry,
+            proxy_check::is_vpn_active,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
