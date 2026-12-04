@@ -45,9 +45,6 @@ jobs:
         with:
           run_install: false # reads exact version from "packageManager" in package.json
 
-      - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile
-
       - name: Get pnpm store directory
         shell: bash
         run: |
@@ -61,6 +58,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
 
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
@@ -68,9 +68,6 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: "./src-tauri -> target"
-
-      - name: Install frontend dependencies
-        run: pnpm install
 
       - name: Extract release notes for current tag
         shell: bash

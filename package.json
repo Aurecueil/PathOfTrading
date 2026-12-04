@@ -1,8 +1,9 @@
 {
   "name": "path-of-trading",
-  "version": "0.7.6",
+  "version": "0.8.0",
   "description": "",
   "type": "module",
+  "packageManager": "pnpm@12.8.1",
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
