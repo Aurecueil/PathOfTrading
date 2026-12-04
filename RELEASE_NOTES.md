@@ -19,7 +19,7 @@
 
 - poe1 items that grant gems (skills and supports) now have working tooltips
 
-  <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/gems.webp" alt="gems" width="650" />
+  <img src="https://github.com/Aurecueil/PathOfTrading/raw/main/docs/static/gems.webp" alt="gems" width="900" />
 
 - fixed extraction of sort value for mixed search
 - VPN warning
