@@ -128,7 +128,7 @@
           {
             "id": "def-lightning",
             "name": "Lightning",
-            "color": "#A09D42",
+            "color": "#ffd700",
             "keywords": [
               "lightning resistance",
               "lightning damage",
@@ -143,7 +143,7 @@
           {
             "id": "def-fire",
             "name": "Fire",
-            "color": "#AB6921",
+            "color": "#960000",
             "keywords": [
               "fire resistance",
               "fire damage",
@@ -158,7 +158,7 @@
           {
             "id": "def-cold",
             "name": "Cold",
-            "color": "#3B65A5",
+            "color": "#366492",
             "keywords": [
               "cold resistance",
               "cold damage",
@@ -173,7 +173,7 @@
           {
             "id": "def-chaos",
             "name": "Chaos",
-            "color": "#C01E85",
+            "color": "#d02090",
             "keywords": [
               "chaos resistances",
               "chaos resistance",
@@ -237,7 +237,7 @@
       {
         "id": "def-unique",
         "name": "Unique",
-        "color": "#9a5521",
+        "color": "#af6025",
         "keywords": [
           "unique map boss",
           "unique enemy",

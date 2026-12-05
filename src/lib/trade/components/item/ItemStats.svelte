@@ -387,7 +387,7 @@
       states.push({ kind: "text", label: "Split", cls: "state-split" });
     }
     if (item.duplicated) {
-      states.push({ kind: "text", label: "Mirrored", cls: "state-mirrored" });
+      states.push({ kind: "text", label: "[Mirrored]", cls: "state-mirrored" });
     }
     if (item.foreseeing) {
       states.push({ kind: "foreseeing" });
@@ -403,20 +403,20 @@
     if (item.doubleCorrupted) {
       states.push({
         kind: "text",
-        label: "Twice Corrupted",
+        label: "[Corrupted|Twice Corrupted]",
         cls: "state-corrupted",
       });
     } else if (item.corrupted) {
       states.push({
         kind: "text",
-        label: "Corrupted",
+        label: "[Corrupted]",
         cls: "state-corrupted",
       });
     }
     if (item.sanctified) {
       states.push({
         kind: "text",
-        label: "Sanctified",
+        label: "[Sanctified]",
         cls: "state-sanctified",
       });
     }
@@ -789,7 +789,9 @@
                 title="Foreseeing"
               ></div>
             {:else}
-              <div class="state-stat-line {state.cls}">{state.label}</div>
+              <div class="state-stat-line {state.cls}">
+                <KeywordText text={state.label} />
+              </div>
             {/if}
           {/each}
         </div>
@@ -1079,13 +1081,13 @@
     color: #6588ff;
   }
   .state-sanctified {
-    color: #d6ba70;
+    color: #a29162;
   }
   .state-split {
     color: #6588ff;
   }
   .state-scourge {
-    color: #ff6e25;
+    color: #ff6f26;
   }
   .state-info {
     color: #6588ff;
