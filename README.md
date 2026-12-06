@@ -16,6 +16,12 @@
   </a>
 </p>
 
+## Status
+
+Im gonna be busy with irl-stuff and playing 1.0 league, so bigger features are on hold
+
+That said i will fix any critical issues if they emerge and ofc adjust for stuff coming in conquerrors league!
+
 ## Features
 
 - rate-limiter that stops u from breaking rate limits

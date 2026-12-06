@@ -1,3 +1,9 @@
+## 0.8.1
+
+- added slight outline to icons for better reading
+- added filter icons and coloring to more stuff
+- filter resizing now persists
+
 ## 0.8.0
 
 - fixed glitches when opening old project with expired league, now it auto changes to most recent live leauge
