@@ -44,7 +44,7 @@ That said i will fix any critical issues if they emerge and ofc adjust for stuff
 ## Download / Install
 
 - [Latest Release Page](https://github.com/aurecueil/pathoftrading/releases/latest)
-- [Click Here to Download setup.exe](https://github.com/Aurecueil/PathOfTrading/releases/download/0.7.4/Path.of.Trading_0.7.4_x64-setup.exe)
+- [Click Here for WINDOWS](https://github.com/Aurecueil/PathOfTrading/releases/download/0.8.1/Path.of.Trading_0.8.1_x64-setup.exe)
 
 ## Updates
 
