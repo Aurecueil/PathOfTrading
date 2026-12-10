@@ -151,9 +151,16 @@
   $: prophecyTextRaw = (item.prophecyText || "").trim();
   $: hasDescriptions = !!(descrTextRaw || secDescrTextRaw || prophecyTextRaw);
 
-  $: flavourLines = isTooltip
+  $: flavourTextBlock = isTooltip
     ? (item.flavourText ?? [])
-        .map((l) => l.replace(/\r\n?/g, "\n").trim())
+        .map((l) => l.replace(/\r\n?/g, ""))
+        .join("\n")
+        .trim()
+    : "";
+
+  $: tooltipNotes = isTooltip
+    ? [item.flavourTextNote, item.note, item.forum_note]
+        .map((n) => (n ?? "").replace(/\r\n?/g, "\n").trim())
         .filter(Boolean)
     : [];
 
@@ -841,11 +848,19 @@
       </div>
     {/if}
 
-    {#if flavourLines.length > 0}
+    {#if flavourTextBlock}
       <div class="section">
         <div class="stat-group flavour-group">
-          {#each flavourLines as line}
-            <div class="flavour-text"><KeywordText text={line} /></div>
+          <div class="flavour-text">{flavourTextBlock}</div>
+        </div>
+      </div>
+    {/if}
+
+    {#if tooltipNotes.length > 0}
+      <div class="section">
+        <div class="stat-group flavour-group">
+          {#each tooltipNotes as noteLine}
+            <div class="flavour-text">{noteLine}</div>
           {/each}
         </div>
       </div>
@@ -1131,13 +1146,12 @@
     box-sizing: border-box;
   }
   .flavour-text {
-    color: #af6025;
+    color: var(--color-mod-cosmetic);
     font-style: italic;
     text-align: center;
     line-height: 1.25;
     white-space: pre-line;
   }
-
   .progress-group {
     align-items: center;
     gap: 0.3rem;

@@ -110,13 +110,15 @@
   }
 
   function getTierColor(token: string, cat: string): string {
-    if (cat === "scourge") return "#FF6E25";
+    if (cat === "scourge") return "var(--color-tier-scourge)";
     const upper = token.toUpperCase();
-    if (upper.startsWith("P") || cat === "prefix") return "#DD3E14";
-    if (upper.startsWith("S") || cat === "suffix") return "#58AFF1";
+    if (upper.startsWith("P") || cat === "prefix")
+      return "var(--color-tier-prefix)";
+    if (upper.startsWith("S") || cat === "suffix")
+      return "var(--color-tier-suffix)";
     if (upper.startsWith("R") || cat === "rune" || cat === "enchant")
-      return "#B4B4FF";
-    return "#9a9a9a";
+      return "var(--color-tier-rune)";
+    return "var(--color-tier-neutral)";
   }
 
   $: isPoe2 = realm?.toLowerCase() === "poe2";
@@ -166,7 +168,7 @@
     }));
 
     if (tierParts.length === 0 && !flags.mutated && category === "rune") {
-      tierParts.push({ text: "R", color: "#B4B4FF" });
+      tierParts.push({ text: "R", color: "var(--color-tier-rune)" });
     }
 
     const levels = subMods
@@ -201,11 +203,19 @@
     parsed.flags.mutated || parsed.tierParts.length > 0
       ? null
       : parsed.flags.crafted
-        ? { letter: "C", title: "Crafted", color: "#FFFFFF" }
+        ? { letter: "C", title: "Crafted", color: "var(--color-mod-crafted)" }
         : parsed.flags.desecrated
-          ? { letter: "D", title: "Desecrated", color: "#78B20A" }
+          ? {
+              letter: "D",
+              title: "Desecrated",
+              color: "var(--color-mod-desecrated)",
+            }
           : parsed.flags.fractured
-            ? { letter: "F", title: "Fractured", color: "#A29162" }
+            ? {
+                letter: "F",
+                title: "Fractured",
+                color: "var(--color-mod-fractured)",
+              }
             : null;
 </script>
 
@@ -298,8 +308,7 @@
 <style>
   .mod-row {
     --edge: 5px; /* ~5px distance of tier (left) / level (right) from the row edge */
-    --mod: #8888ff;
-    --mod-rgb: 136, 136, 255;
+    --mod: var(--color-mod-default);
     position: relative;
     display: flex;
     align-items: center;
@@ -324,7 +333,7 @@
   }
 
   .mod-row.hoverable:hover {
-    background-color: rgba(var(--mod-rgb), 0.1);
+    background-color: color-mix(in srgb, var(--mod) 10%, transparent);
   }
 
   /* Both slots share one width, so the middle stays centered.
@@ -391,13 +400,12 @@
 
   /* Gray "Bonded:" prefix on inline (non-collapsed) bonded rune mods */
   .bonded-prefix {
-    color: #94a3b8;
+    color: var(--color-mod-bonded);
   }
 
   /* ---- Category colours & box sizes ---- */
   .mod-row.rune {
-    --mod: #b4b4ff;
-    --mod-rgb: 180, 180, 255;
+    --mod: var(--color-mod-rune);
     min-height: 22px;
     font-size: 18px;
     line-height: 20px;
@@ -409,8 +417,7 @@
   }
 
   .mod-row.enchant {
-    --mod: #b4b4ff;
-    --mod-rgb: 180, 180, 255;
+    --mod: var(--color-mod-enchant);
     min-height: 24px;
     font-size: 20px;
     line-height: 22px;
@@ -422,8 +429,7 @@
   }
 
   .mod-row.bonded {
-    --mod: #94a3b8;
-    --mod-rgb: 148, 163, 184;
+    --mod: var(--color-mod-bonded);
     min-height: 22px;
     font-size: 18px;
     line-height: 20px;
@@ -438,34 +444,28 @@
   .prefix,
   .suffix,
   .generic {
-    --mod: #8888ff;
-    --mod-rgb: 136, 136, 255;
+    --mod: var(--color-mod-default);
   }
   .imbued,
   .mod-row.is-imbued {
-    --mod: #b8daf1;
-    --mod-rgb: 184, 218, 241;
+    --mod: var(--color-mod-imbued);
   }
   .crucible {
-    --mod: #ff7339;
-    --mod-rgb: 255, 115, 57;
+    --mod: var(--color-mod-crucible);
   }
   .scourge {
-    --mod: #ff6e25;
-    --mod-rgb: 255, 110, 37;
+    --mod: var(--color-mod-scourge);
   }
   .pseudo {
-    --mod: #7f7f7f;
-    --mod-rgb: 127, 127, 127;
+    --mod: var(--color-mod-pseudo);
   }
 
   /* ---- Special states ---- */
   /* Desecrated: green vertical edge lines + abyss decorator graphic */
   .mod-row.is-desecrated {
-    --mod: #78b20a;
-    --mod-rgb: 120, 178, 10;
-    border-left-color: rgba(120, 178, 10, 0.85);
-    border-right-color: rgba(120, 178, 10, 0.85);
+    --mod: var(--color-mod-desecrated);
+    border-left-color: color-mix(in srgb, var(--mod) 85%, transparent);
+    border-right-color: color-mix(in srgb, var(--mod) 85%, transparent);
     background-image: url("/assets/item/mod-decorator-abyss.webp");
     background-size: 100% 100%;
     background-position: center;
@@ -473,71 +473,65 @@
   }
 
   .mod-row.is-desecrated .mod-text-body {
-    color: #78b20a;
+    color: var(--mod);
   }
 
   .mod-row.is-crafted {
-    --mod: #ffffff;
-    --mod-rgb: 255, 255, 255;
-    border-left-color: rgba(255, 255, 255, 0.85);
-    border-right-color: rgba(255, 255, 255, 0.85);
+    --mod: var(--color-mod-crafted);
+    border-left-color: color-mix(in srgb, var(--mod) 85%, transparent);
+    border-right-color: color-mix(in srgb, var(--mod) 85%, transparent);
     background: linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.14) 0%,
+      color-mix(in srgb, var(--mod) 14%, transparent) 0%,
       transparent 35%,
       transparent 65%,
-      rgba(255, 255, 255, 0.14) 100%
+      color-mix(in srgb, var(--mod) 14%, transparent) 100%
     );
   }
   .mod-row.is-crafted:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: color-mix(in srgb, var(--mod) 14%, transparent);
   }
 
   .mod-row.is-mutated {
-    --mod: #cd2285;
-    --mod-rgb: 205, 34, 133;
-    border-left-color: rgba(var(--mod-rgb), 0.85);
-    border-right-color: rgba(var(--mod-rgb), 0.85);
+    --mod: var(--color-mod-mutated);
+    border-left-color: color-mix(in srgb, var(--mod) 85%, transparent);
+    border-right-color: color-mix(in srgb, var(--mod) 85%, transparent);
     background: linear-gradient(
       90deg,
-      rgba(var(--mod-rgb), 0.18) 0%,
+      color-mix(in srgb, var(--mod) 18%, transparent) 0%,
       transparent 35%,
       transparent 65%,
-      rgba(var(--mod-rgb), 0.18) 100%
+      color-mix(in srgb, var(--mod) 18%, transparent) 100%
     );
   }
   .mod-row.is-mutated.poe2 {
-    --mod: #ad3340;
-    --mod-rgb: 173, 51, 64;
+    --mod: var(--color-mod-mutated-poe2);
   }
   .mod-row.is-mutated:hover {
-    background: rgba(var(--mod-rgb), 0.18);
+    background: color-mix(in srgb, var(--mod) 18%, transparent);
   }
 
-  /* Vestigial uses #cba5f2 font color */
+  /* Vestigial font color */
   .mod-row.is-vestigial {
-    --mod: #cba5f2;
-    --mod-rgb: 203, 165, 242;
+    --mod: var(--color-mod-vestigial);
   }
   .mod-row.is-vestigial .mod-text-body {
-    color: #cba5f2;
+    color: var(--mod);
   }
 
-  /* Fractured uses #a29162 font color only (no border) and overrides all other font colors */
+  /* Fractured font color only (no border) and overrides all other font colors */
   .mod-row.is-fractured {
-    --mod: #a29162;
-    --mod-rgb: 162, 145, 98;
+    --mod: var(--color-mod-fractured);
   }
   .mod-row.is-fractured .mod-text-body {
-    color: #a29162 !important;
+    color: var(--mod) !important;
   }
 
   .mod-row.is-rareonly {
-    --mod: #db9832;
-    --mod-rgb: 219, 152, 50;
+    --mod: var(--color-mod-rareonly);
   }
   .mod-row.is-rareonly .mod-text-body {
-    color: #db9832 !important;
+    color: var(--mod) !important;
   }
 
   /* ---- Badges (plain text, same font size as modifier) ---- */
@@ -555,12 +549,12 @@
     white-space: nowrap;
     letter-spacing: 0;
     word-spacing: 0;
-    color: #9a9a9a;
+    color: var(--color-tier-neutral);
     background: none;
     border: none;
   }
 
   .tier-plus {
-    color: #9a9a9a;
+    color: var(--color-tier-neutral);
   }
 </style>

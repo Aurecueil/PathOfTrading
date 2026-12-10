@@ -31,11 +31,13 @@
     importFromTradeInput,
     registerDeepLinks,
   } from "$lib/project/tradeImport";
+  import HistoryOverlay from "$lib/trade/history/HistoryOverlay.svelte";
 
   let telemetryModalOpen = $state(false);
   let telemetryChoice = $state<0 | 1>(1); // default: Basic
   let telemetryDetailsOpen = $state(false);
   let teleTick = $state(0);
+  let historyOverlayOpen = $state(false);
 
   let tradeImportOpen = $state(false);
   let tradeImportText = $state("");
@@ -254,6 +256,7 @@
       if (vpnRiskModalOpen) vpnRiskModalOpen = false;
       if (sessionExpiredOpen) sessionExpiredOpen = false;
       if (tradeImportOpen) tradeImportOpen = false;
+      if (historyOverlayOpen) historyOverlayOpen = false;
       if (telemetryModalOpen) closeTelemetryModal();
       if (updaterState.whatsNewModalOpen) {
         updaterState.whatsNewModalOpen = false;
@@ -591,6 +594,17 @@
         <button
           type="button"
           class="dropdown-item"
+          onclick={() => {
+            closeFileMenu();
+            historyOverlayOpen = true;
+          }}
+        >
+          <span>Trade History</span>
+        </button>
+        <div class="divider"></div>
+        <button
+          type="button"
+          class="dropdown-item"
           onclick={handleOpenSettingsMenu}
         >
           <span>{$t("settings")}</span>
@@ -719,6 +733,10 @@
 
 <!-- Settings overlay (opened via File > Settings) -->
 <SettingsOverlay />
+<HistoryOverlay
+  open={historyOverlayOpen}
+  onClose={() => (historyOverlayOpen = false)}
+/>
 {#if tradeImportOpen}
   <div
     class="modal-backdrop"

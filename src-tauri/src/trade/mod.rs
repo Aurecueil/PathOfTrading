@@ -1,6 +1,7 @@
 pub mod cdn;
 pub mod fetch;
 pub mod filters;
+pub mod history;
 pub mod items;
 pub mod league;
 pub mod limiter;

@@ -1,0 +1,42 @@
+/* src/lib/styles/colors.css */
+:root {
+  /* rarities */
+  --color-rarity-normal: #c8c8c8;
+  --color-rarity-magic: #8888ff;
+  --color-rarity-rare: #ffff77;
+  --color-rarity-unique: #af6025;
+  --color-rarity-gem: #1ba29b;
+  --color-rarity-currency: #aa9e82;
+
+  --colour-rarity-relic: #82ad6a;
+
+  /* Modifires */
+  --color-mod-default: #88f;
+  --color-mod-desecrated: #78b20a; /* normally is default color, but green is cooler i think */
+  --color-mod-bonded: #7f7f7f; /* real bonded is #cfbd8a, but thats if active  */
+
+  --color-mod-crafted: #b4b4ff;
+  --color-mod-rune: var(--color-mod-crafted);
+  --color-mod-enchant: var(--color-mod-rune);
+
+  --color-mod-fractured: #a29162;
+  --color-mod-rareonly: #db9832;
+  --color-mod-imbued: #b8daf1;
+  --color-mod-vestigial: #cba5f2;
+  --color-mod-mercenary: #c1afa0;
+
+  --color-mod-mutated: #cd2285; /* foulborn  */
+  --color-mod-mutated-poe2: #ad3340; /* vaal cultivated  */
+
+  --color-mod-cosmetic: #aa9e82;
+  --color-mod-scourge: #ff6e25;
+  --color-mod-crucible: #ff7339;
+  --color-mod-pseudo: #7f7f7f;
+
+  /* Tier on side */
+  --color-tier-prefix: #dd3e14;
+  --color-tier-suffix: #58aff1;
+  --color-tier-rune: var(--color-mod-crafted);
+  --color-tier-scourge: var(--color-mod-scourge);
+  --color-tier-neutral: #9a9a9a;
+}

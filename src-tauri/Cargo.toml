@@ -45,6 +45,7 @@ hex = "0.4"
 
 tauri-plugin-deep-link = "2"
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+time = { version = "0.3.55", features = ["parsing"] }
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

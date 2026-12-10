@@ -3,6 +3,7 @@
   import { onMount, onDestroy } from "svelte";
   import { page } from "$app/stores";
   import type { UnlistenFn } from "@tauri-apps/api/event";
+  import { invoke } from "@tauri-apps/api/core";
   import {
     initItemData,
     leaguesAll,
@@ -18,6 +19,7 @@
     requestExitApp,
     showToast,
   } from "$lib/project/projects.svelte";
+  import "$lib/types/colors.css";
 
   import TitleBar from "$lib/settings/color/layout/TitleBar.svelte";
   import MenuTabBar from "$lib/settings/color/layout/MenuTabBar.svelte";
@@ -61,6 +63,17 @@
         initUserSettings(), // already handles stat colors & registers saved hotkey
         initLeaguesData(), // populates league dropdowns & pricing stores immediately
       ]);
+
+      const currentLeagues = $leaguesAll || [];
+      if (currentLeagues.length > 0) {
+        const liveLeagues: Record<string, string[]> = {};
+        for (const l of currentLeagues) {
+          if (!l.realm || l.id == null) continue;
+          (liveLeagues[l.realm] ??= []).push(String(l.id));
+        }
+
+        await invoke("set_live_leagues", { liveLeagues });
+      }
     } catch (error) {
       console.error("Failed to load initial settings or leagues:", error);
     }

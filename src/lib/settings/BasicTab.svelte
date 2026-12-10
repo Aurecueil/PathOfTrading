@@ -23,7 +23,9 @@
     liveSoundCustomName,
     maskShaperBgWithCdnAlpha,
     enableShaperEffect,
+    leaguesAll,
   } from "$lib/trade/tradeStore";
+  import { REALM_OPTIONS, type League, type Realm } from "$lib/types/leagues";
   import {
     getCacheStats,
     clearAllCaches,
@@ -36,6 +38,21 @@
   import { telemetryLevel, setTelemetryLevel } from "$lib/project/telemetry";
 
   const DEFAULT_HOTKEY = "CommandOrControl+Shift+T";
+
+  const HISTORY_INTERVALS = [
+    { minutes: 120, label: "2 hours" },
+    { minutes: 360, label: "6 hours" },
+    { minutes: 1200, label: "1 day" }, // 20 hours
+    { minutes: 2400, label: "2 days" }, // 40 hours
+  ] as const;
+
+  interface ScheduledRefreshInfo {
+    realm: string;
+    league: string;
+    refresh_interval_mins: number;
+    last_refreshed_unix: number | null;
+    next_refresh_unix: number;
+  }
 
   let {
     onStatus,
@@ -73,8 +90,154 @@
   let loadingCache = $state(true);
   let clearingCache = $state(false);
 
+  // History schedules state
+  let histRealm = $state<Realm>("poe2");
+  let histLeague = $state<string>("");
+  let histMinutes = $state<number>(120);
+  let schedules = $state<ScheduledRefreshInfo[]>([]);
+  let schedulesLoaded = $state(false);
+  let savingSchedule = $state(false);
+  const autoCancelingKeys = new Set<string>();
+
+  const availableHistLeagues = $derived(
+    ($leaguesAll || []).filter((l: League) => l.realm === histRealm),
+  );
+
+  $effect(() => {
+    if (availableHistLeagues.length === 0) {
+      if (!histLeague) histLeague = "Standard";
+      return;
+    }
+    const valid = availableHistLeagues.some(
+      (l: any) => String(l.id) === histLeague,
+    );
+    if (!histLeague || !valid) {
+      histLeague = String(availableHistLeagues[0].id);
+    }
+  });
+
+  // Auto-cancel schedules whose leagues no longer appear in $leaguesAll
+  $effect(() => {
+    const all = $leaguesAll;
+    if (
+      !schedulesLoaded ||
+      !all ||
+      all.length === 0 ||
+      schedules.length === 0
+    ) {
+      return;
+    }
+
+    const expired = schedules.filter((s) => {
+      const key = `${s.realm}::${s.league.toLowerCase()}`;
+      if (autoCancelingKeys.has(key)) return false;
+      return !all.some(
+        (l: League) =>
+          l.realm === s.realm &&
+          String(l.id).toLowerCase() === s.league.toLowerCase(),
+      );
+    });
+
+    if (expired.length === 0) return;
+
+    (async () => {
+      for (const s of expired) {
+        const key = `${s.realm}::${s.league.toLowerCase()}`;
+        autoCancelingKeys.add(key);
+        try {
+          await invoke("set_refresh", {
+            realm: s.realm,
+            league: s.league,
+            minutes: 0,
+          });
+        } catch (err) {
+          console.error("Failed to auto-cancel expired schedule:", err);
+        } finally {
+          autoCancelingKeys.delete(key);
+        }
+      }
+      await loadSchedules();
+      onStatus(`Auto-canceled ${expired.length} expired history schedule(s)`);
+    })();
+  });
+
   let fileInput: HTMLInputElement | undefined = $state();
   let soundFileInput: HTMLInputElement | undefined = $state();
+
+  async function loadSchedules() {
+    try {
+      const res = await invoke<ScheduledRefreshInfo[]>(
+        "get_scheduled_refreshes",
+      );
+      schedules = Array.isArray(res) ? res : [];
+    } catch (err) {
+      console.error("Failed to load history schedules:", err);
+    } finally {
+      schedulesLoaded = true;
+    }
+  }
+
+  async function handleAddSchedule() {
+    if (savingSchedule || !histLeague) return;
+    savingSchedule = true;
+    try {
+      await invoke("set_refresh", {
+        realm: histRealm,
+        league: histLeague,
+        minutes: Number(histMinutes),
+      });
+      await loadSchedules();
+      onStatus(
+        `Scheduled ${formatRealmLabel(histRealm)} / ${formatLeagueLabel(histRealm, histLeague)} (${formatIntervalLabel(histMinutes)})`,
+      );
+    } catch (err) {
+      console.error("Failed to add history schedule:", err);
+      onStatus("Failed to save history schedule");
+    } finally {
+      savingSchedule = false;
+    }
+  }
+
+  async function handleDeleteSchedule(s: ScheduledRefreshInfo) {
+    if (savingSchedule) return;
+    savingSchedule = true;
+    try {
+      await invoke("set_refresh", {
+        realm: s.realm,
+        league: s.league,
+        minutes: 0,
+      });
+      await loadSchedules();
+      onStatus(
+        `Removed schedule for ${formatRealmLabel(s.realm)} / ${formatLeagueLabel(s.realm, s.league)}`,
+      );
+    } catch (err) {
+      console.error("Failed to delete history schedule:", err);
+      onStatus("Failed to remove history schedule");
+    } finally {
+      savingSchedule = false;
+    }
+  }
+
+  function formatRealmLabel(realm: string): string {
+    return REALM_OPTIONS.find((r) => r.id === realm)?.text || realm;
+  }
+
+  function formatLeagueLabel(realm: string, leagueId: string): string {
+    const found = ($leaguesAll || []).find(
+      (l: League) =>
+        l.realm === realm &&
+        String(l.id).toLowerCase() === leagueId.toLowerCase(),
+    );
+    return found ? found.text || String(found.id) : leagueId;
+  }
+
+  function formatIntervalLabel(mins: number): string {
+    const preset = HISTORY_INTERVALS.find((i) => i.minutes === mins);
+    if (preset) return preset.label;
+    if (mins % 60 === 0) return `${mins / 60} hours`;
+    return `${mins} min`;
+  }
 
   function handleTelemetryChange(e: Event) {
     const value = (e.currentTarget as HTMLSelectElement).value;
@@ -131,6 +294,7 @@
 
   onMount(() => {
     refreshCacheStats();
+    loadSchedules();
 
     invoke<string>("get_language")
       .then((lang) => {
@@ -604,7 +768,84 @@
     </div>
   </div>
 
-  <!-- 4. System -->
+  <!-- 4. History -->
+  <div class="st-section">
+    <h3 class="st-section-title">History background auto-refresh</h3>
+
+    <div class="st-col-control">
+      <select
+        class="st-select"
+        aria-label="History Realm"
+        bind:value={histRealm}
+        disabled={savingSchedule}
+      >
+        {#each REALM_OPTIONS as rOpt (rOpt.id)}
+          <option value={rOpt.id}>{rOpt.text}</option>
+        {/each}
+      </select>
+
+      <select
+        class="st-select"
+        aria-label="History League"
+        bind:value={histLeague}
+        disabled={savingSchedule}
+      >
+        {#if availableHistLeagues.length === 0}
+          <option value="Standard">Standard</option>
+        {:else}
+          {#each availableHistLeagues as l (l.id)}
+            <option value={String(l.id)}>{l.text || l.id}</option>
+          {/each}
+        {/if}
+      </select>
+
+      <select
+        class="st-select"
+        aria-label="Refresh Interval"
+        bind:value={histMinutes}
+        disabled={savingSchedule}
+      >
+        {#each HISTORY_INTERVALS as opt (opt.minutes)}
+          <option value={opt.minutes}>{opt.label}</option>
+        {/each}
+      </select>
+
+      <button
+        type="button"
+        class="st-btn primary"
+        onclick={handleAddSchedule}
+        disabled={savingSchedule || !histLeague}
+      >
+        Add
+      </button>
+    </div>
+
+    {#if schedules.length > 0}
+      <div class="st-schedule-list">
+        {#each schedules as s (`${s.realm}::${s.league}`)}
+          <div class="st-schedule-row">
+            <span class="pb-check-text st-schedule-label">
+              {formatRealmLabel(s.realm)} — {formatLeagueLabel(
+                s.realm,
+                s.league,
+              )}
+              ({formatIntervalLabel(s.refresh_interval_mins)})
+            </span>
+            <button
+              type="button"
+              class="st-btn"
+              onclick={() => handleDeleteSchedule(s)}
+              disabled={savingSchedule}
+            >
+              Delete
+            </button>
+          </div>
+        {/each}
+      </div>
+    {/if}
+  </div>
+
+  <!-- 5. System -->
   <div class="st-section">
     <h3 class="st-section-title">System</h3>
 
@@ -699,6 +940,28 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+  }
+
+  .st-schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .st-schedule-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 8px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .st-schedule-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* 2-column compact layout where column 1 hugs the longest label */

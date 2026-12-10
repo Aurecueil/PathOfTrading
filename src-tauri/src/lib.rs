@@ -25,12 +25,13 @@ unsafe extern "system" fn block_alt_menu(
     }
     DefSubclassProc(hwnd, msg, wparam, lparam)
 }
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let limiter = trade::ApiRateLimiter::new();
     let live_state = trade::live::LiveSessionState::default();
-
     let tp_controller = trade::tp::TpController::new(limiter.clone());
+    let history_manager = trade::history::TradeHistoryManager::new();
 
     std::env::set_var(
         "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
@@ -38,11 +39,13 @@ pub fn run() {
     );
 
     let limiter_setup = limiter.clone();
+    let history_setup = history_manager.clone();
 
     tauri::Builder::default()
         .manage(limiter)
         .manage(live_state)
         .manage(tp_controller)
+        .manage(history_manager)
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -59,6 +62,9 @@ pub fn run() {
 
             // Start the search worker & multi-realm batching engine
             limiter_setup.start_workers(app_handle.clone());
+
+            // Hydrate persisted trade history & start auto-refresh loop
+            history_setup.start(app_handle.clone());
 
             // Run token refresh in the background on startup
             tauri::async_runtime::spawn(async move {
@@ -115,6 +121,12 @@ pub fn run() {
             trade::whisper::whisper,
             trade::cdn::fetch_image_bytes,
             trade::statics::load_static_data,
+            trade::history::refresh,
+            trade::history::set_refresh,
+            trade::history::fetch,
+            trade::history::get_scheduled_refreshes,
+            trade::history::set_live_leagues,
+            trade::history::get_expired,
             project::load_project_index,
             project::load_project,
             project::save_project,

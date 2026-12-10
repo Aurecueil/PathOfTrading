@@ -153,7 +153,18 @@ impl RateLimiterCore {
     fn has_account(&self) -> bool {
         self.rules.iter().any(|r| r.kind == RuleKind::Account)
     }
-
+    pub(crate) fn account_only(with_account: bool) -> Self {
+        let mut core = Self {
+            rules: Vec::new(),
+            history: VecDeque::new(),
+            global_penalty_until: None,
+            reservations: HashMap::new(),
+        };
+        if with_account {
+            core.set_rules(RuleKind::Account, &[DEFAULT_ACCOUNT_RULE]);
+        }
+        core
+    }
     fn reserved_for(&self, key: &str, slot: usize) -> usize {
         self.reservations
             .get(key)
@@ -389,18 +400,23 @@ impl RateLimiterCore {
                 .map(|s| s.to_string())
         };
 
-        // No IP header = not a real PoE API response (e.g. a Cloudflare page): ignore
-        let Some(ip_rules_raw) = hv("x-rate-limit-ip") else {
+        let ip_raw = hv("x-rate-limit-ip");
+        let acc_raw = hv("x-rate-limit-account");
+
+        // Neither header present = not a real PoE API response (e.g., Cloudflare HTML)
+        if ip_raw.is_none() && acc_raw.is_none() {
             return;
-        };
-        let ip_rules = parse_triplets(&ip_rules_raw);
-        if !ip_rules.is_empty() {
-            let pairs: Vec<(usize, u64)> = ip_rules.iter().map(|&(m, w, _)| (m, w)).collect();
-            self.set_rules(RuleKind::Ip, &pairs);
         }
 
-        // Account header present = authenticated request. Missing = public endpoint.
-        match hv("x-rate-limit-account").map(|s| parse_triplets(&s)) {
+        if let Some(raw) = ip_raw {
+            let ip_rules = parse_triplets(&raw);
+            if !ip_rules.is_empty() {
+                let pairs: Vec<(usize, u64)> = ip_rules.iter().map(|&(m, w, _)| (m, w)).collect();
+                self.set_rules(RuleKind::Ip, &pairs);
+            }
+        }
+
+        match acc_raw.map(|s| parse_triplets(&s)) {
             Some(acc) if !acc.is_empty() => {
                 let pairs: Vec<(usize, u64)> = acc.iter().map(|&(m, w, _)| (m, w)).collect();
                 self.set_rules(RuleKind::Account, &pairs);
@@ -537,12 +553,17 @@ impl SharedRateLimiter {
         }
     }
 
+    pub fn account_only(update_notify: Arc<Notify>, with_account: bool) -> Self {
+        Self {
+            core: Mutex::new(RateLimiterCore::account_only(with_account)),
+            update_notify,
+        }
+    }
     /// Earliest moment at which any counter / penalty changes (used by the telemetry emitter).
     pub async fn time_until_next_change(&self) -> Option<Duration> {
         let mut core = self.core.lock().await;
         let now = Instant::now();
         core.purge_expired(now);
-
         let mut cands: Vec<Instant> = Vec::new();
         if let Some(u) = core.global_penalty_until {
             cands.push(u);

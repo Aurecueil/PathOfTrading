@@ -34,13 +34,13 @@
   export let payload: any = null;
   export let league: string = "";
   export let data: TradeFetchResult | null = null;
-  export let sortValue: any = null;
+  // export let sortValue: any = null;
   export let isLive: boolean = false;
   export let realm: Realm = "pc";
   export let searchId: string = "";
-  export let effectiveStyle: ResolvedDisplayStyle = "full";
+  // export let effectiveStyle: ResolvedDisplayStyle = "full";
   export let tileWidth: number = 600;
-  export let tileHeight: number = 400;
+  // export let tileHeight: number = 400;
   export let tpTraveling: boolean = false;
   export let tpQueued: boolean = false;
   export let tpVisited: boolean = false;

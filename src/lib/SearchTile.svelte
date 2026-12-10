@@ -1605,13 +1605,10 @@
               payload={itemEntry.payload}
               league={itemEntry.league}
               data={itemEntry.data}
-              sortValue={itemEntry.sortValue}
               isLive={itemEntry.isLive ?? false}
               realm={tile.realm}
               searchId={tile.searchId ?? ""}
-              {effectiveStyle}
               tileWidth={tile.w}
-              tileHeight={tile.h}
               displayCurrency={tile.currency || "chaos"}
               displayOptions={tile.displayOptions ?? null}
               tpTraveling={tpActiveItemId === itemEntry.id &&
@@ -1640,6 +1637,11 @@
       {/if}
     </div>
   </div>
+
+  <!-- SearchItemRow values deleted, at least for now -->
+  <!-- sortValue={itemEntry.sortValue} -->
+  <!-- {effectiveStyle} -->
+  <!-- tileHeight={tile.h} -->
 
   <div
     class="edge n"
