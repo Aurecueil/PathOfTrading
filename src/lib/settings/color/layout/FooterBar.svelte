@@ -297,9 +297,9 @@
                   <div class="op-header">
                     <span class="op-name">{col.title}</span>
                     {#if next > 0}
-                      <span class="next-badge wait"
-                        >next in {formatMs(next)}</span
-                      >
+                      <span class="next-badge wait">
+                        next in {formatMs(next)}
+                      </span>
                     {:else}
                       <span class="next-badge ready">ready</span>
                     {/if}
@@ -320,8 +320,9 @@
                         </div>
                         <span class="rule-count">
                           {#if rPen > 0}
-                            <span class="penalty-tag">ban {formatMs(rPen)}</span
-                            >
+                            <span class="penalty-tag">
+                              ban {formatMs(rPen)}
+                            </span>
                           {:else if rNext > 0}
                             <span class="next-tag">+{formatMs(rNext)}</span>
                           {:else}
@@ -338,10 +339,10 @@
                     <span class="queue-label">Queued ({col.queued}):</span>
                     <div class="queue-badges">
                       {#each Object.entries(col.queue) as [realm, count]}
-                        <span class="realm-badge"
-                          >{realm}
-                          <strong class="badge-num">{count}</strong></span
-                        >
+                        <span class="realm-badge">
+                          {realm}
+                          <strong class="badge-num">{count}</strong>
+                        </span>
                       {:else}
                         <span class="queue-empty">idle</span>
                       {/each}
@@ -381,9 +382,9 @@
                 {#if next > 0}
                   <span class="penalty-overlay-text">{formatMs(next)}</span>
                 {:else if b.crit}
-                  <span class="count-overlay-text"
-                    >{b.crit.available}/{b.crit.max}</span
-                  >
+                  <span class="count-overlay-text">
+                    {b.crit.available}/{b.crit.max}
+                  </span>
                 {:else}
                   <span class="count-overlay-text">–</span>
                 {/if}
@@ -403,7 +404,8 @@
     position: relative;
     z-index: 900;
     height: 26px;
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
+    line-height: var(--leading-normal);
   }
 
   .footer {
@@ -413,7 +415,6 @@
     padding-left: 0.5rem;
     padding-right: 0;
     width: 100%;
-    box-sizing: border-box;
     height: 100%;
   }
 
@@ -450,7 +451,6 @@
   .social-icon {
     width: 13px;
     height: 13px;
-    /* Gives SVG icons a light gray color (#aaaaaa) */
     filter: brightness(0) saturate(100%) invert(70%);
     transition: filter 0.15s;
   }
@@ -460,7 +460,7 @@
   }
 
   .disclaimer {
-    font-size: 10px;
+    font-size: calc(var(--font-size-sm) * 0.85);
     color: #888888;
   }
 
@@ -481,7 +481,6 @@
     border-left: 1px solid #777777;
     padding: 2px 4px;
     cursor: pointer;
-    box-sizing: border-box;
     outline: none;
     transition: background-color 0.15s;
   }
@@ -513,11 +512,10 @@
     width: 82px;
     height: 100%;
     background-color: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     overflow: hidden;
     display: flex;
-    box-sizing: border-box;
   }
 
   .segment-track {
@@ -555,9 +553,9 @@
 
   .count-overlay-text {
     font-size: 10px;
-    font-weight: bold;
-    font-family: "Fontin", monospace, sans-serif;
-    color: #ffffff;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
+    color: var(--colour-value-default, #ffffff);
     text-shadow:
       0 1px 3px rgba(0, 0, 0, 0.95),
       0 0 2px rgba(0, 0, 0, 0.9);
@@ -565,8 +563,8 @@
 
   .penalty-overlay-text {
     font-size: 10px;
-    font-weight: bold;
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
     color: #ff5252;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
   }
@@ -578,7 +576,7 @@
     margin-bottom: 2px;
     width: 460px;
     background: #050505;
-    border: 1px solid #ffffff;
+    border: 1px solid var(--colour-value-default, #ffffff);
     border-radius: 0px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
     padding: 8px 10px;
@@ -597,8 +595,9 @@
   }
 
   .popover-title {
-    font-size: 11px;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
     text-transform: uppercase;
     color: #888888;
   }
@@ -611,7 +610,8 @@
   .popover-pill {
     font-size: 9px;
     text-transform: uppercase;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
     padding: 1px 4px;
     border-radius: 0px;
   }
@@ -654,18 +654,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 11px;
+    font-size: var(--font-size-sm);
   }
 
   .op-name {
-    font-weight: bold;
-    color: #ffffff;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .next-badge {
     font-size: 10px;
-    font-weight: bold;
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
   }
   .next-badge.ready {
     color: #66bb6a;
@@ -696,7 +697,8 @@
   .rule-count {
     text-align: right;
     color: #888888;
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -709,19 +711,21 @@
 
   .penalty-tag {
     color: #ff5252;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
   }
 
   .next-tag {
     color: #ffb300;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
   }
 
   .bar-pip-track {
     height: 6px;
     background: #000000;
     display: flex;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     overflow: hidden;
   }
@@ -750,7 +754,7 @@
 
   .realm-badge {
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     color: #e6c200;
     font-size: 10px;
@@ -760,11 +764,12 @@
   }
 
   .badge-num {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .queue-empty {
     color: #666666;
+    font-family: var(--font-styled-italic);
     font-style: italic;
     font-size: 10px;
   }
@@ -797,7 +802,7 @@
   }
   .legend-unavailable::before {
     background-color: #1f1f1f;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
   }
   .legend-reserved::before {
     background-color: #616161;

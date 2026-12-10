@@ -1095,9 +1095,9 @@
     display: flex;
     flex-direction: column;
     color: #d3d3d3;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     box-sizing: border-box;
     overscroll-behavior: contain;
     container-type: inline-size;
@@ -1181,6 +1181,10 @@
     position: relative;
   }
 
+  .top-field:focus-within {
+    z-index: 50;
+  }
+
   .flex-realm {
     flex: 0 0 75px;
     min-width: 65px;
@@ -1202,23 +1206,22 @@
   }
 
   .custom-dropdown-trigger {
-    font-family: "Fontin", monospace, sans-serif !important;
-    font-size: 12px !important;
+    font-family: var(--font-styled) !important;
+    font-size: var(--font-size-sm) !important;
     height: 26px !important;
-    line-height: 1.15 !important;
+    line-height: var(--leading-normal) !important;
     background-color: #000000 !important;
-    border: 1px solid #7f7f7f !important;
+    border: 1px solid var(--color-mod-pseudo) !important;
     border-radius: 0px !important;
     color: #ffffff !important;
-    padding: 0 6px !important;
+    padding: 1px 1.25rem 1px 6px !important;
     outline: none;
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem;
+    justify-content: flex-start;
     cursor: pointer;
     text-align: left;
   }
@@ -1230,17 +1233,25 @@
   }
 
   .trigger-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
   }
 
   .trigger-arrow {
-    color: #888888;
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #777777;
     font-size: 10px;
-    flex-shrink: 0;
+    line-height: 1;
+    pointer-events: none;
   }
 
   .custom-dropdown-trigger:hover .trigger-arrow {
@@ -1319,17 +1330,20 @@
   .drawer :global(.dropdown-item),
   .drawer :global(.option-row),
   .drawer :global(.dropdown li) {
-    font-family: "Fontin", monospace, sans-serif !important;
-    font-size: 12px !important;
-    color: #9a9a9a !important;
+    font-family: var(--font-styled) !important;
+    font-size: var(--font-size-sm) !important;
+    color: var(--color-tier-neutral) !important;
     background: #000000 !important;
     padding: 1px 3px !important;
-    line-height: 1.15 !important;
+    line-height: var(--leading-normal) !important;
     cursor: pointer !important;
     border-radius: 0px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    display: flex;
+    align-items: center;
+    min-height: 18px;
   }
 
   .drawer :global(.combobox-option.selected),
@@ -1355,7 +1369,7 @@
   }
 
   .drawer :global(.dropdown li.unique) {
-    color: #9a5521 !important;
+    color: var(--color-rarity-unique) !important;
   }
 
   .drawer :global(.dropdown li.unique:hover),
@@ -1374,15 +1388,15 @@
   }
 
   .actions button {
-    font-family: "Fontin", monospace, sans-serif !important;
-    font-size: 12px;
+    font-family: var(--font-styled) !important;
+    font-size: var(--font-size-sm);
     height: 26px;
     line-height: 1;
     flex: 1;
     padding: 2px 8px;
     border-radius: 0px !important;
     cursor: pointer;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     background: #000000;
     color: #ffffff;
     text-align: center;
@@ -1400,7 +1414,7 @@
   .actions button.btn-search-close {
     background: #000000;
     color: #ffffff;
-    border-color: #7f7f7f;
+    border-color: var(--color-mod-pseudo);
   }
 
   .actions button.primary {
@@ -1415,12 +1429,14 @@
     border-color: #ffffff !important;
     color: #ffffff !important;
   }
+
   .left-column {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     min-width: 0;
   }
+
   .loading-banner {
     display: flex;
     align-items: center;
@@ -1429,8 +1445,8 @@
     background-color: #111111;
     border-bottom: 1px solid #777777;
     color: #ffffff;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     flex-shrink: 0;
   }
 

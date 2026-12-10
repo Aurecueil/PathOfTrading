@@ -93,7 +93,7 @@
     <div class="min-price-wrap">
       <div class="min-price">
         {#if price?.amount !== undefined}
-          <span class="amount">{price.amount}×</span>
+          <span class="amount">{price.amount}<span class="times">×</span></span>
         {/if}
         {#if currencyEntry?.image}
           <CdnImage
@@ -212,10 +212,10 @@
               loading="lazy"
             />
           {/if}
-          <span class="currency"
-            >{convertedEntry?.text ?? convertedCurrency}</span
-          >
-          <span class="paren">)</span>
+          <span class="currency">
+            {convertedEntry?.text ?? convertedCurrency}
+          </span>
+          <span class="paren">) </span>
         </div>
       {/if}
       {#if listing?.fee && styleMode === "full"}
@@ -346,13 +346,14 @@
   .listing-minimal,
   .listing-panel {
     --price: #e9cf9f;
-    --currency: #aa9e82;
+    --currency: var(--color-rarity-currency);
     --gold: #facc15;
     --btn-bg: #3a2608;
     --btn-bg-hover: #5a3806;
     --btn-border: #6b4a14;
     --btn-border-hover: #b8892f;
-    font-family: "FontinRegular", "Fontin", "Palatino Linotype", Georgia, serif;
+    font-family: var(--font-styled);
+    line-height: var(--leading-normal);
   }
 
   svg {
@@ -384,12 +385,13 @@
     white-space: nowrap;
   }
   .min-price .amount {
-    font-size: 1.2rem;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-lg);
     font-weight: 700;
     color: var(--price);
   }
   .min-price .currency {
-    font-size: 0.9rem;
+    font-size: var(--font-size-default);
     color: var(--currency);
   }
   .btn-icon-travel {
@@ -481,7 +483,8 @@
     gap: 0.35rem;
   }
   .amount {
-    font-size: 1.56rem;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-xl);
     font-weight: 700;
     line-height: 1;
     color: var(--price);
@@ -490,20 +493,21 @@
   }
   .amount .times {
     margin-left: 1px;
+    font-family: var(--font-styled);
     font-size: 0.8em;
     opacity: 0.65;
     font-weight: 400;
   }
   .mode-compact .amount {
-    font-size: 1.3rem;
+    font-size: calc(var(--font-size-lg) * 1.15);
   }
   .currency {
-    font-size: 1.04rem;
-    line-height: 1.1;
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
     color: var(--currency);
   }
   .mode-compact .currency {
-    font-size: 0.96rem;
+    font-size: var(--font-size-sm);
   }
 
   .fee-text {
@@ -511,7 +515,7 @@
     align-items: center;
     gap: 0.3rem;
     margin-top: 0.2rem;
-    font-size: 0.9rem;
+    font-size: var(--font-size-default);
     color: var(--gold);
     font-variant-numeric: tabular-nums;
   }
@@ -540,7 +544,8 @@
     max-width: 100%;
   }
   .seller-name {
-    font-size: 0.84rem;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-sm);
     font-weight: 600;
     color: #d8d3c4;
     overflow: hidden;
@@ -562,8 +567,8 @@
     background: #d9534f;
   }
   .age-badge {
-    font-size: 0.76rem;
-    color: #8f8a7b;
+    font-size: calc(var(--font-size-sm) * 0.95);
+    color: var(--color-mod-pseudo);
   }
   .age-badge.fresh {
     color: #7fd18f;
@@ -599,8 +604,8 @@
     border: 1px solid var(--btn-border);
     border-radius: 0;
     color: #f4e6c6;
-    font-family: inherit;
-    font-size: 0.8rem;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-sm);
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -631,7 +636,7 @@
     width: 124px;
     min-width: 124px;
     max-width: 124px;
-    font-size: 0.76rem;
+    font-size: calc(var(--font-size-sm) * 0.95);
     padding: 0.3rem 0.45rem;
   }
 
@@ -673,7 +678,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     text-align: center;
-    font-size: 0.72rem;
+    font-size: calc(var(--font-size-sm) * 0.9);
     color: #ff7b7b;
   }
 
@@ -704,17 +709,17 @@
     white-space: nowrap;
   }
   .converted-headline .amount {
-    font-size: 0.95rem;
+    font-size: var(--font-size-default);
     font-weight: 600;
     color: var(--price);
     text-shadow: none;
   }
   .converted-headline .currency {
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     color: var(--currency);
   }
   .converted-headline .paren {
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     color: var(--currency);
   }
   .price-box .converted-headline :global(.currency-img),
@@ -724,10 +729,10 @@
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
   }
   .mode-compact .converted-headline .amount {
-    font-size: 0.88rem;
+    font-size: calc(var(--font-size-default) * 0.95);
   }
   .mode-compact .converted-headline .currency {
-    font-size: 0.74rem;
+    font-size: calc(var(--font-size-sm) * 0.92);
   }
   .listing-minimal .converted-headline {
     justify-content: flex-end;
@@ -754,7 +759,7 @@
   }
   .converted-price {
     margin-top: 0.15rem;
-    font-size: 0.76rem;
+    font-size: calc(var(--font-size-sm) * 0.95);
     color: var(--currency);
     opacity: 0.85;
     font-variant-numeric: tabular-nums;

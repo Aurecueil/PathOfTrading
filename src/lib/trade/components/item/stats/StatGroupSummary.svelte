@@ -20,11 +20,13 @@
 {#if summaries.length > 0}
   <div class="stat-group-summary-line" class:compact>
     {#each summaries as sg, sgi}
-      <span class="sg-entry"
-        >{#if sg.label}<span class="sg-label">{sg.label}:</span>&nbsp;{/if}<span
-          class="sg-val">{sg.value}</span
-        >{sgi < summaries.length - 1 ? "," : ""}</span
-      >
+      <span class="sg-entry">
+        {#if sg.label}<span class="sg-label">{sg.label}:</span>&nbsp;{/if}<span
+          class="sg-val"
+        >
+          {sg.value}
+        </span>{sgi < summaries.length - 1 ? "," : ""}
+      </span>
     {/each}
   </div>
 {/if}
@@ -38,13 +40,14 @@
     column-gap: 0.65rem;
     row-gap: 0.1rem;
     width: 100%;
-    font-size: 0.95rem;
-    line-height: 1.22;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
     color: #cbd5e1;
     text-align: center;
   }
   .stat-group-summary-line.compact {
-    font-size: 0.9rem;
+    font-size: var(--font-size-sm);
   }
   .sg-entry {
     display: inline-flex;

@@ -90,7 +90,7 @@
     pointer-events: auto;
     box-shadow:
       0 14px 34px rgba(0, 0, 0, 0.85),
-      0 0 0 1px var(--rc, #7f7f7f);
+      0 0 0 1px var(--rc, var(--color-mod-pseudo));
   }
   .item-tooltip {
     position: fixed;
@@ -98,10 +98,12 @@
     overflow-y: auto;
     scrollbar-width: thin;
     pointer-events: none;
-    font-family: "FontinRegular", Georgia, serif;
+    font-family: var(--font-styled);
     font-weight: 400;
-    color: #c8c8c8;
-    border: 1px solid color-mix(in srgb, var(--rc, #7f7f7f) 55%, transparent);
+    line-height: var(--leading-normal);
+    color: var(--color-rarity-normal);
+    border: 1px solid
+      color-mix(in srgb, var(--rc, var(--color-mod-pseudo)) 55%, transparent);
     background-color: #06080b;
     background-image: linear-gradient(
         90deg,
@@ -115,9 +117,10 @@
       0 0 0 1px #000;
   }
   .item-tooltip :global(*) {
-    font-family: "FontinRegular", Georgia, serif;
+    font-family: var(--font-styled);
   }
   .tooltip-title-wrap :global(*) {
+    font-family: var(--font-styled-bold);
     font-weight: 700 !important;
   }
   .tip-body {

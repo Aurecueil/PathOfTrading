@@ -9,8 +9,10 @@
     <div class="ext-cell">
       {#if c}
         {#if c.pre}<span class="lbl">{c.pre}</span>{/if}<strong
-          style="color: {c.color}">{c.value}</strong
-        >{#if c.post}<span class="lbl">{c.post}</span>{/if}
+          style="color: {c.color}"
+        >
+          {c.value}
+        </strong>{#if c.post}<span class="lbl">{c.post}</span>{/if}
       {/if}
     </div>
   {/each}
@@ -23,11 +25,12 @@
     column-gap: 0.3rem;
     width: 100%;
     text-align: center;
-    font-size: 0.92rem;
-    line-height: 1.2;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
   }
   .ext-row.compact {
-    font-size: 0.86rem;
+    font-size: var(--font-size-sm);
   }
   .ext-cell {
     min-width: 0;

@@ -129,8 +129,9 @@
       ? "Ascending (click for Descending)"
       : "Descending (click for Ascending)"}
   >
-    <span class="sort-dir-text">{sortDirection === "asc" ? "ASC" : "DESC"}</span
-    >
+    <span class="sort-dir-text">
+      {sortDirection === "asc" ? "ASC" : "DESC"}
+    </span>
     <span class="sort-dir-arrow">{sortDirection === "asc" ? "▲" : "▼"}</span>
   </button>
 
@@ -164,12 +165,12 @@
   }
 
   input {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     height: 26px;
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     color: #ffffff;
     padding: 0 4.2rem 0 6px;
@@ -187,7 +188,7 @@
 
   /* Direction Toggle Button inside Input */
   .sort-arrow-btn {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     position: absolute;
     right: 4px;
     top: 50%;
@@ -203,7 +204,7 @@
     align-items: center;
     gap: 0.2rem;
     font-size: 10px;
-    font-weight: normal;
+    font-weight: 400;
   }
 
   .sort-arrow-btn:hover {
@@ -231,7 +232,7 @@
     border: 1px solid #ffffff;
     border-radius: 0px;
     list-style: none;
-    padding: 2px 0;
+    padding: 1px 0;
     margin: 2px 0 0 0;
     z-index: 1000;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
@@ -253,12 +254,12 @@
 
   /* Option Items */
   .sort-dropdown li {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     padding: 1px 4px;
     cursor: pointer;
-    color: #9a9a9a;
+    color: var(--color-tier-neutral);
     background: #000000;
     white-space: nowrap;
     overflow: hidden;
@@ -270,7 +271,7 @@
 
   .sort-dropdown li:hover,
   .sort-dropdown li.highlighted {
-    background: #262626;
+    background: #545454;
     color: #ffffff;
   }
 
@@ -280,9 +281,9 @@
 
   /* Tag Badge for Stats */
   .sort-tag-badge {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     font-size: 10px;
-    font-weight: normal;
+    font-weight: 400;
     padding: 0px 3px;
     border-radius: 0px;
     flex-shrink: 0;

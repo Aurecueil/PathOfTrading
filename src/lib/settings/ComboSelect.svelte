@@ -107,12 +107,12 @@
 
 <svelte:window onpointerdown={handleWindowPointerDown} />
 
-<div class="cb-wrapper" bind:this={root} style="min-width: {minWidth}px;">
+<div class="cb-wrapper" bind:this={root} style:min-width="{minWidth}px">
   <button
     {id}
     bind:this={trigger}
     type="button"
-    class="cb-trigger"
+    class="cb-trigger pob-trigger"
     aria-haspopup="listbox"
     aria-expanded={open}
     {disabled}
@@ -133,7 +133,7 @@
 
   {#if open && options.length > 0}
     <ul
-      class="cb-dropdown"
+      class="cb-dropdown pob-dropdown"
       role="listbox"
       bind:this={listEl}
       onwheel={(e) => e.stopPropagation()}
@@ -174,32 +174,8 @@
   }
 
   .cb-trigger {
-    display: flex;
-    align-items: center;
     gap: 6px;
-    width: 100%;
-    height: 26px;
-    box-sizing: border-box;
-    padding: 0 6px;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
-    text-align: left;
-    background: #000000;
-    border: 1px solid #7f7f7f;
-    border-radius: 0;
-    color: #ffffff;
-    outline: none;
-    cursor: pointer;
-  }
-  .cb-trigger:hover:not(:disabled),
-  .cb-trigger:focus-visible,
-  .cb-trigger[aria-expanded="true"] {
-    border-color: #ffffff;
-  }
-  .cb-trigger:disabled {
-    opacity: 0.5;
-    cursor: default;
+    padding-right: 6px;
   }
 
   .cb-name {
@@ -209,10 +185,16 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
   .cb-caret {
-    color: #888888;
+    color: var(--color-tier-neutral);
     font-size: 10px;
     line-height: 1;
+  }
+
+  .cb-trigger:hover:not(:disabled) .cb-caret,
+  .cb-trigger[aria-expanded="true"] .cb-caret {
+    color: var(--colour-value-default, #ffffff);
   }
 
   .cb-wrapper :global(.cb-icon) {
@@ -223,55 +205,7 @@
   }
 
   .cb-dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    min-width: 100%;
     width: max-content;
     max-width: 320px;
-    max-height: 260px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: #000000;
-    border: 1px solid #ffffff;
-    border-radius: 0;
-    list-style: none;
-    padding: 2px 0;
-    margin: 2px 0 0 0;
-    z-index: 1000;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
-    scrollbar-width: thin;
-    scrollbar-color: #555555 #000000;
-  }
-  .cb-dropdown::-webkit-scrollbar {
-    width: 6px;
-  }
-  .cb-dropdown::-webkit-scrollbar-track {
-    background: #000000;
-  }
-  .cb-dropdown::-webkit-scrollbar-thumb {
-    background: #555555;
-  }
-
-  .cb-dropdown li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
-    padding: 1px 4px;
-    cursor: pointer;
-    color: #9a9a9a;
-    background: #000000;
-    white-space: nowrap;
-  }
-  .cb-dropdown li.selected {
-    color: white;
-  }
-  .cb-dropdown li:hover,
-  .cb-dropdown li.highlighted {
-    background: #545454;
-    color: #ffffff;
   }
 </style>

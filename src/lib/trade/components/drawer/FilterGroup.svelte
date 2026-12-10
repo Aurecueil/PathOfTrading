@@ -110,8 +110,8 @@
     border: none;
     border-bottom: 1px solid #777777;
     color: #e0e0e0;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     cursor: pointer;
     text-align: left;
     border-radius: 0px;
@@ -173,7 +173,7 @@
     box-sizing: border-box;
   }
 
-  /* Split to 2 columns at 580px (never 3) */
+  /* Split to 2 columns at 470px (never 3) */
   @container group (min-width: 470px) {
     .group-content {
       grid-template-columns: repeat(2, minmax(0, 1fr));

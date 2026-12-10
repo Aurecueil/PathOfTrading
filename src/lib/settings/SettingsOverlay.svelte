@@ -64,9 +64,9 @@
           <div class="st-header-right">
             {#if status}<span class="st-status">{status}</span>{/if}
             {#if $isLoading}
-              <span class="st-status muted" role="status"
-                >Fetching trade data…</span
-              >
+              <span class="st-status muted" role="status">
+                Fetching trade data…
+              </span>
             {/if}
             <button
               type="button"
@@ -120,6 +120,7 @@
     inset: 0;
     display: flex;
     align-items: center;
+    font-family: var(--font-styled);
     justify-content: center;
     z-index: 1800; /* above menu dropdowns (1100), below login modal (2000) */
     padding: 24px;
@@ -160,7 +161,7 @@
     border-radius: 0px;
     color: #888888;
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 1;
     padding: 2px 6px;
     margin-left: 6px;

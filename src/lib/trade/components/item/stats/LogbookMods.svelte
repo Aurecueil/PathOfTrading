@@ -47,6 +47,7 @@
     display: flex;
     flex-direction: column;
     width: 100%;
+    font-family: var(--font-styled);
   }
   .logbook-block {
     display: flex;
@@ -69,17 +70,18 @@
     );
   }
   .lb-name {
-    font-size: 1rem;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-lg);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: var(--leading-normal);
     color: #fff;
   }
   .lb-faction {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.92rem;
-    line-height: 1.2;
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
     color: #8b95a5;
     margin-bottom: 2px;
   }

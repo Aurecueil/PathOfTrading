@@ -52,15 +52,15 @@
     gap: 2px;
     width: 100%;
     min-width: 0;
+    font-family: var(--font-styled);
   }
   .p-label {
-    font-size: 0.95rem;
-    line-height: 1.2;
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
     color: #cbd5e1;
     text-align: center;
   }
   .bar {
-    /* tune these three to match the frame art */
     --bar-h: 24px;
     --inset-x: 5px;
     --inset-y: 4px;
@@ -103,7 +103,7 @@
     justify-content: center;
     padding: 0 10px;
     pointer-events: none;
-    font-size: 0.86rem;
+    font-size: var(--font-size-sm);
     line-height: 1;
     color: #fff;
     text-shadow:

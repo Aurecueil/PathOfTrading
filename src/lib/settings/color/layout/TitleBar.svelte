@@ -76,11 +76,6 @@
 </div>
 
 <style>
-  :global(*) {
-    font-family: "Fontin", sans-serif !important;
-    box-sizing: border-box;
-  }
-
   .titlebar-row {
     height: 29px;
     min-height: 26px;
@@ -90,8 +85,8 @@
     padding-left: 8px;
     background: #000000;
     border-bottom: none;
-    box-sizing: border-box;
     user-select: none;
+    font-family: var(--font-styled);
   }
 
   .brand-group {
@@ -108,8 +103,8 @@
   }
 
   .app-brand {
-    font-family: "Fontin", sans-serif;
-    font-size: 13px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-default);
     color: #e0e0e0;
     letter-spacing: 0.3px;
     white-space: nowrap;
@@ -124,7 +119,7 @@
   }
 
   .win-btn {
-    font-family: "Fontin", sans-serif;
+    font-family: var(--font-styled);
     width: 36px;
     height: 100%;
     background: transparent;
@@ -133,7 +128,7 @@
     outline: none;
     box-shadow: none;
     color: #d3d3d3;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -143,11 +138,11 @@
 
   .win-btn:hover {
     background-color: #2a2a2a;
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .win-btn.win-close {
-    font-size: 15px;
+    font-size: var(--font-size-lg);
   }
 
   .win-btn.win-close:hover {

@@ -307,16 +307,16 @@
 
 <style>
   .mod-row {
-    --edge: 5px; /* ~5px distance of tier (left) / level (right) from the row edge */
+    --edge: 5px;
     --mod: var(--color-mod-default);
     position: relative;
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: var(--mod-h, 26px);
-    font-family: "FontinRegular", "Fontin", "Palatino Linotype", Georgia, serif;
-    font-size: 22px;
-    line-height: 24px;
+    min-height: 0;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-normal);
     padding: 1px 0;
     border-left: 2px solid transparent;
     border-right: 2px solid transparent;
@@ -327,9 +327,8 @@
   }
 
   .mod-row.compact {
-    min-height: var(--mod-h, 23px);
-    font-size: 20px;
-    line-height: 22px;
+    min-height: 0;
+    font-size: var(--font-size-xl);
   }
 
   .mod-row.hoverable:hover {
@@ -345,7 +344,7 @@
     width: 0.5rem;
   }
   .side-slot.has-badge {
-    width: calc(var(--edge) + 8px + (var(--badge-count, 0) * 32px));
+    width: calc(var(--edge) + 0.5em + (var(--badge-count, 0) * 1.6em));
   }
 
   .side-anchor {
@@ -385,17 +384,12 @@
   }
 
   .mod-source-icon {
-    width: 20px;
-    height: 20px;
+    width: 1.1em;
+    height: 1.1em;
     object-fit: contain;
     flex: 0 0 auto;
-    margin: 0 3px;
+    margin: 0 0.2em;
     pointer-events: none;
-  }
-
-  .mod-row.compact .mod-source-icon {
-    width: 18px;
-    height: 18px;
   }
 
   /* Gray "Bonded:" prefix on inline (non-collapsed) bonded rune mods */
@@ -403,41 +397,29 @@
     color: var(--color-mod-bonded);
   }
 
-  /* ---- Category colours & box sizes ---- */
+  /* ---- Category colours & sizes ---- */
   .mod-row.rune {
     --mod: var(--color-mod-rune);
-    min-height: 22px;
-    font-size: 18px;
-    line-height: 20px;
+    font-size: var(--font-size-lg);
   }
   .mod-row.rune.compact {
-    min-height: 20px;
-    font-size: 16px;
-    line-height: 18px;
+    font-size: var(--font-size-lg);
   }
 
   .mod-row.enchant {
     --mod: var(--color-mod-enchant);
-    min-height: 24px;
-    font-size: 20px;
-    line-height: 22px;
+    font-size: var(--font-size-xl);
   }
   .mod-row.enchant.compact {
-    min-height: 22px;
-    font-size: 18px;
-    line-height: 20px;
+    font-size: var(--font-size-xl);
   }
 
   .mod-row.bonded {
     --mod: var(--color-mod-bonded);
-    min-height: 22px;
-    font-size: 18px;
-    line-height: 20px;
+    font-size: var(--font-size-lg);
   }
   .mod-row.bonded.compact {
-    min-height: 20px;
-    font-size: 16px;
-    line-height: 18px;
+    font-size: var(--font-size-lg);
   }
 
   .implicit,
@@ -543,8 +525,10 @@
     justify-content: center;
     padding: 0;
     box-sizing: border-box;
+    font-family: inherit;
     font-size: inherit;
     line-height: inherit;
+    font-variant-numeric: tabular-nums;
     text-align: center;
     white-space: nowrap;
     letter-spacing: 0;

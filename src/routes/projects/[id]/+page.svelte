@@ -187,7 +187,12 @@
   }
 
   // Reconcile tile leagues whenever $leaguesAll loads or updates, without marking project dirty
-  $: if (!isHydratingProject && $leaguesAll && $leaguesAll.length > 0 && tiles.length > 0) {
+  $: if (
+    !isHydratingProject &&
+    $leaguesAll &&
+    $leaguesAll.length > 0 &&
+    tiles.length > 0
+  ) {
     let updated = false;
     for (const t of tiles) {
       const resolved = resolveValidLeague(
@@ -1622,7 +1627,6 @@
 
 <style>
   :global(*) {
-    font-family: "Fontin", sans-serif !important;
     box-sizing: border-box;
     scrollbar-width: thin;
     scrollbar-color: #555555 #000000;

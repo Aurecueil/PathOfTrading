@@ -1,0 +1,117 @@
+/* src/lib/types/ui.css */
+
+/* Global Box Sizing & Scrollbars */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #555555 #000000;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: #000000;
+  border-radius: 0px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #555555;
+  border-radius: 0px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #777777;
+}
+
+/* Unified Combobox / Select Trigger (.pob-trigger) */
+.pob-trigger {
+  font-family: var(--font-styled);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  height: 26px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 1.25rem 0 6px;
+  background: #000000;
+  border: 1px solid var(--color-mod-pseudo);
+  border-radius: 0px;
+  color: var(--colour-value-default, #ffffff);
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  cursor: pointer;
+  text-align: left;
+  position: relative;
+}
+
+.pob-trigger:hover:not(:disabled),
+.pob-trigger:focus-visible,
+.pob-trigger[aria-expanded="true"] {
+  border-color: var(--colour-value-default, #ffffff);
+}
+
+.pob-trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Unified Dropdown Menu (.pob-dropdown) */
+.pob-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #000000;
+  border: 1px solid var(--colour-value-default, #ffffff);
+  border-radius: 0px;
+  list-style: none;
+  padding: 1px 0;
+  margin: 2px 0 0 0;
+  z-index: 1000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+}
+
+.pob-dropdown li,
+.pob-dropdown .pob-option {
+  font-family: var(--font-styled);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  padding: 2px 6px;
+  min-height: 20px;
+  cursor: pointer;
+  color: var(--color-tier-neutral);
+  background: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pob-dropdown li.selected,
+.pob-dropdown .pob-option.selected {
+  color: var(--colour-value-default, #ffffff);
+}
+
+.pob-dropdown li:hover,
+.pob-dropdown li.highlighted,
+.pob-dropdown .pob-option:hover,
+.pob-dropdown .pob-option.highlighted {
+  background: #545454;
+  color: var(--colour-value-default, #ffffff);
+}

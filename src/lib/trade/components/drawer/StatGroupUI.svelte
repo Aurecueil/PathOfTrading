@@ -471,8 +471,8 @@
   }
 
   .collapsed-badge {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     color: #888888;
   }
 
@@ -483,12 +483,12 @@
   }
 
   .group-type-select {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     height: 22px;
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     color: #ffffff;
     padding: 0 6px;
@@ -525,12 +525,12 @@
   }
 
   .group-value-inputs input {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     width: 48px;
     height: 22px;
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     color: #ffffff;
     padding: 0 4px;
@@ -556,13 +556,13 @@
   }
 
   .delete-group-btn {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     background: transparent;
     border: none;
     border-radius: 0px;
     color: #888888;
     cursor: pointer;
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     height: 22px;
     padding: 0 4px;
     line-height: 1;
@@ -588,13 +588,13 @@
   }
 
   .add-stat-input {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     height: 26px;
     width: 100%;
     background: #000000;
-    border: 1px dashed #7f7f7f;
+    border: 1px dashed var(--color-mod-pseudo);
     border-radius: 0px;
     color: #ffffff;
     padding: 0 6px;
@@ -626,7 +626,7 @@
     border: 1px solid #ffffff;
     border-radius: 0px;
     list-style: none;
-    padding: 2px 0;
+    padding: 1px 0;
     margin: 2px 0 0 0;
     z-index: 1000;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
@@ -647,12 +647,12 @@
   }
 
   .stat-dropdown li {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     padding: 1px 4px;
     cursor: pointer;
-    color: #9a9a9a;
+    color: var(--color-tier-neutral);
     background: #000000;
     display: flex;
     align-items: center;
@@ -663,13 +663,13 @@
 
   .stat-dropdown li:hover,
   .stat-dropdown li.highlighted {
-    background: #262626;
+    background: #545454;
     color: #ffffff;
   }
 
   .stat-tag {
     font-size: 10px;
-    font-weight: normal;
+    font-weight: 400;
     text-transform: capitalize;
     padding: 0px 3px;
     border: 1px solid;

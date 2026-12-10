@@ -34,13 +34,11 @@
   export let payload: any = null;
   export let league: string = "";
   export let data: TradeFetchResult | null = null;
-  // export let sortValue: any = null;
   export let isLive: boolean = false;
   export let realm: Realm = "pc";
   export let searchId: string = "";
-  // export let effectiveStyle: ResolvedDisplayStyle = "full";
   export let tileWidth: number = 600;
-  // export let tileHeight: number = 400;
+  export let isTooltip: boolean = false;
   export let tpTraveling: boolean = false;
   export let tpQueued: boolean = false;
   export let tpVisited: boolean = false;
@@ -69,7 +67,6 @@
   }
 
   function parseErrorObject(err: any): any | null {
-    console.log(err);
     if (err && typeof err === "object") return err;
     if (typeof err === "string") {
       const s = err.indexOf("{");
@@ -101,10 +98,6 @@
   let isCopied = false;
   let copyTimeout: ReturnType<typeof setTimeout> | null = null;
   let rowWidth: number = 0;
-  let titleWrapEl: HTMLDivElement | null = null;
-  let statsEl: HTMLDivElement | null = null;
-  let titleInsetLeft = 10;
-  let titleInsetRight = 10;
   let lastDispatchedKey: string | null = null;
 
   $: effectiveTraveling = isTraveling || tpTraveling;
@@ -140,24 +133,6 @@
     } catch (err) {
       console.error("Failed to copy item text:", err);
     }
-  }
-
-  function measureTitleInsets() {
-    if (!titleWrapEl || !statsEl) return;
-    const wrapLeft = titleWrapEl.offsetLeft;
-    const wrapRight = wrapLeft + titleWrapEl.offsetWidth;
-    const statsLeft = statsEl.offsetLeft;
-    const statsRight = statsLeft + statsEl.offsetWidth;
-    titleInsetLeft = Math.max(10, statsLeft - wrapLeft);
-    titleInsetRight = Math.max(10, wrapRight - statsRight);
-  }
-
-  function watchSize(node: HTMLElement) {
-    const ro = new ResizeObserver(measureTitleInsets);
-    ro.observe(node);
-    return {
-      destroy: () => ro.disconnect(),
-    };
   }
 
   const MINIMAL_BELOW = 440;
@@ -270,7 +245,6 @@
   /* ------------------------------------------------------------------ */
   /* Frame Style, Left Rarity/Frame Tint & Supporter Foil Colors        */
   /* ------------------------------------------------------------------ */
-
   $: isStyled = $styleType === 1;
   $: visuals = buildItemVisuals(item, realm, $styleType, useDoubleTitle);
   $: styledHeaderBg = isStyled ? visuals.headerBg : "";
@@ -407,7 +381,6 @@
     {#if resolvedStyle !== "minimal"}
       <div
         class="title-wrap"
-        bind:this={titleWrapEl}
         style:margin-inline={$styleType === 1 ? "-1px" : null}
         style:width={$styleType === 1 ? "calc(100% + 2px)" : "calc(100% + 1px)"}
       >
@@ -442,8 +415,6 @@
       <div
         class="col-stats"
         class:hide-inner-title={resolvedStyle !== "minimal"}
-        bind:this={statsEl}
-        use:watchSize
       >
         <ItemStats
           item={displayItem ?? item}
@@ -451,6 +422,7 @@
           {displayOptions}
           styleMode={resolvedStyle}
           tileWidth={boxWidth}
+          {isTooltip}
         />
       </div>
 
@@ -544,14 +516,6 @@
 {/if}
 
 <style>
-  @font-face {
-    font-family: "FontinRegular";
-    src: url("/static/fontin-regular-webfont.woff") format("woff");
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
-
   /* ---------------------------------------------------------------- */
   /* Row shell & Left/Right Gradient Tints                            */
   /* ---------------------------------------------------------------- */
@@ -564,8 +528,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    box-sizing: border-box;
-    font-family: "FontinRegular", Georgia, serif;
+    font-family: var(--font-styled);
     font-weight: 400;
     background: linear-gradient(
         90deg,
@@ -576,7 +539,7 @@
       var(--row-base-bg);
     border: 1px solid var(--item-border-color);
     border-left: 3px solid var(--side-bar-color);
-    color: #c8c8c8;
+    color: var(--color-rarity-normal);
     transition:
       background-color 0.12s ease,
       border-color 0.12s ease,
@@ -585,7 +548,7 @@
   }
 
   .item-row :global(*) {
-    font-family: "FontinRegular", Georgia, serif;
+    font-family: var(--font-styled);
   }
 
   /* No bold text anywhere in row content except minimal title */
@@ -632,9 +595,7 @@
       var(--row-base-bg);
   }
 
-  /* Supporter Foil Title Colors:
-     - 1 line: 1st color of gradient
-     - 2 lines (doubleTitle): 1st color for name (row 1), 2nd color for baseType (row 2) */
+  /* Supporter Foil Title Colors */
   .item-row.is-foil:not(.is-double-title) .title-wrap :global(*) {
     color: var(--foil-c1, var(--rc)) !important;
   }
@@ -664,7 +625,6 @@
     color: var(--foil-c2, var(--rc)) !important;
   }
 
-  /* Minimal mode foil text colors */
   .item-row.mode-minimal.is-foil :global(.minimal-stats > :first-child) {
     color: var(--foil-c1, inherit) !important;
   }
@@ -695,7 +655,6 @@
   .row-content {
     position: relative;
     display: grid;
-    box-sizing: border-box;
     width: 100%;
   }
 
@@ -703,7 +662,6 @@
     --icon-w: 168px;
     --listing-w: calc(168px + 0.85rem + 1px);
     grid-template-columns: var(--icon-w) minmax(0, 1fr) var(--listing-w);
-
     --row-pad-x: 0.7rem;
     column-gap: 0.85rem;
     row-gap: 0.5rem;
@@ -779,12 +737,12 @@
     background: rgba(6, 8, 11, 0.65);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #b8b8b8;
+    font-family: var(--font-monospace);
     font-size: 10px;
     font-weight: 400;
     line-height: 1;
     padding: 3px 5px;
     min-height: 18px;
-    box-sizing: border-box;
     cursor: pointer;
     transition:
       opacity 0.12s ease,
@@ -811,15 +769,15 @@
   .btn-top-action:focus-visible {
     opacity: 1 !important;
     border-color: var(--rc);
-    color: #fff;
+    color: var(--colour-value-default, #ffffff);
     background: rgba(var(--rc-rgb), 0.25);
     outline: none;
   }
 
   .btn-top-action.is-copied {
     opacity: 1 !important;
-    border-color: #4ae63a;
-    color: #4ae63a;
+    border-color: var(--colour-rarity-quest, #4ae63a);
+    color: var(--colour-rarity-quest, #4ae63a);
     background: rgba(74, 230, 58, 0.16);
   }
 
@@ -937,7 +895,7 @@
     z-index: 20;
     transform: translate(-50%, -50%) rotate(-5deg);
     padding: 0.2rem 0.8rem;
-    font-size: 0.95rem;
+    font-size: var(--font-size-default);
     font-weight: 400;
     letter-spacing: 0.04em;
     white-space: nowrap;
@@ -991,7 +949,7 @@
   .btn-refresh:hover:not(:disabled),
   .btn-refresh:focus-visible {
     opacity: 1;
-    color: #fff;
+    color: var(--colour-value-default, #ffffff);
     outline: none;
   }
   .btn-refresh:disabled {
@@ -1001,8 +959,8 @@
     width: 26px;
     height: 26px;
     background-color: currentColor;
-    -webkit-mask: url("/static/refresh.svg") center / contain no-repeat;
-    mask: url("/static/refresh.svg") center / contain no-repeat;
+    -webkit-mask: url("/refresh.svg") center / contain no-repeat;
+    mask: url("/refresh.svg") center / contain no-repeat;
   }
 
   .btn-refresh.is-refreshing .refresh-icon {
@@ -1016,13 +974,13 @@
     width: 14px;
     height: 14px;
     pointer-events: none;
-    background-color: #4ae63a;
+    background-color: var(--colour-rarity-quest, #4ae63a);
     opacity: 0.8;
-    -webkit-mask: url("/static/check.svg") center / contain no-repeat;
-    mask: url("/static/check.svg") center / contain no-repeat;
+    -webkit-mask: url("/check.svg") center / contain no-repeat;
+    mask: url("/check.svg") center / contain no-repeat;
   }
   .visited-mark.has-refresh {
-    left: 32px; /* sits right of the 26px refresh button */
+    left: 32px;
   }
   @keyframes refresh-spin {
     to {

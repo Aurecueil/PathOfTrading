@@ -91,10 +91,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.06rem; /* was 0 (original 0.12rem) */
+    gap: 0.06rem;
     width: 100%;
     min-width: 0;
     max-width: 100%;
+    font-family: var(--font-styled);
   }
   .prop-line {
     display: flex;
@@ -111,7 +112,7 @@
   /* normal property lines: slightly tighter than the original */
   .prop-line:not([data-prop-type="99"]):not([data-prop-type="110"])
     :global(.prop-item) {
-    line-height: 1.14; /* was 1.05 (original 1.22) */
+    line-height: 1.14;
     row-gap: 0.04rem;
   }
 
@@ -128,11 +129,11 @@
     margin-left: -0.3rem;
   }
   .group-label {
-    color: #7f7f7f;
-    font-size: 0.95rem;
-    line-height: 1.22;
+    color: var(--color-mod-pseudo);
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
   }
   .top-stats-block.compact .group-label {
-    font-size: 0.9rem;
+    font-size: var(--font-size-sm);
   }
 </style>

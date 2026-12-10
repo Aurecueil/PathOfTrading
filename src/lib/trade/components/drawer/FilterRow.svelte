@@ -807,9 +807,9 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
-    color: #9a9a9a;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    color: var(--color-tier-neutral);
     overflow: hidden;
     white-space: nowrap;
   }
@@ -886,20 +886,16 @@
       grid-column: 1 / -1;
     }
 
-    /* Standalone fullSpan dropdown or text input: 2x regular control width (~42% of full row) */
     .filter-row.full-span .filter-controls {
       flex: 0 0 calc(42% - 0.168rem);
       max-width: calc(42% - 0.168rem);
     }
 
-    /* Standalone fullSpan min/max: exact same width as regular min/max (~21% of full row) */
     .filter-row.full-span .filter-controls:has(> .min-max-controls:only-child) {
       flex: 0 0 calc(21% - 0.084rem);
       max-width: calc(21% - 0.084rem);
     }
 
-    /* fullSpan with dropdown + min/max (e.g. price) OR sockets + min/max:
-       2x width for dropdown/sockets (~42% of full row) + 1x width for min/max (~21% of full row) */
     .filter-row.full-span
       .filter-controls:has(.combobox-wrapper):has(.min-max-controls),
     .filter-row.full-span
@@ -944,14 +940,14 @@
 
   input,
   .custom-dropdown-trigger {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     height: 24px;
     background: #000000;
     border: 1px solid #777777;
     border-radius: 0px;
-    color: #9a9a9a;
+    color: var(--color-tier-neutral);
     padding: 1px 4px;
     outline: none;
     min-width: 0;
@@ -975,6 +971,7 @@
     color: var(--selected-opt-color, #ffffff);
     opacity: 1;
   }
+
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -1114,12 +1111,12 @@
   }
 
   .dropdown li {
-    font-family: "Fontin", monospace, sans-serif !important;
-    font-size: 12px !important;
-    line-height: 1.15 !important;
+    font-family: var(--font-styled) !important;
+    font-size: var(--font-size-sm) !important;
+    line-height: var(--leading-normal) !important;
     padding: 1px 3px !important;
     cursor: pointer !important;
-    color: #9a9a9a !important;
+    color: var(--color-tier-neutral) !important;
     background: #000000 !important;
     border-radius: 0px !important;
     white-space: nowrap !important;
@@ -1127,10 +1124,9 @@
     text-overflow: ellipsis !important;
     display: flex;
     align-items: center;
-    height: 16px;
+    min-height: 18px;
   }
 
-  /* In <style> of src/lib/trade/components/drawer/FilterRow.svelte */
   .dropdown-option-content {
     display: flex;
     align-items: center;
@@ -1165,7 +1161,7 @@
   }
 
   .dropdown li.known-unique {
-    color: #af6025 !important;
+    color: var(--color-rarity-unique) !important;
   }
 
   .dropdown li.known-unique:hover,
@@ -1175,7 +1171,7 @@
   }
 
   .dropdown li.known-currency {
-    color: #aa9e82 !important;
+    color: var(--color-rarity-currency) !important;
   }
 
   .dropdown li.known-currency:hover,
@@ -1185,7 +1181,7 @@
   }
 
   .dropdown li.known-cards {
-    color: #0eb3ff !important;
+    color: var(--colour-divination, #0eb3ff) !important;
   }
 
   .dropdown li.known-cards:hover,
@@ -1229,7 +1225,8 @@
 
   .socket-input span {
     padding: 0 0.25rem;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
     font-size: 10px;
     flex-shrink: 0;
   }

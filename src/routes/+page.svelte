@@ -456,7 +456,6 @@
 
 <style>
   :global(*) {
-    font-family: "Fontin", monospace, sans-serif !important;
     box-sizing: border-box;
     scrollbar-width: thin;
     scrollbar-color: #555555 #000000;
@@ -487,9 +486,7 @@
     border-radius: 0px !important;
   }
 
-  /* --------------------------------------------------------------------------
-     Child Popover / Dropdown Menu Overrides (1px White Border matching Drawer)
-     -------------------------------------------------------------------------- */
+  /* Unified Combobox & Dropdown Menu Styling matching FilterForm / FilterRow */
   :global(.combobox-dropdown),
   :global(.autocomplete-dropdown),
   :global(.dropdown-menu),
@@ -510,17 +507,20 @@
   :global(.dropdown-item),
   :global(.option-row),
   :global(.dropdown li) {
-    font-family: "Fontin", monospace, sans-serif !important;
-    font-size: 12px !important;
-    color: #9a9a9a !important;
+    font-family: var(--font-styled) !important;
+    font-size: var(--font-size-sm) !important;
+    color: var(--color-tier-neutral) !important;
     background: #000000 !important;
     padding: 1px 4px !important;
-    line-height: 1.15 !important;
+    line-height: var(--leading-normal) !important;
     cursor: pointer !important;
     border-radius: 0px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    display: flex;
+    align-items: center;
+    min-height: 18px;
   }
 
   :global(.combobox-option.selected),
@@ -552,9 +552,9 @@
     background-color: #040608;
     padding: 1rem;
     color: #d3d3d3;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 13px;
-    line-height: 1.2;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
   }
 
   .hub-container {
@@ -599,8 +599,9 @@
 
   h1 {
     margin: 0;
-    font-size: 21px;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
     color: #e0e0e0;
     line-height: 1;
   }
@@ -612,39 +613,42 @@
     flex-wrap: wrap;
   }
 
-  /* Unified Combobox Dropdown Triggers */
+  /* Unified Combobox Dropdown Triggers (matching FilterRow) */
   .custom-dropdown-wrapper {
     position: relative;
     display: flex;
     min-width: 0;
   }
 
+  .custom-dropdown-wrapper:focus-within {
+    z-index: 50;
+  }
+
   .realm-dropdown {
-    width: 80px;
+    width: 84px;
   }
 
   .league-dropdown {
-    min-width: 140px;
+    min-width: 145px;
   }
 
   .custom-dropdown-trigger {
-    font-family: "Fontin", monospace, sans-serif !important;
-    font-size: 12px !important;
+    font-family: var(--font-styled) !important;
+    font-size: var(--font-size-sm) !important;
     height: 26px !important;
-    line-height: 1.15 !important;
+    line-height: var(--leading-normal) !important;
     background-color: #000000 !important;
-    border: 1px solid #7f7f7f !important;
+    border: 1px solid var(--color-mod-pseudo) !important;
     border-radius: 0px !important;
     color: #ffffff !important;
-    padding: 0 6px !important;
+    padding: 1px 1.25rem 1px 6px !important;
     outline: none;
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.35rem;
+    justify-content: flex-start;
     cursor: pointer;
     text-align: left;
   }
@@ -656,17 +660,25 @@
   }
 
   .trigger-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
   }
 
   .trigger-arrow {
-    color: #888888;
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #777777;
     font-size: 10px;
-    flex-shrink: 0;
+    line-height: 1;
+    pointer-events: none;
   }
 
   .custom-dropdown-trigger:hover .trigger-arrow {
@@ -709,8 +721,8 @@
     border: none;
     color: #888888;
     cursor: pointer;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     line-height: 1;
     padding: 2px 4px;
     display: flex;
@@ -724,15 +736,15 @@
 
   /* Inputs & Controls */
   .text-input {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     color: #ffffff;
     height: 26px;
-    line-height: 1.15;
+    line-height: var(--leading-normal);
     padding: 0 6px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     outline: none;
   }
 
@@ -744,19 +756,19 @@
 
   /* Buttons */
   .pob-button {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     color: #ffffff;
     height: 26px;
     line-height: 1;
     padding: 0 10px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     cursor: pointer;
     white-space: nowrap;
     text-align: center;
-    font-weight: normal;
+    font-weight: 400;
     transition:
       background 0.1s ease,
       border-color 0.1s ease;
@@ -773,9 +785,9 @@
   /* Primary "+ New Project" Button */
   .btn-primary {
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     color: #ffffff;
-    font-weight: normal;
+    font-weight: 400;
   }
 
   .btn-primary:hover,
@@ -839,7 +851,7 @@
   }
 
   .league-tag {
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     background: #000000;
     color: #ffffff;
     border: 1px solid #777777;
@@ -848,15 +860,16 @@
   }
 
   .project-name {
-    font-size: 13px;
+    font-size: var(--font-size-default);
     color: #e0e0e0;
   }
 
   .rename-input {
+    font-family: var(--font-styled);
     background: #000000;
     border: 1px solid #ffffff;
     color: #ffffff;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     height: 22px;
     padding: 0 4px;
     border-radius: 0px;
@@ -874,8 +887,8 @@
     background: #000000;
     height: 22px;
     padding: 0 6px;
-    font-size: 11px;
-    font-weight: normal;
+    font-size: var(--font-size-sm);
+    font-weight: 400;
   }
 
   .card-btn.danger {
@@ -893,7 +906,7 @@
     padding: 2rem 1rem;
     background: #000000;
     color: #888888;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   /* Anchored to Page Bottom */
@@ -948,8 +961,9 @@
   }
 
   .modal-header {
-    font-size: 14px;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-default);
+    font-weight: 700;
     color: #ff5555;
     border-bottom: 1px solid #333333;
     padding-bottom: 4px;
@@ -957,9 +971,9 @@
 
   .modal-text {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: #d3d3d3;
-    line-height: 1.4;
+    line-height: var(--leading-normal);
   }
 
   .highlight-name {

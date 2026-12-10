@@ -50,6 +50,7 @@
     align-items: center;
     gap: 1px;
     width: 100%;
+    font-family: var(--font-styled);
   }
   .granted-skill-row {
     display: inline-flex;
@@ -57,9 +58,9 @@
     justify-content: center;
     gap: 0.4rem;
     padding: 1px 6px;
-    color: #6588ff;
-    font-size: 19px;
-    line-height: 1.22;
+    color: var(--color-mod-default);
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
   }
   .granted-skill-row.has-tooltip {
     cursor: help;

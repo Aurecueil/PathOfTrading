@@ -46,7 +46,7 @@
     "/protected/image/item/popup/vaal-title.png?v=1709582916256&key=vFmTmECcv9so6pXyNZv-RQ";
   let showBondedMods = false;
 
-  $: effectiveMode = isTooltip ? "compact" : styleMode;
+  $: effectiveMode = styleMode;
   $: isCompact = effectiveMode === "compact";
   $: isPoe2 = (item.realm || realm || "").toLowerCase() === "poe2";
 
@@ -121,7 +121,9 @@
 
   $: modHPx = isCompact ? 23 : 26;
   $: veilScale = modHPx / 38;
-  $: modFontSize = isCompact ? "0.96rem" : "1.04rem";
+  $: modFontSize = isCompact
+    ? "var(--font-size-sm)"
+    : "var(--font-size-default)";
 
   const FORESIGHT_ICON = "/assets/item/foresight.webp";
 
@@ -240,6 +242,12 @@
     return "Bonded";
   })();
 
+  const FOX_IDOL_ICON_RE = /\/AzmeriSocketableFox\.png(?:$|\?)/i;
+
+  function isFoxIdolItem(it: Item): boolean {
+    return FOX_IDOL_ICON_RE.test(it.icon ?? "");
+  }
+
   $: hasFoxIdol = (item.runeMods || []).some(
     (m) =>
       typeof m !== "string" &&
@@ -251,7 +259,7 @@
     if (!hasFoxIdol) return set;
 
     for (const si of item.socketedItems || []) {
-      if (!isIdolItem(si)) continue;
+      if (!isIdolItem(si) || isFoxIdolItem(si)) continue;
 
       for (const bm of si.bondedMods || []) {
         for (const v of extractIdolEffectVariants(bm)) {
@@ -780,6 +788,7 @@
           styleMode={effectiveMode}
           displayOptions={isTooltip ? null : displayOptions}
           {tileWidth}
+          {isTooltip}
         />
       </div>
     {/if}
@@ -887,22 +896,23 @@
     justify-content: center;
     gap: 1px;
     min-width: 0;
+    font-family: var(--font-styled-bold);
   }
   .min-name,
   .min-base {
-    font-size: 0.96rem;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-xl);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: var(--leading-normal);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .min-base {
-    font-size: 0.9rem;
     opacity: 0.88;
   }
 
-  /* Full & Compact Modes: no bold anywhere inside stats */
+  /* Full & Compact Modes: FontinRegular handles weight via font-family */
   .stats-container {
     display: flex;
     flex-direction: column;
@@ -910,6 +920,9 @@
     width: 100%;
     min-width: 0;
     text-align: center;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
     font-weight: 400;
   }
   .stats-container :global(*) {
@@ -917,26 +930,30 @@
   }
   .stats-container.mode-compact {
     gap: 0.16rem;
+    font-size: var(--font-size-sm);
   }
 
   /* Rarities */
   .rarity-normal {
-    color: #c8c8c8;
+    color: var(--color-rarity-normal);
   }
   .rarity-magic {
-    color: #8888ff;
+    color: var(--color-rarity-magic);
   }
   .rarity-rare {
-    color: #ffff77;
+    color: var(--color-rarity-rare);
   }
   .rarity-unique {
-    color: #af6025;
+    color: var(--color-rarity-unique);
   }
   .rarity-gem {
-    color: #1ba29b;
+    color: var(--color-rarity-gem);
   }
   .rarity-currency {
-    color: #aa9e82;
+    color: var(--color-rarity-currency);
+  }
+  .rarity-relic {
+    color: var(--colour-rarity-relic);
   }
 
   /* Groups */
@@ -992,7 +1009,7 @@
   .inline-item {
     display: inline-flex;
     align-items: center;
-    color: #7f7f7f;
+    color: var(--color-mod-pseudo);
   }
 
   /* Additional properties (full width so progress bars can size themselves) */
@@ -1014,13 +1031,13 @@
 
   /* Secondary Description Text (Skills / Gems) */
   .sec-descr-text {
-    color: #1ba274;
-    font-size: 0.98rem;
-    line-height: 1.25;
+    color: var(--color-rarity-gem);
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
     text-align: center;
   }
   .mode-compact .sec-descr-text {
-    font-size: 0.92rem;
+    font-size: var(--font-size-lg);
   }
 
   /* Compact text-only Bonded Toggle inside Rune group */
@@ -1030,14 +1047,14 @@
     border: none;
     padding: 0 4px;
     margin: 0;
-    color: #8b95a5;
+    color: var(--color-mod-bonded);
     font-family: inherit;
-    font-size: 0.86rem;
-    line-height: 1.15;
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
     cursor: pointer;
   }
   .btn-bonded-inline:hover {
-    color: #cbd5e1;
+    color: var(--color-rarity-normal);
   }
 
   .tooltip-text-group {
@@ -1046,14 +1063,15 @@
   }
   .tooltip-text-line {
     text-align: center;
-    font-size: 0.95rem;
-    line-height: 1.25;
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
   }
   .tooltip-text-line.stat {
-    color: #6588ff;
+    color: var(--color-mod-default);
   }
   .tooltip-text-line.desc {
-    color: #8b95a5;
+    color: var(--color-mod-pseudo);
+    font-family: var(--font-styled-italic), var(--font-styled);
     font-style: italic;
   }
 
@@ -1070,13 +1088,13 @@
     gap: 1px;
   }
   .notable-title {
-    font-size: 0.98rem;
-    color: #b8b09c;
+    font-size: var(--font-size-default);
+    color: var(--color-mod-cosmetic);
   }
   .notable-line {
-    font-size: 0.92rem;
-    color: #8b95a5;
-    line-height: 1.22;
+    font-size: var(--font-size-sm);
+    color: var(--color-mod-pseudo);
+    line-height: var(--leading-normal);
   }
 
   /* Bottom State Tags */
@@ -1086,29 +1104,29 @@
   }
   .state-stat-line {
     margin-top: -2px;
-    font-size: 20px;
-    line-height: 24px;
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
   }
   .state-corrupted {
-    color: #d20000;
+    color: var(--colour-unmet, #d20000);
   }
   .state-mirrored {
-    color: #6588ff;
+    color: var(--color-mod-default);
   }
   .state-sanctified {
-    color: #a29162;
+    color: var(--color-mod-fractured);
   }
   .state-split {
-    color: #6588ff;
+    color: var(--color-mod-default);
   }
   .state-scourge {
-    color: #ff6f26;
+    color: var(--color-mod-scourge);
   }
   .state-info {
-    color: #6588ff;
+    color: var(--color-mod-default);
   }
   .state-race {
-    color: #d6ba70;
+    color: var(--color-mod-cosmetic);
   }
 
   .item-popup__desc-text--foreseeing::before {
@@ -1128,16 +1146,19 @@
     gap: 0.2rem;
   }
   .descr-text {
-    color: #8b95a5;
+    color: var(--color-mod-pseudo);
+    font-family: var(--font-styled-italic), var(--font-styled);
+    font-size: var(--font-size-lg);
     font-style: italic;
     text-align: center;
-    line-height: 1.25;
+    line-height: var(--leading-normal);
     white-space: pre-line;
   }
   .prophecy-text {
-    color: #d6ba70;
+    color: var(--color-mod-cosmetic);
+    font-size: var(--font-size-lg);
     text-align: center;
-    line-height: 1.25;
+    line-height: var(--leading-normal);
     white-space: pre-line;
   }
   .flavour-group {
@@ -1147,9 +1168,11 @@
   }
   .flavour-text {
     color: var(--color-mod-cosmetic);
+    font-family: var(--font-styled-italic), var(--font-styled);
+    font-size: var(--font-size-xl);
     font-style: italic;
     text-align: center;
-    line-height: 1.25;
+    line-height: var(--leading-normal);
     white-space: pre-line;
   }
   .progress-group {
@@ -1168,9 +1191,10 @@
     height: 34px;
     margin: 0 auto;
     padding: 0 0.5rem;
-    font-size: 1rem;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-default);
     font-weight: 700 !important;
-    line-height: 1.2;
+    line-height: var(--leading-normal);
   }
   .hybrid-title :global(.hybrid-bg) {
     position: absolute;
@@ -1183,6 +1207,7 @@
   .hybrid-name {
     position: relative;
     z-index: 1;
+    font-family: var(--font-styled-bold);
     font-weight: 700 !important;
   }
   .prog-prop {
@@ -1199,9 +1224,9 @@
     margin-top: 0.75rem;
   }
   .tooltip-quality-header {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
     text-align: center;
-    font-size: 0.95rem;
-    line-height: 1.25;
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
   }
 </style>

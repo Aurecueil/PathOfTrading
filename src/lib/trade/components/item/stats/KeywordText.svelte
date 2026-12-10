@@ -206,16 +206,15 @@
       on:mouseenter={(e) =>
         handleEnter(e, seg.key, seg.display, seg.gem, seg.entry)}
       on:mouseleave={() => handleLeave(seg.gem)}
-      >{#if gemIconSrc}<img
+    >
+      {#if gemIconSrc}<img
           src={gemIconSrc}
           alt=""
           class="kw-gem-icon"
-        />{/if}<span class="kw-label" class:enabled={$showTooltips}
-        >{#if useColorCoding}<StatColorText
-            text={label}
-          />{:else}{label}{/if}</span
-      ></span
-    >
+        />{/if}<span class="kw-label" class:enabled={$showTooltips}>
+        {#if useColorCoding}<StatColorText text={label} />{:else}{label}{/if}
+      </span>
+    </span>
   {:else if useColorCoding}
     <StatColorText text={seg.text} />
   {:else}
@@ -235,6 +234,13 @@
 {/if}
 
 <style>
+  .kw-token,
+  .kw-label {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
   .kw-token.has-def {
     cursor: help;
   }
@@ -242,7 +248,7 @@
   .kw-label.enabled {
     text-decoration: underline;
     text-decoration-color: currentColor;
-    text-underline-offset: 2px;
+    text-underline-offset: 0.14em;
     text-decoration-thickness: 1px;
     text-decoration-style: solid;
   }

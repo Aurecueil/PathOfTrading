@@ -95,9 +95,9 @@
   function handleInput() {
     const trimmed = searchQuery.trim().toLowerCase();
     const exactMatch = trimmed
-      ? allItemEntries.find(
+      ? (allItemEntries.find(
           (e) => getItemDisplayName(e).toLowerCase() === trimmed,
-        ) ?? null
+        ) ?? null)
       : null;
 
     if (exactMatch) {
@@ -200,12 +200,12 @@
   }
 
   input {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     height: 26px;
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     color: #ffffff;
     padding: 0 1.5rem 0 6px;
@@ -230,8 +230,8 @@
     border: none;
     color: #888888;
     cursor: pointer;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     line-height: 1;
     padding: 2px 4px;
     display: flex;
@@ -256,7 +256,7 @@
     border: 1px solid #ffffff;
     border-radius: 0px;
     list-style: none;
-    padding: 2px 0;
+    padding: 1px 0;
     margin: 2px 0 0 0;
     z-index: 1000;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
@@ -276,12 +276,12 @@
 
   /* Option Item Rows */
   .dropdown li {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     padding: 1px 4px;
     cursor: pointer;
-    color: #9a9a9a;
+    color: var(--color-tier-neutral);
     background: #000000;
     white-space: nowrap;
     overflow: hidden;
@@ -295,7 +295,7 @@
   }
 
   .dropdown li.unique {
-    color: #9a5521;
+    color: var(--color-rarity-unique);
   }
 
   .dropdown li.unique:hover,

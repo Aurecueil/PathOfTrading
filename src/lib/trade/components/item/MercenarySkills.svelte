@@ -536,9 +536,9 @@
                   </span>
                 {/if}
                 {#if tierRoman}
-                  <span class="merc-tier-badge merc-tier-badge-sm"
-                    >{tierRoman}</span
-                  >
+                  <span class="merc-tier-badge merc-tier-badge-sm">
+                    {tierRoman}
+                  </span>
                 {/if}
               </div>
               <span class="merc-line-text">
@@ -597,8 +597,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-family: var(--font-styled-bold);
     font-weight: 700;
-    color: #8b95a5;
+    color: var(--color-mod-pseudo);
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 3px;
@@ -608,12 +609,12 @@
   .merc-icon-fallback.fallback-26 {
     width: 26px;
     height: 26px;
-    font-size: 11px;
+    font-size: calc(var(--font-size-sm) * 0.85);
   }
   .merc-icon-fallback.fallback-20 {
     width: 20px;
     height: 20px;
-    font-size: 10px;
+    font-size: calc(var(--font-size-sm) * 0.78);
   }
 
   .merc-tier-badge {
@@ -621,9 +622,9 @@
     bottom: -2px;
     right: -1px;
     color: #eae0b0;
-    font-size: 12px;
+    font-size: calc(var(--font-size-sm) * 0.92);
     font-weight: 800;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-family: var(--font-monospace);
     line-height: 1;
     pointer-events: none;
     -webkit-text-stroke: 1px #000;
@@ -639,7 +640,7 @@
       1px 0px 0 #000;
   }
   .merc-tier-badge-sm {
-    font-size: 10px;
+    font-size: calc(var(--font-size-sm) * 0.78);
     bottom: -2px;
     right: -2px;
   }
@@ -651,6 +652,7 @@
     width: 100%;
     display: flex;
     justify-content: center;
+    font-family: var(--font-styled);
   }
 
   .merc-skills-table {
@@ -674,8 +676,8 @@
   }
 
   .merc-skill-name {
-    color: #c1afa0;
-    font-size: 22px;
+    color: var(--color-mod-mercenary);
+    font-size: var(--font-size-xl);
     line-height: 1;
     white-space: nowrap;
   }
@@ -692,14 +694,15 @@
   /* Stacked (non-compact) display                                    */
   /* ---------------------------------------------------------------- */
   .merc-stack {
-    --merc-font-size: 15px;
-    --merc-skill-color: #c1afa0;
-    --merc-support-color: #8888ff;
+    --merc-font-size: var(--font-size-default);
+    --merc-skill-color: var(--color-mod-mercenary);
+    --merc-support-color: var(--color-mod-default);
 
     display: flex;
     flex-direction: column;
     gap: 4px;
     width: 100%;
+    font-family: var(--font-styled);
     text-align: center;
   }
   .merc-group {
@@ -735,14 +738,14 @@
     margin: 0;
   }
   .merc-line-text {
-    line-height: 1.1;
+    line-height: var(--leading-normal);
   }
   .merc-line-skill .merc-line-text {
     font-size: var(--merc-font-size);
     color: var(--merc-skill-color);
   }
   .merc-line-support .merc-line-text {
-    font-size: calc(var(--merc-font-size) - 2px);
+    font-size: var(--font-size-sm);
     color: var(--merc-support-color);
   }
   .merc-line:hover .merc-line-text {

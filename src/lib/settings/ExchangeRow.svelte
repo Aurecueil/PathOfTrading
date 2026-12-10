@@ -100,8 +100,10 @@
           type="button"
           class="st-btn ex-reset"
           aria-label="Remove custom ratio"
-          onclick={() => onCommit(row.id, null, null)}>✕</button
+          onclick={() => onCommit(row.id, null, null)}
         >
+          ✕
+        </button>
       {:else if row.age}
         <span class="ex-age">{row.age}</span>
       {/if}
@@ -126,7 +128,7 @@
     align-self: center;
     gap: 6px;
     min-width: 0;
-    font-size: 13px;
+    font-size: var(--font-size-default);
   }
   .ex-cur span {
     overflow: hidden;
@@ -154,13 +156,13 @@
     min-width: 0;
   }
   .ex-age {
-    font-size: 12px;
+    font-size: var(--font-size-default);
     opacity: 0.6;
   }
   .ex-life {
     max-width: 150px;
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--font-size-default);
   }
   .ex-reset {
     padding: 2px 6px;

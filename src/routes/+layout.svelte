@@ -20,6 +20,8 @@
     showToast,
   } from "$lib/project/projects.svelte";
   import "$lib/types/colors.css";
+  import "$lib/types/fonts.css";
+  import "$lib/types/ui.css";
 
   import TitleBar from "$lib/settings/color/layout/TitleBar.svelte";
   import MenuTabBar from "$lib/settings/color/layout/MenuTabBar.svelte";
@@ -160,7 +162,6 @@
 
 <style>
   :global(*) {
-    font-family: "Fontin", monospace, sans-serif !important;
     box-sizing: border-box;
     scrollbar-width: thin;
     scrollbar-color: #555555 #000000;
@@ -196,9 +197,11 @@
     padding: 0;
     height: 100%;
     overflow: hidden;
-    font-family: "Fontin", sans-serif;
     user-select: none;
     background-color: #000000;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-default);
+    line-height: var(--leading-normal);
   }
 
   .shell {
@@ -206,8 +209,9 @@
     flex-direction: column;
     height: 100vh;
     background-color: #000000;
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
     position: relative;
+    font-family: var(--font-styled);
   }
 
   .header-container {
@@ -251,15 +255,17 @@
     flex-direction: column;
     gap: 12px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.95);
+    font-family: var(--font-styled);
   }
 
   .update-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 14px;
-    font-weight: bold;
-    color: #ffffff;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-default);
+    font-weight: 700;
+    color: var(--colour-value-default, #ffffff);
     border-bottom: 1px solid #333333;
     padding-bottom: 8px;
   }
@@ -268,7 +274,8 @@
     background: transparent;
     border: 1px solid transparent;
     color: #888888;
-    font-size: 13px;
+    font-family: inherit;
+    font-size: var(--font-size-sm);
     width: 22px;
     height: 22px;
     display: flex;
@@ -280,7 +287,7 @@
   }
 
   .close-btn:hover {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
     border-color: #555555;
     background: #111111;
   }
@@ -294,25 +301,27 @@
 
   .markdown-notes {
     color: #d3d3d3;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     max-height: 280px;
     overflow-y: auto;
-    line-height: 1.45;
+    line-height: var(--leading-normal);
     padding-right: 4px;
     user-select: text;
   }
 
   .empty-notes {
     color: #777777;
+    font-family: var(--font-styled-italic);
     font-style: italic;
   }
 
   .markdown-notes :global(h1),
   .markdown-notes :global(h2),
   .markdown-notes :global(h3) {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
     margin: 8px 0 4px 0;
-    font-size: 13px;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-default);
     border-bottom: 1px solid #222222;
     padding-bottom: 2px;
   }
@@ -336,7 +345,8 @@
     background: #151515;
     border: 1px solid #333333;
     padding: 1px 4px;
-    font-size: 11px;
+    font-family: var(--font-monospace);
+    font-size: var(--font-size-sm);
     color: #e0e0e0;
   }
 
@@ -348,7 +358,7 @@
 
   .progress-bar-container {
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
     height: 8px;
     width: 100%;
@@ -356,19 +366,19 @@
   }
 
   .progress-bar {
-    background: #ffffff;
+    background: var(--colour-value-default, #ffffff);
     height: 100%;
     transition: width 0.2s ease;
   }
 
   .progress-text,
   .error-text {
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     color: #888888;
   }
 
   .error-text {
-    color: #ff5555;
+    color: var(--colour-unmet, #ff5555);
   }
 
   .update-actions {
@@ -380,15 +390,15 @@
   }
 
   .pob-button {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
     height: 26px;
     line-height: 1;
     padding: 0 14px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     cursor: pointer;
     white-space: nowrap;
     text-align: center;
@@ -405,8 +415,8 @@
   .pob-button:hover,
   .pob-button:focus {
     background: #1f1f1f;
-    border-color: #ffffff;
-    color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
+    color: var(--colour-value-default, #ffffff);
     outline: none;
   }
 </style>

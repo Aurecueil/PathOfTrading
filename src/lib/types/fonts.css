@@ -1,0 +1,62 @@
+/* src/lib/styles/font.css */
+@font-face {
+  font-family: "FontinRegular";
+  src: url("/fontin-regular-webfont.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FontinSmallCaps";
+  src: url("/fontin-smallcaps-webfont.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-basic: Verdana, Arial, Helvetica, sans-serif;
+  --font-default: var(--font-basic);
+  --font-monospace: Menlo, Monaco, Consolas, "Courier New", monospace;
+
+  --font-styled: "FontinRegular", Verdana, Arial, Helvetica, sans-serif;
+  --font-styled-bold: var(--font-styled);
+  --font-styled-italic: var(--font-styled);
+  --font-styled-caps: "FontinSmallCaps", Verdana, Arial, Helvetica, sans-serif;
+
+  --font-titles: "Cinzel", Verdana, Arial, Helvetica, sans-serif;
+  --font-optimus:
+    "OptimusPrinceps", "Cinzel", "Noto Sans JP", Verdana, Arial, Helvetica,
+    sans-serif;
+  --font-optimus-semibold:
+    "OptimusPrincepsSemiBold", "Cinzel", "Noto Sans JP", Verdana, Arial,
+    Helvetica, sans-serif;
+  --font-family-optimus-semibold: var(--font-optimus-semibold);
+  --font-handwriting: "Quikhand", Verdana, Arial, Helvetica, sans-serif;
+  --font-test: "Lora", serif;
+  --font-labels: var(--font-styled-caps);
+
+  --font-size-sm: 0.8rem;
+  --font-size-default: 0.9rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.4rem;
+  --font-size-2xl: 2.8rem;
+
+  --leading-normal: 1.2;
+}
+
+html:lang(ja) {
+  --font-default: "Noto Sans JP", Verdana, Arial, Helvetica, sans-serif;
+  --font-styled:
+    "FontinRegular", "Noto Serif JP", Verdana, Arial, Helvetica, sans-serif;
+  --font-styled-bold: var(--font-styled);
+  --font-styled-italic: var(--font-styled);
+  --font-styled-caps:
+    "FontinSmallCaps", "Noto Serif JP", Verdana, Arial, Helvetica, sans-serif;
+
+  --font-size-sm: 0.9rem;
+  --font-size-default: 1rem;
+  --font-size-lg: 1.2rem;
+  --font-size-xl: 2.5rem;
+}

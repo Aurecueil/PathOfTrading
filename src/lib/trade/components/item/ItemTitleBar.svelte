@@ -70,6 +70,7 @@
     background-color: var(--title-bar-bg);
     border-bottom: 1px solid var(--title-line-color);
     box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+    font-family: var(--font-styled-bold);
     color: var(--title-font-color);
   }
 
@@ -102,8 +103,16 @@
     max-width: 100%;
     min-width: 0;
     margin: 0 auto;
-    font-size: 22px;
-    line-height: 1.2;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-normal);
+  }
+
+  .t-name,
+  .t-base {
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
   }
 
   .title-text {
@@ -128,13 +137,7 @@
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 22px;
-  }
-
-  /* replace the .t-name/.t-base.solo and .t-base:not(.solo) rules with: */
-  .t-name,
-  .t-base {
-    font-weight: 700;
+    font-size: var(--font-size-xl);
   }
 
   .symbols {
@@ -157,7 +160,6 @@
     background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
-    /* text-shadow would show through the transparent fill, so use a filter */
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
   }
   .title-text.foil-text .t-name,

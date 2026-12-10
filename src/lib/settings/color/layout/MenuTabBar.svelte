@@ -1137,11 +1137,6 @@
 {/if}
 
 <style>
-  :global(*) {
-    font-family: "Fontin", monospace, sans-serif !important;
-    box-sizing: border-box;
-  }
-
   .menubar-row {
     min-height: 28px;
     display: flex;
@@ -1150,9 +1145,9 @@
     padding: 3px 6px;
     background: #040608;
     border-bottom: 1px solid #777777;
-    box-sizing: border-box;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
   }
 
   .menu-item-container {
@@ -1171,7 +1166,7 @@
   /* Base Trigger Buttons & Tabs */
   .menu-btn,
   .tab {
-    font-family: "Fontin", monospace, sans-serif !important;
+    font-family: var(--font-styled);
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1181,28 +1176,26 @@
     border: 1px solid #777777;
     border-radius: 0px;
     color: #d3d3d3;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 1;
     cursor: pointer;
-    box-sizing: border-box;
     flex-shrink: 0;
     text-decoration: none;
-    font-weight: normal;
+    font-weight: 400;
   }
 
   .menu-btn:hover,
   .tab:hover {
     background-color: #111111;
-    border-color: #ffffff;
-    color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
+    color: var(--colour-value-default, #ffffff);
   }
 
   .menu-btn.active,
   .tab.active-tab {
     background-color: #2a2a2a;
-    border-color: #ffffff;
-    color: #ffffff;
-    font-weight: normal;
+    border-color: var(--colour-value-default, #ffffff);
+    color: var(--colour-value-default, #ffffff);
   }
 
   /* Green Download Button */
@@ -1215,7 +1208,7 @@
   .update-download-btn:hover {
     background-color: #153e1c;
     border-color: #6fdd8b;
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
   }
 
   /* Inline Progress Bar replacing Download Button */
@@ -1245,8 +1238,8 @@
   .update-progress-label {
     position: relative;
     z-index: 1;
-    font-size: 11px;
-    color: #ffffff;
+    font-size: var(--font-size-sm);
+    color: var(--colour-value-default, #ffffff);
     white-space: nowrap;
   }
 
@@ -1257,27 +1250,16 @@
     flex: 1;
     min-width: 0;
     overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #555555 #000000;
   }
 
   .tabs::-webkit-scrollbar {
     height: 4px;
   }
 
-  .tabs::-webkit-scrollbar-track {
-    background: #000000;
-  }
-
-  .tabs::-webkit-scrollbar-thumb {
-    background: #555555;
-    border-radius: 0px;
-  }
-
   .tab a {
     color: inherit;
     text-decoration: none;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1301,7 +1283,7 @@
     color: #888888;
     cursor: pointer;
     padding: 0 0 0 2px;
-    font-size: 13px;
+    font-size: var(--font-size-default);
     line-height: 1;
     display: inline-flex;
     align-items: center;
@@ -1316,11 +1298,11 @@
     top: 100%;
     left: 0;
     min-width: 240px;
-    background: #000000 !important;
-    border: 1px solid #ffffff !important;
-    border-radius: 0px !important;
+    background: #000000;
+    border: 1px solid var(--colour-value-default, #ffffff);
+    border-radius: 0px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
-    padding: 1px 0 !important;
+    padding: 1px 0;
     display: flex;
     flex-direction: column;
     z-index: 1100;
@@ -1333,25 +1315,25 @@
   }
 
   .dropdown-item {
-    font-family: "Fontin", monospace, sans-serif !important;
+    font-family: var(--font-styled);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #000000 !important;
-    border: none !important;
-    border-radius: 0px !important;
-    color: #9a9a9a !important;
-    padding: 1px 4px !important;
-    font-size: 12px !important;
-    line-height: 1.15 !important;
+    background: #000000;
+    border: none;
+    border-radius: 0px;
+    color: var(--color-tier-neutral);
+    padding: 2px 6px;
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     cursor: pointer;
     text-align: left;
   }
 
   .dropdown-item:hover:not(:disabled),
   .dropdown-item:focus:not(:disabled) {
-    background: #545454 !important;
-    color: #ffffff !important;
+    background: #545454;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .dropdown-item:disabled {
@@ -1360,7 +1342,7 @@
   }
 
   .dropdown-item kbd {
-    font-family: "Fontin", monospace, sans-serif !important;
+    font-family: var(--font-monospace);
     font-size: 11px;
     color: #888888;
   }
@@ -1388,7 +1370,7 @@
   }
 
   .submenu-label {
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     color: #888888;
   }
 
@@ -1398,39 +1380,40 @@
   }
 
   .realm-opt {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     background: #000000;
     border: 1px solid #777777;
     border-radius: 0px;
     color: #d3d3d3;
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     padding: 1px 6px;
     cursor: pointer;
   }
 
   .realm-opt.selected {
     background: #2a2a2a;
-    border-color: #ffffff;
-    color: #ffffff;
-    font-weight: bold;
+    border-color: var(--colour-value-default, #ffffff);
+    color: var(--colour-value-default, #ffffff);
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
   }
 
   .submenu-select {
-    font-family: "Fontin", monospace, sans-serif !important;
-    background: #000000 !important;
-    border: 1px solid #777777 !important;
-    border-radius: 0px !important;
-    color: #ffffff !important;
-    font-size: 11px !important;
-    padding: 1px 4px !important;
+    font-family: var(--font-styled);
+    background: #000000;
+    border: 1px solid #777777;
+    border-radius: 0px;
+    color: var(--colour-value-default, #ffffff);
+    font-size: var(--font-size-sm);
+    padding: 1px 4px;
     width: 145px;
     flex-shrink: 0;
     outline: none;
   }
 
   .submenu-select option {
-    background: #000000 !important;
-    color: #ffffff !important;
+    background: #000000;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .divider {
@@ -1440,12 +1423,12 @@
   }
 
   .logout-item {
-    color: #ff6666 !important;
+    color: #ff6666;
   }
 
   .logout-item:hover:not(:disabled) {
-    background: #545454 !important;
-    color: #ff6666 !important;
+    background: #545454;
+    color: #ff6666;
   }
 
   /* Modals */
@@ -1457,6 +1440,7 @@
     align-items: center;
     justify-content: center;
     z-index: 2000;
+    font-family: var(--font-styled);
   }
 
   .modal-card {
@@ -1471,7 +1455,6 @@
     gap: 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.9);
     color: #d3d3d3;
-    box-sizing: border-box;
   }
 
   .whats-new-card {
@@ -1490,21 +1473,21 @@
 
   .modal-title {
     margin: 0;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 14px;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-default);
+    font-weight: 700;
     color: #e0e0e0;
-    line-height: 1.2;
+    line-height: var(--leading-normal);
   }
 
   .modal-close-btn {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     background: transparent;
     border: none;
     border-radius: 0px;
     color: #888888;
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     padding: 0 4px;
     line-height: 1;
     display: flex;
@@ -1521,7 +1504,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: #d3d3d3;
     line-height: 1.4;
   }
@@ -1536,9 +1519,10 @@
   .markdown-notes :global(h1),
   .markdown-notes :global(h2),
   .markdown-notes :global(h3) {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
     margin: 6px 0 2px 0;
-    font-size: 13px;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-default);
     border-bottom: 1px solid #222222;
     padding-bottom: 2px;
   }
@@ -1552,15 +1536,17 @@
     background: #151515;
     border: 1px solid #333333;
     padding: 1px 4px;
+    font-family: var(--font-monospace);
     font-size: 11px;
     color: #e0e0e0;
   }
 
   .modal-content h4 {
     margin: 4px 0 0 0;
-    font-size: 13px;
-    color: #ffffff;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-default);
+    color: var(--colour-value-default, #ffffff);
+    font-weight: 700;
   }
 
   .modal-content p {
@@ -1577,13 +1563,13 @@
   }
 
   .modal-content .small-text {
-    font-size: 11px;
-    color: #9a9a9a;
+    font-size: var(--font-size-sm);
+    color: var(--color-tier-neutral);
   }
 
   .vpn-warning-line,
   .vpn-risk-content {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .vpn-risk-content {
@@ -1592,7 +1578,8 @@
 
   .vpn-red {
     color: #ff4d4d;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
   }
 
   .modal-actions {
@@ -1606,17 +1593,17 @@
   .btn-secondary,
   .btn-green,
   .btn-red {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     height: 26px;
     line-height: 1;
     padding: 0 10px;
     border-radius: 0px;
-    font-weight: normal;
+    font-weight: 400;
     cursor: pointer;
     background: #000000;
-    border: 1px solid #7f7f7f;
-    color: #ffffff;
+    border: 1px solid var(--color-mod-pseudo);
+    color: var(--colour-value-default, #ffffff);
     white-space: nowrap;
     transition:
       background 0.1s ease,
@@ -1625,29 +1612,23 @@
   }
 
   .btn-primary {
-    border-color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
   }
 
   .btn-primary:hover:not(:disabled),
-  .btn-primary:focus:not(:disabled) {
+  .btn-primary:focus:not(:disabled),
+  .btn-secondary:hover,
+  .btn-secondary:focus {
     background: #111111;
-    border-color: #ffffff;
-    color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
+    color: var(--colour-value-default, #ffffff);
     outline: none;
   }
 
   .btn-primary:disabled {
     opacity: 0.4;
-    border-color: #7f7f7f;
+    border-color: var(--color-mod-pseudo);
     cursor: not-allowed;
-  }
-
-  .btn-secondary:hover,
-  .btn-secondary:focus {
-    background: #111111;
-    border-color: #ffffff;
-    color: #ffffff;
-    outline: none;
   }
 
   .btn-green {
@@ -1657,20 +1638,21 @@
   .btn-green:hover,
   .btn-green:focus {
     background: #111111;
-    border-color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
     color: #7ee787;
     outline: none;
   }
 
   .btn-red {
     color: #ff4d4d;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-weight: 700;
   }
 
   .btn-red:hover:not(:disabled),
   .btn-red:focus:not(:disabled) {
     background: #111111;
-    border-color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
     color: #ff4d4d;
     outline: none;
   }
@@ -1694,13 +1676,12 @@
     gap: 2px;
   }
 
-  /* Gray when not selected, white when selected */
   .tele-option :global(.pb-check-text) {
     color: #888888;
   }
 
   .tele-option.selected :global(.pb-check-text) {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .tele-expand-btn {
@@ -1710,20 +1691,21 @@
     background: transparent;
     border: none;
     color: #888888;
-    font-size: 11px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     cursor: pointer;
-    padding: 0 0 0 24px; /* aligns under the label text, adjust to match the box width */
+    padding: 0 0 0 24px;
   }
 
   .tele-expand-btn:hover {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .tele-details {
     margin: 0;
     padding-left: 24px;
-    font-size: 11px;
-    color: #9a9a9a;
+    font-size: var(--font-size-sm);
+    color: var(--color-tier-neutral);
   }
 
   .tele-footer {
@@ -1736,16 +1718,17 @@
   }
 
   .tele-footer-text {
-    font-size: 11px;
-    color: #9a9a9a;
+    font-size: var(--font-size-sm);
+    color: var(--color-tier-neutral);
   }
 
   .trade-input {
+    font-family: var(--font-styled);
     background: #000000;
     border: 1px solid #777777;
     border-radius: 0;
-    color: #ffffff;
-    font-size: 12px;
+    color: var(--colour-value-default, #ffffff);
+    font-size: var(--font-size-sm);
     padding: 4px 6px;
     outline: none;
     width: 100%;
@@ -1753,11 +1736,11 @@
   }
 
   .trade-input:focus {
-    border-color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
   }
 
   .import-error {
     color: #ff6666;
-    font-size: 11px;
+    font-size: var(--font-size-sm);
   }
 </style>

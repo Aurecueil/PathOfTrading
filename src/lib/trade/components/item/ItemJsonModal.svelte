@@ -452,15 +452,15 @@
                 style="padding-left: {line.indent * 1.25}rem;"
               >
                 {#if line.key !== undefined}
-                  <span class="j-key">"{line.key}"</span><span class="j-punct"
-                    >:
+                  <span class="j-key">"{line.key}"</span><span class="j-punct">
+                    :
                   </span>
                 {/if}
 
                 {#if line.valueType === "string"}
                   {#if isHttpsUrl(line.rawUnescapedString)}
-                    <span class="j-str"
-                      >"<a
+                    <span class="j-str">
+                      "<a
                         href={line.rawUnescapedString}
                         class="j-link"
                         on:click|preventDefault={() =>
@@ -468,56 +468,64 @@
                         on:mouseenter={(e) =>
                           handleLinkEnter(e, line.rawUnescapedString)}
                         on:mousemove={handleLinkMove}
-                        on:mouseleave={handleLinkLeave}>{line.stringValue}</a
-                      >"</span
-                    >{#if line.comma}<span class="j-punct">,</span>{/if}
+                        on:mouseleave={handleLinkLeave}
+                      >
+                        {line.stringValue}
+                      </a>"
+                    </span>{#if line.comma}<span class="j-punct">,</span>{/if}
                   {:else if isPlainField(line.key)}
-                    <span class="j-str">"{line.stringValue}"</span
-                    >{#if line.comma}<span class="j-punct">,</span>{/if}
+                    <span class="j-str">
+                      "{line.stringValue}"
+                    </span>{#if line.comma}<span class="j-punct">,</span>{/if}
                   {:else}
-                    <span class="j-str"
-                      >"<StatColorText text={line.stringValue ?? ""} />"</span
-                    >{#if line.comma}<span class="j-punct">,</span>{/if}
+                    <span class="j-str">
+                      "<StatColorText text={line.stringValue ?? ""} />"
+                    </span>{#if line.comma}<span class="j-punct">,</span>{/if}
                   {/if}
                 {:else if line.valueType === "number"}
-                  <span class="j-num">{line.rawValue}</span
-                  >{#if line.comma}<span class="j-punct">,</span>{/if}
+                  <span class="j-num">
+                    {line.rawValue}
+                  </span>{#if line.comma}<span class="j-punct">,</span>{/if}
                 {:else if line.valueType === "boolean" || line.valueType === "null"}
                   <span class="j-kw">{line.rawValue}</span>{#if line.comma}<span
-                      class="j-punct">,</span
-                    >{/if}
+                      class="j-punct"
+                    >
+                      ,
+                    </span>{/if}
                 {:else if line.valueType === "object-empty" || line.valueType === "array-empty"}
-                  <span class="j-punct"
-                    >{line.rawValue}{#if line.comma},{/if}</span
-                  >
+                  <span class="j-punct">
+                    {line.rawValue}{#if line.comma},{/if}
+                  </span>
                 {:else if line.valueType === "object-start"}
                   <span class="j-punct">&#123;</span>{#if isCollapsed}<button
                       type="button"
                       class="fold-pill"
                       on:click={() => toggleFold(line.blockId)}
                       title="Click to expand ({line.itemCount} keys)"
-                      >...</button
-                    ><span class="j-punct"
-                      >&#125;{#if endComma},{/if}</span
-                    >{/if}
+                    >
+                      ...
+                    </button><span class="j-punct">
+                      &#125;{#if endComma},{/if}
+                    </span>{/if}
                 {:else if line.valueType === "array-start"}
                   <span class="j-punct">[</span>{#if isCollapsed}<button
                       type="button"
                       class="fold-pill"
                       on:click={() => toggleFold(line.blockId)}
                       title="Click to expand ({line.itemCount} items)"
-                      >...</button
-                    ><span class="j-punct"
-                      >]{#if endComma},{/if}</span
-                    >{/if}
+                    >
+                      ...
+                    </button><span class="j-punct">
+                      ]{#if endComma},{/if}
+                    </span>{/if}
                 {:else if line.valueType === "object-end"}
-                  <span class="j-punct"
-                    >&#125;{#if line.comma},{/if}</span
-                  >
+                  <span class="j-punct">
+                    &#125;{#if line.comma},{/if}
+                  </span>
                 {:else if line.valueType === "array-end"}
-                  <span class="j-punct"
-                    >]{#if line.comma},{/if}</span
-                  >
+                  <span class="j-punct">
+                    ]{#if line.comma},{/if}
+                  </span>
                 {/if}
               </span>
             </div>
@@ -584,6 +592,7 @@
     padding: 0.65rem 0.85rem 0.65rem 1.1rem;
     background: linear-gradient(180deg, #17130c 0%, #0a0907 100%);
     border-bottom: 1px solid #2e281c;
+    font-family: var(--font-styled);
     user-select: none;
   }
 
@@ -592,8 +601,9 @@
     align-items: center;
     gap: 0.6rem;
     min-width: 0;
-    font-family: "FontinRegular", "Fontin", Georgia, serif;
-    font-size: 1.1rem;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
     color: #e9cf9f;
   }
 
@@ -605,7 +615,7 @@
 
   .json-icon {
     color: #8a6a2e;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-family: var(--font-monospace);
     font-weight: 700;
     flex-shrink: 0;
   }
@@ -623,7 +633,7 @@
     border: 1px solid #453516;
     color: #c9b48b;
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     padding: 0.3rem 0.65rem;
     border-radius: 0;
     cursor: pointer;
@@ -689,8 +699,7 @@
     padding: 0.75rem 0;
     overflow: auto;
     background: #040507;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-      "Liberation Mono", "Courier New", monospace;
+    font-family: var(--font-monospace);
     scrollbar-width: thin;
     scrollbar-color: #3a3326 transparent;
     user-select: text;
@@ -699,7 +708,7 @@
 
   .json-editor {
     --line-h: 1.36rem;
-    font-size: 0.88rem;
+    font-size: var(--font-size-default);
     line-height: var(--line-h);
     color: #8b949e;
     min-width: min-content;
@@ -730,7 +739,7 @@
   }
 
   .line-num {
-    font-size: 0.76rem;
+    font-size: calc(var(--font-size-sm) * 0.95);
     line-height: var(--line-h);
     font-variant-numeric: tabular-nums;
     text-align: right;
@@ -748,7 +757,7 @@
     background: transparent;
     border: none;
     color: #7c715a;
-    font-size: 1.25rem;
+    font-size: var(--font-size-lg);
     line-height: 1;
     cursor: pointer;
     opacity: 0.75;
@@ -787,7 +796,7 @@
     border: 1px solid #5c4519;
     color: #e9cf9f;
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: calc(var(--font-size-sm) * 0.95);
     line-height: 1;
     padding: 0.05rem 0.4rem;
     margin: 0 0.25rem;

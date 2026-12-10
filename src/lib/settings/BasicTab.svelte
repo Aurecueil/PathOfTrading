@@ -36,15 +36,31 @@
     livePreviewPlaying,
   } from "$lib/trade/utilis/liveSound";
   import { telemetryLevel, setTelemetryLevel } from "$lib/project/telemetry";
+  import SelectCombobox from "$lib/settings/SelectCombobox.svelte";
 
   const DEFAULT_HOTKEY = "CommandOrControl+Shift+T";
 
-  const HISTORY_INTERVALS = [
-    { minutes: 120, label: "2 hours" },
-    { minutes: 360, label: "6 hours" },
-    { minutes: 1200, label: "1 day" }, // 20 hours
-    { minutes: 2400, label: "2 days" }, // 40 hours
+  const FRAME_STYLE_OPTIONS = [
+    { id: 0, label: "Simple" },
+    { id: 1, label: "Styled" },
   ] as const;
+
+  const TELEMETRY_OPTIONS = [
+    { id: 0, label: "None" },
+    { id: 1, label: "Basic" },
+  ] as const;
+
+  const HISTORY_INTERVALS = [
+    { id: 120, label: "2 hours" },
+    { id: 360, label: "6 hours" },
+    { id: 1200, label: "1 day" }, // 20 hours
+    { id: 2400, label: "2 days" }, // 40 hours
+  ] as const;
+
+  const REALM_COMBO_OPTIONS = REALM_OPTIONS.map((r) => ({
+    id: r.id,
+    label: r.text,
+  }));
 
   interface ScheduledRefreshInfo {
     realm: string;
@@ -65,14 +81,14 @@
   } = $props();
 
   const languages = [
-    { code: "EN", label: "English (EN)" },
-    { code: "BR", label: "Português (BR)" },
-    { code: "RU", label: "Русский (RU)" },
-    { code: "TH", label: "ไทย (TH)" },
-    { code: "DE", label: "Deutsch (DE)" },
-    { code: "FR", label: "Français (FR)" },
-    { code: "ES", label: "Español (ES)" },
-    { code: "JP", label: "日本語 (JP)" },
+    { id: "EN", label: "English (EN)" },
+    { id: "BR", label: "Português (BR)" },
+    { id: "RU", label: "Русский (RU)" },
+    { id: "TH", label: "ไทย (TH)" },
+    { id: "DE", label: "Deutsch (DE)" },
+    { id: "FR", label: "Français (FR)" },
+    { id: "ES", label: "Español (ES)" },
+    { id: "JP", label: "日本語 (JP)" },
   ];
 
   let selected = $state("EN");
@@ -101,6 +117,15 @@
 
   const availableHistLeagues = $derived(
     ($leaguesAll || []).filter((l: League) => l.realm === histRealm),
+  );
+
+  const histLeagueOptions = $derived(
+    availableHistLeagues.length === 0
+      ? [{ id: "Standard", label: "Standard" }]
+      : availableHistLeagues.map((l: League) => ({
+          id: String(l.id),
+          label: l.text || String(l.id),
+        })),
   );
 
   $effect(() => {
@@ -233,17 +258,15 @@
   }
 
   function formatIntervalLabel(mins: number): string {
-    const preset = HISTORY_INTERVALS.find((i) => i.minutes === mins);
+    const preset = HISTORY_INTERVALS.find((i) => i.id === mins);
     if (preset) return preset.label;
     if (mins % 60 === 0) return `${mins / 60} hours`;
     return `${mins} min`;
   }
 
-  function handleTelemetryChange(e: Event) {
-    const value = (e.currentTarget as HTMLSelectElement).value;
-    if (value !== "0" && value !== "1") return;
-    setTelemetryLevel(value === "1" ? 1 : 0);
-    onStatus(`Telemetry set to ${value === "1" ? "Basic" : "None"}`);
+  function handleTelemetrySelect(level: 0 | 1) {
+    setTelemetryLevel(level);
+    onStatus(`Telemetry set to ${level === 1 ? "Basic" : "None"}`);
   }
 
   function formatHotkeyDisplay(accel: string): string {
@@ -563,15 +586,12 @@
           Frame Style
         </label>
         <div class="st-col-control">
-          <select
+          <SelectCombobox
             id="frame-style-select"
-            class="st-select"
+            options={FRAME_STYLE_OPTIONS}
             bind:value={$styleType}
-          >
-            <option value={null} disabled hidden></option>
-            <option value={0}>Simple</option>
-            <option value={1}>Styled</option>
-          </select>
+            minWidth={120}
+          />
         </div>
       </div>
     </div>
@@ -773,42 +793,29 @@
     <h3 class="st-section-title">History background auto-refresh</h3>
 
     <div class="st-col-control">
-      <select
-        class="st-select"
-        aria-label="History Realm"
+      <SelectCombobox
+        ariaLabel="History Realm"
+        options={REALM_COMBO_OPTIONS}
         bind:value={histRealm}
         disabled={savingSchedule}
-      >
-        {#each REALM_OPTIONS as rOpt (rOpt.id)}
-          <option value={rOpt.id}>{rOpt.text}</option>
-        {/each}
-      </select>
+        minWidth={84}
+      />
 
-      <select
-        class="st-select"
-        aria-label="History League"
+      <SelectCombobox
+        ariaLabel="History League"
+        options={histLeagueOptions}
         bind:value={histLeague}
         disabled={savingSchedule}
-      >
-        {#if availableHistLeagues.length === 0}
-          <option value="Standard">Standard</option>
-        {:else}
-          {#each availableHistLeagues as l (l.id)}
-            <option value={String(l.id)}>{l.text || l.id}</option>
-          {/each}
-        {/if}
-      </select>
+        minWidth={145}
+      />
 
-      <select
-        class="st-select"
-        aria-label="Refresh Interval"
+      <SelectCombobox
+        ariaLabel="Refresh Interval"
+        options={HISTORY_INTERVALS}
         bind:value={histMinutes}
         disabled={savingSchedule}
-      >
-        {#each HISTORY_INTERVALS as opt (opt.minutes)}
-          <option value={opt.minutes}>{opt.label}</option>
-        {/each}
-      </select>
+        minWidth={100}
+      />
 
       <button
         type="button"
@@ -853,32 +860,26 @@
       <div class="st-grid-row">
         <label class="pb-check-text" for="telemetry-select">Telemetry</label>
         <div class="st-col-control">
-          <select
+          <SelectCombobox
             id="telemetry-select"
-            class="st-select"
-            value={$telemetryLevel === null ? "" : String($telemetryLevel)}
-            onchange={handleTelemetryChange}
-          >
-            <option value="" disabled hidden></option>
-            <option value="0">None</option>
-            <option value="1">Basic</option>
-          </select>
+            options={TELEMETRY_OPTIONS}
+            value={$telemetryLevel}
+            minWidth={120}
+            onchange={handleTelemetrySelect}
+          />
         </div>
       </div>
 
       <div class="st-grid-row">
         <label class="pb-check-text" for="language-select">Language</label>
         <div class="st-col-control">
-          <select
+          <SelectCombobox
             id="language-select"
-            class="st-select"
+            options={languages}
             bind:value={selected}
             disabled={saving || $isLoading}
-          >
-            {#each languages as lang}
-              <option value={lang.code}>{lang.label}</option>
-            {/each}
-          </select>
+            minWidth={150}
+          />
           <button
             type="button"
             class="st-btn primary"
@@ -929,7 +930,8 @@
     margin: 0;
     padding-bottom: 4px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 11px;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-sm);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;

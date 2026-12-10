@@ -96,7 +96,8 @@
   class="ex-inputs"
   class:custom={!!custom}
   role="group"
-  style="grid-row: {gridRow}; grid-column: 2;"
+  style:grid-row={gridRow}
+  style:grid-column={2}
   onfocusin={() => (focused = true)}
   onfocusout={handleFocusOut}
 >
@@ -158,27 +159,32 @@
     align-items: center;
     justify-content: center;
     width: max-content;
+    font-family: var(--font-styled);
   }
   .ex-input {
-    box-sizing: border-box;
     width: 72px;
     min-width: 72px;
     max-width: 72px;
-    padding: 3px 6px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    height: 24px;
+    padding: 1px 6px;
+    background: #000000;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0;
-    color: inherit;
-    font: inherit;
+    color: var(--colour-value-default, #ffffff);
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     font-variant-numeric: tabular-nums;
     text-align: center;
+    outline: none;
   }
+  .ex-input:hover,
   .ex-input:focus {
-    outline: 1px solid rgba(255, 255, 255, 0.45);
+    border-color: var(--colour-value-default, #ffffff);
   }
   .ex-inputs.custom .ex-input {
-    border-color: #b8892f;
-    color: #e9cf9f;
+    border-color: var(--color-mod-fractured);
+    color: var(--color-rarity-currency);
   }
   .ex-arrow {
     position: relative;

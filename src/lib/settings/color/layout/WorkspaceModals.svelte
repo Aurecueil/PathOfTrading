@@ -264,10 +264,9 @@
       </div>
       <p class="modal-desc">
         Do you want to save the changes you made to
-        <strong class="highlight-name"
-          >"{workspaceState.unsavedPrompt.projectName ||
-            "Untitled Project"}"</strong
-        > before leaving?
+        <strong class="highlight-name">
+          "{workspaceState.unsavedPrompt.projectName || "Untitled Project"}"
+        </strong> before leaving?
       </p>
       <div class="modal-actions">
         <button
@@ -303,13 +302,13 @@
     left: 50%;
     transform: translateX(-50%);
     background: #000000;
-    border: 1px solid #ffffff;
-    color: #ffffff;
+    border: 1px solid var(--colour-value-default, #ffffff);
+    color: var(--colour-value-default, #ffffff);
     padding: 5px 12px;
     border-radius: 0px;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.2;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     z-index: 2500;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
     pointer-events: none;
@@ -323,7 +322,7 @@
     align-items: center;
     justify-content: center;
     z-index: 2000;
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
   }
 
   .modal-card {
@@ -338,7 +337,6 @@
     gap: 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.9);
     color: #d3d3d3;
-    box-sizing: border-box;
   }
 
   .modal-header {
@@ -352,11 +350,11 @@
 
   .modal-title {
     margin: 0;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 14px;
-    font-weight: bold;
+    font-family: var(--font-styled-bold);
+    font-size: var(--font-size-default);
+    font-weight: 700;
     color: #e0e0e0;
-    line-height: 1.2;
+    line-height: var(--leading-normal);
   }
 
   .modal-title.warning-title {
@@ -364,13 +362,13 @@
   }
 
   .modal-close-btn {
-    font-family: "Fontin", monospace, sans-serif;
+    font-family: var(--font-styled);
     background: transparent;
     border: none;
     border-radius: 0px;
     color: #888888;
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     padding: 0 4px;
     line-height: 1;
     display: flex;
@@ -385,22 +383,20 @@
 
   .modal-desc {
     margin: 0;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: #d3d3d3;
     line-height: 1.4;
   }
 
   .highlight-name {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .modal-label {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     color: #d3d3d3;
   }
 
@@ -412,45 +408,31 @@
   }
 
   .modal-input {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.15;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     height: 26px;
     width: 100%;
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
     padding: 0 1.5rem 0 6px;
     outline: none;
-    box-sizing: border-box;
   }
 
   .modal-textarea {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
-    line-height: 1.25;
+    font-family: var(--font-monospace);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
     width: 100%;
     background: #000000;
-    border: 1px solid #7f7f7f;
+    border: 1px solid var(--color-mod-pseudo);
     border-radius: 0px;
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
     padding: 6px;
     outline: none;
     resize: vertical;
-    box-sizing: border-box;
-    scrollbar-width: thin;
-    scrollbar-color: #555555 #000000;
-  }
-
-  .modal-textarea::-webkit-scrollbar {
-    width: 6px;
-  }
-  .modal-textarea::-webkit-scrollbar-track {
-    background: #000000;
-  }
-  .modal-textarea::-webkit-scrollbar-thumb {
-    background: #555555;
   }
 
   .modal-input:hover,
@@ -459,7 +441,7 @@
   .modal-textarea:hover,
   .modal-textarea:focus,
   .modal-textarea.is-modified {
-    border-color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
   }
 
   .clear-input-btn {
@@ -471,8 +453,8 @@
     border: none;
     color: #888888;
     cursor: pointer;
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 11px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     line-height: 1;
     padding: 2px 4px;
     display: flex;
@@ -481,18 +463,17 @@
   }
 
   .clear-input-btn:hover {
-    color: #ffffff;
+    color: var(--colour-value-default, #ffffff);
   }
 
   .modal-error {
-    font-family: "Fontin", monospace, sans-serif;
     color: #ff6666;
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     background: #1a0000;
     border: 1px solid #ff3333;
     padding: 4px 6px;
     border-radius: 0px;
-    line-height: 1.3;
+    line-height: var(--leading-normal);
   }
 
   .modal-actions {
@@ -505,17 +486,17 @@
   .btn-primary,
   .btn-secondary,
   .btn-danger {
-    font-family: "Fontin", monospace, sans-serif;
-    font-size: 12px;
+    font-family: var(--font-styled);
+    font-size: var(--font-size-sm);
     height: 26px;
     line-height: 1;
     padding: 0 10px;
     border-radius: 0px;
-    font-weight: normal;
+    font-weight: 400;
     cursor: pointer;
     background: #000000;
-    border: 1px solid #7f7f7f;
-    color: #ffffff;
+    border: 1px solid var(--color-mod-pseudo);
+    color: var(--colour-value-default, #ffffff);
     white-space: nowrap;
     transition:
       background 0.1s ease,
@@ -524,16 +505,16 @@
   }
 
   .btn-primary {
-    background: #000000;
-    border: 1px solid #ffffff;
-    color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
   }
 
   .btn-primary:hover:not(:disabled),
-  .btn-primary:focus:not(:disabled) {
+  .btn-primary:focus:not(:disabled),
+  .btn-secondary:hover,
+  .btn-secondary:focus {
     background: #111111;
-    border-color: #ffffff;
-    color: #ffffff;
+    border-color: var(--colour-value-default, #ffffff);
+    color: var(--colour-value-default, #ffffff);
     outline: none;
   }
 
@@ -545,22 +526,11 @@
   }
 
   .btn-secondary {
-    background: #000000;
-    border: 1px solid #7f7f7f;
     color: #d3d3d3;
   }
 
-  .btn-secondary:hover,
-  .btn-secondary:focus {
-    background: #111111;
-    border-color: #ffffff;
-    color: #ffffff;
-    outline: none;
-  }
-
   .btn-danger {
-    background: #000000;
-    border: 1px solid #777777;
+    border-color: #777777;
     color: #ff6666;
   }
 

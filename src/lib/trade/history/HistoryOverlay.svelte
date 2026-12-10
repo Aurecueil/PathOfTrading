@@ -1,6 +1,5 @@
 <!-- src/lib/trade/history/HistoryOverlay.svelte -->
 <script lang="ts">
-  import { onMount } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import SearchItemRow from "$lib/searchTile/SearchItemRow.svelte";
   import { leaguesAll } from "$lib/trade/tradeStore";
@@ -96,6 +95,7 @@
   // Timeline hover tooltip state (renders full SearchItemRow)
   let hoveredEntry = $state<EnrichedEntry | null>(null);
   let hoverClientPos = $state<{ x: number; y: number }>({ x: 0, y: 0 });
+  let tooltipEl = $state<HTMLDivElement | null>(null);
 
   // ---------------------------------------------------------------------------
   // Realm, League & Filter Parsing
@@ -207,9 +207,19 @@
     }
   }
 
+  // Keep relative timestamps updated only while overlay is open
   $effect(() => {
-    if (!open) return;
+    if (!open) {
+      hoveredEntry = null;
+      openDropdown = null;
+      return;
+    }
+    nowTs = Date.now();
     loadExpiredLeagues();
+    const timer = setInterval(() => {
+      nowTs = Date.now();
+    }, 30_000);
+    return () => clearInterval(timer);
   });
 
   $effect(() => {
@@ -224,6 +234,12 @@
     const l = resolvedLeague;
     if (r && l) {
       handleFetchFromBackend(true);
+    }
+  });
+
+  $effect(() => {
+    if (viewMode !== "timeline") {
+      hoveredEntry = null;
     }
   });
 
@@ -551,51 +567,40 @@
     }));
   });
 
-  const overviewPolyline = $derived.by(() => {
-    if (pricedItemsFull.length === 0) return "";
+  const overviewGeometry = $derived.by(() => {
+    if (pricedItemsFull.length === 0) {
+      return { polyline: "", areaPath: "" };
+    }
     const tSpan = fullTimeBounds.maxTs - fullTimeBounds.minTs || 1;
     const { floor, ceiling } = fullYBounds;
     const ySpan = ceiling - floor || 1;
-    return pricedItemsFull
-      .map((p) => {
-        const x = ((p.entry.ts - fullTimeBounds.minTs) / tSpan) * 100;
-        const normY = Math.min(1, Math.max(0, (p.val - floor) / ySpan));
-        const y = 100 - normY * 100;
-        return `${x.toFixed(2)},${y.toFixed(2)}`;
-      })
-      .join(" ");
-  });
 
-  const overviewAreaPath = $derived.by(() => {
-    if (pricedItemsFull.length === 0) return "";
-    const tSpan = fullTimeBounds.maxTs - fullTimeBounds.minTs || 1;
-    const { floor, ceiling } = fullYBounds;
-    const ySpan = ceiling - floor || 1;
-    const coords = pricedItemsFull.map((p) => {
-      const x = ((p.entry.ts - fullTimeBounds.minTs) / tSpan) * 100;
+    let firstX = "0.00";
+    let lastX = "0.00";
+    const coords = pricedItemsFull.map((p, idx) => {
+      const xStr = (
+        ((p.entry.ts - fullTimeBounds.minTs) / tSpan) *
+        100
+      ).toFixed(2);
+      if (idx === 0) firstX = xStr;
+      if (idx === pricedItemsFull.length - 1) lastX = xStr;
       const normY = Math.min(1, Math.max(0, (p.val - floor) / ySpan));
-      const y = 100 - normY * 100;
-      return `${x.toFixed(2)},${y.toFixed(2)}`;
+      const yStr = (100 - normY * 100).toFixed(2);
+      return `${xStr},${yStr}`;
     });
-    const firstX = (
-      ((pricedItemsFull[0].entry.ts - fullTimeBounds.minTs) / tSpan) *
-      100
-    ).toFixed(2);
-    const lastX = (
-      ((pricedItemsFull[pricedItemsFull.length - 1].entry.ts -
-        fullTimeBounds.minTs) /
-        tSpan) *
-      100
-    ).toFixed(2);
-    return `M ${firstX},100 L ${coords.join(" L ")} L ${lastX},100 Z`;
+
+    return {
+      polyline: coords.join(" "),
+      areaPath: `M ${firstX},100 L ${coords.join(" L ")} L ${lastX},100 Z`,
+    };
   });
 
-  // Floating tooltip position clamped inside viewport
+  // Floating tooltip position clamped inside viewport using measured card height
   const tooltipStyle = $derived.by(() => {
     const winW = typeof window !== "undefined" ? window.innerWidth : 1400;
     const winH = typeof window !== "undefined" ? window.innerHeight : 900;
-    const cardW = 680;
-    const cardH = 260;
+    const cardW = tooltipEl?.offsetWidth || 680;
+    const cardH = tooltipEl?.offsetHeight || 260;
     const left = Math.min(
       winW - cardW - 16,
       Math.max(16, hoverClientPos.x + 18),
@@ -614,6 +619,7 @@
     const league = resolvedLeague;
     if (!league) return;
     isFetching = true;
+    hoveredEntry = null;
     if (!silent) {
       statusError = false;
       statusMessage = "";
@@ -689,6 +695,7 @@
   function startBrushDrag(mode: "left" | "right" | "window", e: MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
+    hoveredEntry = null;
     draggingBrush = mode;
     dragOriginX = e.clientX;
     dragOriginStart = rangeStart;
@@ -743,6 +750,7 @@
   }
 
   function handlePointHover(entry: EnrichedEntry, e: MouseEvent) {
+    if (draggingBrush) return;
     hoveredEntry = entry;
     hoverClientPos = { x: e.clientX, y: e.clientY };
   }
@@ -755,16 +763,19 @@
     }
   }
 
-  onMount(() => {
-    const timer = setInterval(() => {
-      nowTs = Date.now();
-    }, 30_000);
-    return () => clearInterval(timer);
-  });
+  function handleWindowKeyDown(e: KeyboardEvent) {
+    if (!open) return;
+    if (e.key === "Escape" && openDropdown) {
+      openDropdown = null;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
 </script>
 
 <svelte:window
   onclick={handleWindowClick}
+  onkeydown={handleWindowKeyDown}
   onmousemove={handleWindowMouseMove}
   onmouseup={handleWindowMouseUp}
 />
@@ -926,6 +937,7 @@
                         e.preventDefault();
                         selectedSegmentIdx = idx;
                         selectedItemId = seg[0]?.item_id ?? null;
+                        hoveredEntry = null;
                         rangeStart = 0;
                         rangeEnd = 1;
                         openDropdown = null;
@@ -1111,6 +1123,7 @@
                             realm={selectedRealm}
                             league={resolvedLeague}
                             tileWidth={360}
+                            isTooltip={true}
                           />
                         </div>
                       {/each}
@@ -1137,6 +1150,7 @@
                       realm={selectedRealm}
                       league={resolvedLeague}
                       tileWidth={920}
+                      isTooltip={true}
                     />
                   </div>
                 </div>
@@ -1205,6 +1219,7 @@
                       class="chart-point-icon-only"
                       style:left="{pt.xPct}%"
                       style:bottom="{pt.yPct}%"
+                      onclick={() => (selectedItemId = pt.entry.raw.item_id)}
                       onmouseenter={(e) => handlePointHover(pt.entry, e)}
                       onmousemove={(e) => handlePointHover(pt.entry, e)}
                       onmouseleave={() => (hoveredEntry = null)}
@@ -1275,11 +1290,14 @@
                   preserveAspectRatio="none"
                   class="overview-svg"
                 >
-                  {#if overviewAreaPath}
-                    <path d={overviewAreaPath} class="overview-area" />
+                  {#if overviewGeometry.areaPath}
+                    <path d={overviewGeometry.areaPath} class="overview-area" />
                   {/if}
-                  {#if overviewPolyline}
-                    <polyline points={overviewPolyline} class="overview-line" />
+                  {#if overviewGeometry.polyline}
+                    <polyline
+                      points={overviewGeometry.polyline}
+                      class="overview-line"
+                    />
                   {/if}
                 </svg>
 
@@ -1319,7 +1337,7 @@
 
   <!-- Full Item Tooltip via SearchItemRow on Graph Point Hover -->
   {#if hoveredEntry && viewMode === "timeline"}
-    <div class="item-hover-tooltip" style={tooltipStyle}>
+    <div class="item-hover-tooltip" bind:this={tooltipEl} style={tooltipStyle}>
       <SearchItemRow
         id={hoveredEntry.raw.item_id}
         data={hoveredEntry.tradeResult}
@@ -1327,6 +1345,7 @@
         realm={selectedRealm}
         league={resolvedLeague}
         tileWidth={920}
+        isTooltip={true}
       />
     </div>
   {/if}
