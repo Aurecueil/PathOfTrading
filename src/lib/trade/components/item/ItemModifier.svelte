@@ -27,8 +27,53 @@
     | "generic" = "generic";
   export let realm: string = "poe";
   export let compact: boolean = false;
+  export let prop109: string | undefined = undefined;
 
   let isHovered = false;
+  let isWrapped = false;
+
+  function trackWrap(node: HTMLElement, active: boolean) {
+    let ro: ResizeObserver | null = null;
+
+    const measure = () => {
+      if (!active) {
+        isWrapped = false;
+        return;
+      }
+      const style = getComputedStyle(node);
+      const lineHeight =
+        parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2 || 20;
+      isWrapped = node.getBoundingClientRect().height > lineHeight * 1.35;
+    };
+
+    const setup = () => {
+      ro?.disconnect();
+      ro = null;
+      if (!active) {
+        isWrapped = false;
+        return;
+      }
+      ro = new ResizeObserver(measure);
+      ro.observe(node);
+      measure();
+    };
+
+    setup();
+
+    return {
+      update(nextActive: boolean) {
+        if (nextActive !== active) {
+          active = nextActive;
+          setup();
+        } else {
+          measure();
+        }
+      },
+      destroy() {
+        ro?.disconnect();
+      },
+    };
+  }
 
   const normalizeNewlines = (s: string) => s.replace(/\r\n?/g, "\n");
 
@@ -149,7 +194,7 @@
 
     let symbol: CategorySymbol | null = null;
     for (const sm of subMods) {
-      const found = getModSymbolByName(sm.name, isPoe2);
+      const found = getModSymbolByName(sm.name, isPoe2, prop109, mod.hash);
       if (found) {
         symbol = found;
         break;
@@ -224,6 +269,7 @@
   class="mod-row {category}"
   class:hoverable={!descriptionOnly}
   class:compact
+  class:is-wrapped={isWrapped}
   class:is-desecrated={parsed.flags.desecrated}
   class:is-crafted={parsed.flags.crafted}
   class:is-mutated={parsed.flags.mutated}
@@ -276,7 +322,7 @@
     />
   {/if}
 
-  <div class="mod-text-body">
+  <div class="mod-text-body" use:trackWrap={Boolean(parsed.symbol?.url)}>
     {#if parsed.prefix}<span class="bonded-prefix">
         <KeywordText text={parsed.prefix} />
       </span>&nbsp;{/if}<KeywordText
@@ -344,7 +390,7 @@
     width: 0.5rem;
   }
   .side-slot.has-badge {
-    width: calc(var(--edge) + 0.5em + (var(--badge-count, 0) * 1.6em));
+    width: calc(var(--edge) + 0.5em + (var(--badge-count, 0) * 1.2em));
   }
 
   .side-anchor {
@@ -390,6 +436,13 @@
     flex: 0 0 auto;
     margin: 0 0.2em;
     pointer-events: none;
+    filter: drop-shadow(0 0 0.4px rgba(255, 255, 255, 1))
+      drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.6));
+  }
+
+  .mod-row.is-wrapped .mod-source-icon {
+    width: calc(1.1em * 1.6);
+    height: calc(1.1em * 1.6);
   }
 
   /* Gray "Bonded:" prefix on inline (non-collapsed) bonded rune mods */

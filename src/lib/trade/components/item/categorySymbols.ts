@@ -521,11 +521,13 @@ const POE2_FILTER_ID_TO_KEY: Record<string, string> = {
 export function getModSymbolByName(
   name?: string | null,
   isPoe2: boolean = true,
+  prop109?: string | null,
+  hash?: string | null,
   lang: string = get(currentLanguage),
 ): CategorySymbol | null {
   if (!name) return null;
   const normalized = name.trim().toLowerCase();
-  const key = resolveModKeyByName(normalized, isPoe2, lang);
+  const key = resolveModKeyByName(normalized, isPoe2, lang, prop109, hash);
   if (!key) return null;
   const byKey = get(isPoe2 ? poe2SymbolByKeyStore : poe1SymbolByKeyStore);
   return byKey.get(key) ?? null;

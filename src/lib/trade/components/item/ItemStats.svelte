@@ -179,7 +179,10 @@
   $: hasTooltipQuality = isTooltip && tooltipQualityStats.length > 0;
   // Granted / socketed skills follow the implicit-mods option
   $: extractedSkills = show.displayImplicitMods ? extractSkills(item) : [];
-
+  $: prop109 = [
+    ...(item.properties ?? []),
+    ...(item.additionalProperties ?? []),
+  ].find((p) => p.type === 109)?.name;
   /* ------------------------------------------------------------------ */
   /* Modifiers & Bonded Handling                                        */
   /* ------------------------------------------------------------------ */
@@ -684,6 +687,7 @@
             <ItemModifier
               mod={entry.mod}
               {realm}
+              {prop109}
               category={entry.cat}
               compact={isCompact}
             />
@@ -1205,6 +1209,7 @@
     pointer-events: none;
   }
   .hybrid-name {
+    font-size: var(--font-size-lg);
     position: relative;
     z-index: 1;
     font-family: var(--font-styled-bold);

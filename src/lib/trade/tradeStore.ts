@@ -314,8 +314,112 @@ export async function updateTpHotkey(newHotkey: string): Promise<void> {
   }
 }
 
+// ---------------------------------------------------------------------------
+// RePoE Cache & Version Tracking
+// ---------------------------------------------------------------------------
+
 // Shared Cache Storage bucket with CDN images so "Clear Cache" wipes both
 const CACHE_NAME = "app-cdn-images-v1";
+const REPOE_TITLES_KEY = "pot.repoeTitles";
+
+type RepoeGame = "poe1" | "poe2";
+
+type RepoeTitles = {
+  poe1?: string;
+  poe2?: string;
+};
+
+const REPOE_VERSION_URLS: Record<RepoeGame, string> = {
+  poe1: "https://repoe-fork.github.io/poe1.html",
+  poe2: "https://repoe-fork.github.io/poe2/",
+};
+
+function readRepoeTitles(): RepoeTitles {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(REPOE_TITLES_KEY);
+    return raw ? (JSON.parse(raw) as RepoeTitles) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeRepoeTitle(game: RepoeGame, title: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const current = readRepoeTitles();
+    localStorage.setItem(
+      REPOE_TITLES_KEY,
+      JSON.stringify({ ...current, [game]: title }),
+    );
+  } catch {
+    /* storage unavailable, ignore */
+  }
+}
+
+async function fetchPageTitle(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+
+    const html = await res.text();
+    if (typeof DOMParser !== "undefined") {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const title = doc.querySelector("head > title")?.textContent?.trim();
+      return title || null;
+    }
+
+    const match = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+    return match?.[1]?.trim() || null;
+  } catch (err) {
+    console.warn(`Failed to check RePoE title at ${url}:`, err);
+    return null;
+  }
+}
+
+function isRepoeDataUrlForGame(urlStr: string, game: RepoeGame): boolean {
+  try {
+    const url = new URL(urlStr);
+    if (url.origin !== "https://repoe-fork.github.io") return false;
+    if (!url.pathname.endsWith(".json")) return false;
+
+    const isPoe2Path = url.pathname.startsWith("/poe2/");
+    return game === "poe2" ? isPoe2Path : !isPoe2Path;
+  } catch {
+    return false;
+  }
+}
+
+async function invalidateRepoeGameCache(game: RepoeGame): Promise<void> {
+  if (typeof window === "undefined" || !("caches" in window)) return;
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    const requests = await cache.keys();
+    await Promise.all(
+      requests
+        .filter((req) => isRepoeDataUrlForGame(req.url, game))
+        .map((req) => cache.delete(req)),
+    );
+  } catch (err) {
+    console.warn(`Failed to invalidate ${game} RePoE cache:`, err);
+  }
+}
+
+/**
+ * Checks the RePoE index page <title> for the given game.
+ * If it differs from the stored title, evicts cached JSON data for that game
+ * and persists the new title.
+ */
+async function syncRepoeVersion(game: RepoeGame): Promise<void> {
+  const latestTitle = await fetchPageTitle(REPOE_VERSION_URLS[game]);
+  if (!latestTitle) return;
+
+  const savedTitle = readRepoeTitles()[game];
+  if (savedTitle !== latestTitle) {
+    await invalidateRepoeGameCache(game);
+    writeRepoeTitle(game, latestTitle);
+  }
+}
 
 const REPOE_LANG_MAP: Record<string, string> = {
   EN: "",
@@ -346,8 +450,8 @@ function getPoe2KeywordsUrl(): string {
 }
 
 /**
-- Fetches JSON from Cache Storage if available; otherwise fetches from network
-- and stores it in `app-cdn-images-v1` for future launches.
+ * Fetches JSON from Cache Storage if available; otherwise fetches from network
+ * and stores it in `app-cdn-images-v1` for future launches.
  */
 async function fetchCachedJson<T>(url: string): Promise<T> {
   let cache: Cache | null = null;
@@ -365,8 +469,8 @@ async function fetchCachedJson<T>(url: string): Promise<T> {
     }
   }
 
-  // Fallback to network request (GitHub Pages supports CORS natively)
-  const response = await fetch(url);
+  // Fallback to network request (bypass browser HTTP cache on miss so invalidated entries fetch fresh data)
+  const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} when fetching ${url}`);
   }
@@ -386,7 +490,7 @@ export const isLeaguesLoading = writable<boolean>(false);
 export const leaguesError = writable<string | null>(null);
 
 /**
-- Loads PoE & PoE2 leagues first to unblock critical UI flows immediately.
+ * Loads PoE & PoE2 leagues first to unblock critical UI flows immediately.
  */
 export async function initLeaguesData(): Promise<void> {
   isLeaguesLoading.set(true);
@@ -432,7 +536,7 @@ export async function initItemData(): Promise<void> {
   loadError.set(null);
 
   try {
-    // 1. Fetch language concurrently with assets instead of awaiting it first
+    // 1. Fetch language & check RePoE HTML titles concurrently
     const langPromise = invoke<string>("get_language")
       .then((backendLang) => {
         if (backendLang) currentLanguage.set(backendLang);
@@ -440,21 +544,30 @@ export async function initItemData(): Promise<void> {
       })
       .catch(() => get(currentLanguage));
 
-    // 2. Resolve URLs dynamically inside fetch promises
-    const mercSkillsPromise = langPromise.then((lang) =>
-      fetchCachedJson<MercenarySkillsMap>(
-        getRepoeUrl("mercenary_skills.min.json", lang),
-      ),
+    const poe1ReadyPromise = syncRepoeVersion("poe1");
+    const poe2ReadyPromise = syncRepoeVersion("poe2");
+
+    // 2. Resolve URLs dynamically after language & per-game cache validation complete
+    const mercSkillsPromise = Promise.all([langPromise, poe1ReadyPromise]).then(
+      ([lang]) =>
+        fetchCachedJson<MercenarySkillsMap>(
+          getRepoeUrl("mercenary_skills.min.json", lang),
+        ),
     );
-    const mercSupportsPromise = langPromise.then((lang) =>
+    const mercSupportsPromise = Promise.all([
+      langPromise,
+      poe1ReadyPromise,
+    ]).then(([lang]) =>
       fetchCachedJson<MercenarySupportsMap>(
         getRepoeUrl("mercenary_supports.min.json", lang),
       ),
     );
-    const gemsPromise = langPromise.then((lang) =>
-      fetchCachedJson<GemsMap>(getRepoeUrl("gems.min.json", lang)),
+    const gemsPromise = Promise.all([langPromise, poe1ReadyPromise]).then(
+      ([lang]) => fetchCachedJson<GemsMap>(getRepoeUrl("gems.min.json", lang)),
     );
-    const keywordsPromise = fetchCachedJson<KeywordsMap>(getPoe2KeywordsUrl());
+    const keywordsPromise = poe2ReadyPromise.then(() =>
+      fetchCachedJson<KeywordsMap>(getPoe2KeywordsUrl()),
+    );
 
     // 3. Fire remaining heavy IPCs (Leagues are excluded)
     const [
