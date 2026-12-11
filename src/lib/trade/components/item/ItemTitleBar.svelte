@@ -19,10 +19,9 @@
   class="title-bar"
   class:is-styled={isStyled}
   class:thick
-  style:background={isStyled && styledHeaderBg
+  style="background: {isStyled && styledHeaderBg
     ? styledHeaderBg
-    : "var(--title-bar-bg)"}
-  style:background-size="auto 100%, auto 100%, auto 100%"
+    : 'var(--title-bar-bg)'}; background-size: auto 100%, auto 100%, auto 100%;"
 >
   {#if hasOverlay}
     <div class="overlay"></div>

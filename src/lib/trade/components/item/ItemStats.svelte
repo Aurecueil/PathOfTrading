@@ -88,10 +88,9 @@
   const ratio = (p: number, t: number) => (t > 0 ? p / t : 0);
 
   /* Gem tabs (interactive, so not in portaled tooltips) */
-  $: gemTabs =
-    !isTooltip && show.displayExplicitMods
-      ? (item.gemTabs ?? []).filter((t) => (t.pages?.length ?? 0) > 0)
-      : [];
+  $: gemTabs = show.displayExplicitMods
+    ? (item.gemTabs ?? []).filter((t) => (t.pages?.length ?? 0) > 0)
+    : [];
 
   /* Logbook / Ultimatum */
   $: logbookMods = item.logbookMods ?? [];
@@ -166,17 +165,6 @@
         .filter(Boolean)
     : [];
 
-  // Gem / socketable stats (tooltip only)
-  $: tooltipStats = ((): string[] => {
-    const tab = (item.gemTabs as any[] | undefined)?.[0];
-    return (tab?.pages?.[0]?.stats ?? []).map((t: string) => t.trim());
-  })();
-  $: tooltipQualityStats = ((): string[] => {
-    const tab = (item.gemTabs as any[] | undefined)?.[0];
-    return (tab?.pages?.[0]?.qualityStats ?? []).map((t: string) => t.trim());
-  })();
-  $: hasTooltipText = isTooltip && tooltipStats.length > 0;
-  $: hasTooltipQuality = isTooltip && tooltipQualityStats.length > 0;
   // Granted / socketed skills follow the implicit-mods option
   $: extractedSkills = show.displayImplicitMods ? extractSkills(item) : [];
   $: prop109 = [
@@ -661,18 +649,6 @@
       </div>
     {/if}
 
-    {#if hasTooltipText}
-      <div class="section">
-        <div class="stat-group tooltip-text-group">
-          {#each tooltipStats as line}
-            <div class="tooltip-text-line stat">
-              <KeywordText text={line} />
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/if}
-
     {#if ultimatumMods.length > 0}
       <div class="section">
         <UltimatumMods mods={ultimatumMods} />
@@ -817,20 +793,7 @@
         </div>
       </div>
     {/if}
-    {#if hasTooltipQuality}
-      <div class="section quality-section">
-        <div class="stat-group tooltip-text-group">
-          <div class="tooltip-quality-header">
-            Additional Effects From 1-20% Quality:
-          </div>
-          {#each tooltipQualityStats as line}
-            <div class="tooltip-text-line stat">
-              <KeywordText text={line} />
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/if}
+
     <!-- Stat group lines (statgroup.N pseudo mods: Count, Sum, ...) -->
     {#if shownStatGroupMods.length > 0}
       <div class="section">

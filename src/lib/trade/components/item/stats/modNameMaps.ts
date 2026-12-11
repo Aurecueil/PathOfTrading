@@ -99,12 +99,12 @@ export const POE2_MOD_NAME_TO_KEY_BY_LANG: Record<SupportedLang, ModNameMap> = {
     "of kurgal": "abyss",
     "of ulaman": "abyss",
     abyssal: "abyss",
-    "of consumption": "abyss",
-    "of cycling": "abyss",
-    "of deceleration": "abyss",
-    "of retribution": "abyss",
-    "of siphoning": "abyss",
-    "of union": "abyss",
+    // "of consumption": "abyss",  // map desecrated that could be overlapping with other mods
+    // "of cycling": "abyss",
+    // "of deceleration": "abyss",
+    // "of retribution": "abyss",
+    // "of siphoning": "abyss",
+    // "of union": "abyss",
     lightless: "abyss",
     "of the abyss": "abyss",
 

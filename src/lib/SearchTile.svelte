@@ -1606,7 +1606,6 @@
               league={itemEntry.league}
               data={itemEntry.data}
               isLive={itemEntry.isLive ?? false}
-              realm={tile.realm}
               searchId={tile.searchId ?? ""}
               tileWidth={tile.w}
               displayCurrency={tile.currency || "chaos"}

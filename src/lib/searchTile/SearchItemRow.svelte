@@ -35,7 +35,6 @@
   export let league: string = "";
   export let data: TradeFetchResult | null = null;
   export let isLive: boolean = false;
-  export let realm: Realm = "pc";
   export let searchId: string = "";
   export let tileWidth: number = 600;
   export let isTooltip: boolean = false;
@@ -190,7 +189,7 @@
   /* ------------------------------------------------------------------ */
   const CONVERT_FAILED = -9;
   $: targetCurrency = displayCurrency || "chaos";
-  $: gameRealm = item?.realm || realm || "pc";
+  $: itemRealm = (item?.realm || "pc") as Realm;
 
   $: priceInTarget = ((_rev: number): number | null => {
     const p = listing?.price;
@@ -202,7 +201,7 @@
         p.currency,
         targetCurrency,
         league,
-        gameRealm,
+        itemRealm,
       );
       return Number.isFinite(v) && v !== CONVERT_FAILED ? v : null;
     } catch {
@@ -246,7 +245,7 @@
   /* Frame Style, Left Rarity/Frame Tint & Supporter Foil Colors        */
   /* ------------------------------------------------------------------ */
   $: isStyled = $styleType === 1;
-  $: visuals = buildItemVisuals(item, realm, $styleType, useDoubleTitle);
+  $: visuals = buildItemVisuals(item, itemRealm, $styleType, useDoubleTitle);
   $: styledHeaderBg = isStyled ? visuals.headerBg : "";
   $: symbols = item ? getCategorySymbols(item, visuals.isPoe2) : [];
   $: extendedCells = buildExtendedCells(item?.extended, visuals.isPoe2);
@@ -306,7 +305,7 @@
     try {
       await invoke("whisper", {
         token,
-        realm,
+        realm: itemRealm,
         league,
         searchId,
       });
@@ -418,7 +417,7 @@
       >
         <ItemStats
           item={displayItem ?? item}
-          {realm}
+          realm={itemRealm}
           {displayOptions}
           styleMode={resolvedStyle}
           tileWidth={boxWidth}
@@ -446,7 +445,7 @@
           isQueued={effectiveQueued}
           isVisited={tpVisited}
           travelError={effectiveTravelError}
-          {realm}
+          realm={itemRealm}
           {league}
           {searchId}
           styleMode={resolvedStyle}
@@ -646,7 +645,6 @@
     contain: inline-size;
     background: var(--row-base-bg);
     margin-top: -1px;
-    height: calc(100% + 1px);
   }
 
   /* ---------------------------------------------------------------- */

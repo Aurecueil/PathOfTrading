@@ -82,9 +82,11 @@
   $: resolvedSegments = parseKeywordSegments(text).map((seg) => {
     if (seg.type !== "keyword") return seg;
 
-    const gem = $gemLookup.resolve(seg.key, seg.display);
-    const entry =
-      gem || !gemsLoaded ? null : $keywordLookup.resolve(seg.key, seg.display);
+    const entry = $keywordLookup.resolve(seg.key, seg.display);
+    const gem =
+      entry || !keywordsLoaded
+        ? null
+        : $gemLookup.resolve(seg.key, seg.display);
 
     return { ...seg, gem, entry };
   });
@@ -197,7 +199,7 @@
 {#each resolvedSegments as seg}
   {#if seg.type === "keyword"}
     {@const gemIconSrc = seg.gem ? resolvedIcons[gemCacheId(seg.gem)] : null}
-    {@const label = seg.gem ? seg.gem.displayName : seg.display}
+    {@const label = seg.display}
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <span
       class="kw-token"

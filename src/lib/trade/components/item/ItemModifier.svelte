@@ -5,7 +5,7 @@
     ItemModInfo,
     ItemModFlags,
   } from "$lib/types/tradeItem";
-  import { displayTiers } from "$lib/trade/tradeStore";
+  import { displayTiers, displaySpecialModIcons } from "$lib/trade/tradeStore";
   import {
     getModSymbolByName,
     type CategorySymbol,
@@ -78,8 +78,8 @@
   const normalizeNewlines = (s: string) => s.replace(/\r\n?/g, "\n");
 
   /**
-   * Bonded rune mods shown inline keep their prefix ("[ShamanOnlyMods|絆]",
-   * legacy "[Bonded]:" or "Bonded:") in gray; the rest uses the normal rune colour.
+- Bonded rune mods shown inline keep their prefix ("[ShamanOnlyMods|絆]",
+- legacy "[Bonded]:" or "Bonded:") in gray; the rest uses the normal rune colour.
    */
   const BONDED_SPLIT_RE =
     /^\s*(\[ShamanOnlyMods\|[^\]]*\](?:\s*:)?)\s*([\s\S]*)$/i;
@@ -97,8 +97,8 @@
     (!(mod.mods?.length ?? 0) && !Object.values(parsed.flags).some(Boolean));
 
   /**
-   * Injects `(min-max)` after numbers outside of `[keyword|label]` brackets,
-   * preserving all keyword brackets for `<KeywordText />`.
+- Injects `(min-max)` after numbers outside of `[keyword|label]` brackets,
+- preserving all keyword brackets for `<KeywordText />`.
    */
   function buildHoveredDescription(
     rawText: string,
@@ -168,6 +168,16 @@
 
   $: isPoe2 = realm?.toLowerCase() === "poe2";
 
+  $: symbol = ((): CategorySymbol | null => {
+    if (!$displaySpecialModIcons || typeof mod === "string") return null;
+
+    for (const sm of mod.mods || []) {
+      const found = getModSymbolByName(sm.name, isPoe2, prop109, mod.hash);
+      if (found) return found;
+    }
+    return null;
+  })();
+
   $: parsed = (() => {
     if (typeof mod === "string") {
       const { prefix, rest } = splitBondedPrefix(normalizeNewlines(mod));
@@ -180,7 +190,6 @@
         level: null as number | null,
         flags: {} as ItemModFlags,
         isImbued: category === "imbued",
-        symbol: null as CategorySymbol | null,
       };
     }
 
@@ -191,15 +200,6 @@
       vestigial: Boolean(mod.flags?.vestigial),
     };
     const isImbued = category === "imbued" || mod.domain === "imbued";
-
-    let symbol: CategorySymbol | null = null;
-    for (const sm of subMods) {
-      const found = getModSymbolByName(sm.name, isPoe2, prop109, mod.hash);
-      if (found) {
-        symbol = found;
-        break;
-      }
-    }
 
     // Split every tier string into tokens (no spaces, no "+" glue), then drop
     // every "M" (mutated) token so it can never be rendered.
@@ -235,7 +235,6 @@
       level,
       flags,
       isImbued,
-      symbol,
     };
   })();
 
@@ -313,16 +312,16 @@
 
   <div class="fill"></div>
 
-  {#if parsed.symbol?.url}
+  {#if symbol?.url}
     <img
       class="mod-source-icon"
-      src={parsed.symbol.url}
-      alt={parsed.symbol.label}
-      title={parsed.symbol.label}
+      src={symbol.url}
+      alt={symbol.label}
+      title={symbol.label}
     />
   {/if}
 
-  <div class="mod-text-body" use:trackWrap={Boolean(parsed.symbol?.url)}>
+  <div class="mod-text-body" use:trackWrap={Boolean(symbol?.url)}>
     {#if parsed.prefix}<span class="bonded-prefix">
         <KeywordText text={parsed.prefix} />
       </span>&nbsp;{/if}<KeywordText
@@ -330,12 +329,12 @@
     />
   </div>
 
-  {#if parsed.symbol?.url}
+  {#if symbol?.url}
     <img
       class="mod-source-icon"
-      src={parsed.symbol.url}
-      alt={parsed.symbol.label}
-      title={parsed.symbol.label}
+      src={symbol.url}
+      alt={symbol.label}
+      title={symbol.label}
     />
   {/if}
 
@@ -513,18 +512,26 @@
 
   .mod-row.is-crafted {
     --mod: var(--color-mod-crafted);
-    border-left-color: color-mix(in srgb, var(--mod) 85%, transparent);
-    border-right-color: color-mix(in srgb, var(--mod) 85%, transparent);
+    border-left-color: color-mix(
+      in srgb,
+      var(--color-mod-crafted) 85%,
+      transparent
+    );
+    border-right-color: color-mix(
+      in srgb,
+      var(--color-mod-crafted) 85%,
+      transparent
+    );
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--mod) 14%, transparent) 0%,
+      color-mix(in srgb, var(--color-mod-crafted) 14%, transparent) 0%,
       transparent 35%,
       transparent 65%,
-      color-mix(in srgb, var(--mod) 14%, transparent) 100%
+      color-mix(in srgb, var(--color-mod-crafted) 14%, transparent) 100%
     );
   }
   .mod-row.is-crafted:hover {
-    background: color-mix(in srgb, var(--mod) 14%, transparent);
+    background: color-mix(in srgb, var(--color-mod-crafted) 14%, transparent);
   }
 
   .mod-row.is-mutated {
@@ -558,8 +565,9 @@
   .mod-row.is-fractured {
     --mod: var(--color-mod-fractured);
   }
+  /* Fractured font color only (no border) and overrides all other font colors */
   .mod-row.is-fractured .mod-text-body {
-    color: var(--mod) !important;
+    color: var(--color-mod-fractured) !important;
   }
 
   .mod-row.is-rareonly {

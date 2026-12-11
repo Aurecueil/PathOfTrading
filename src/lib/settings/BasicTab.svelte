@@ -26,6 +26,7 @@
     leaguesAll,
   } from "$lib/trade/tradeStore";
   import { REALM_OPTIONS, type League, type Realm } from "$lib/types/leagues";
+  import type { TradeFetchResult } from "$lib/types/tradeItem";
   import {
     getCacheStats,
     clearAllCaches,
@@ -37,6 +38,10 @@
   } from "$lib/trade/utilis/liveSound";
   import { telemetryLevel, setTelemetryLevel } from "$lib/project/telemetry";
   import SelectCombobox from "$lib/settings/SelectCombobox.svelte";
+  import SearchItemRow from "$lib/searchTile/SearchItemRow.svelte";
+  import previewItemRaw from "./preview_item.json";
+
+  const previewItemData = previewItemRaw as unknown as TradeFetchResult;
 
   const DEFAULT_HOTKEY = "CommandOrControl+Shift+T";
 
@@ -510,96 +515,141 @@
 </script>
 
 <div class="st-sections">
-  <!-- 1. Display -->
+  <!-- 1. Language -->
   <div class="st-section">
-    <h3 class="st-section-title">Display</h3>
-
-    <div class="st-check-list">
-      <label class="pb-check">
-        <input type="checkbox" bind:checked={$displayTiers} />
-        <span class="pb-box"></span>
-        <span class="pb-check-text">Always display modifier tiers</span>
-      </label>
-
-      <label class="pb-check">
-        <input type="checkbox" bind:checked={$displaySpecialModIcons} />
-        <span class="pb-box"></span>
-        <span class="pb-check-text">Non-rollable mod icons</span>
-      </label>
-
-      <!-- Inverted: checked = hide socketable modifiers = displayRune false -->
-      <label class="pb-check">
-        <input
-          type="checkbox"
-          checked={!$displayRune}
-          onchange={(e) => displayRune.set(!e.currentTarget.checked)}
-        />
-        <span class="pb-box"></span>
-        <span class="pb-check-text">Hide socketable modifiers</span>
-      </label>
-
-      <label class="pb-check">
-        <input
-          type="checkbox"
-          bind:checked={() => !$doubleTitle, (v) => ($doubleTitle = !v)}
-        />
-        <span class="pb-box"></span>
-        <span class="pb-check-text">Compact Item Names</span>
-      </label>
-
-      <label class="pb-check">
-        <input type="checkbox" bind:checked={$compactMercenaryDisplay} />
-        <span class="pb-box"></span>
-        <span class="pb-check-text">Compact mercenary display</span>
-      </label>
-
-      <label class="pb-check">
-        <input type="checkbox" bind:checked={$showTooltips} />
-        <span class="pb-box"></span>
-        <span class="pb-check-text">Show tooltips</span>
-      </label>
-
-      <label class="pb-check">
-        <input type="checkbox" bind:checked={$enableShaperEffect} />
-        <span class="pb-box"></span>
-        <span class="pb-check-text">Animate Shaper BG</span>
-      </label>
-
-      {#if $enableShaperEffect}
-        <!-- Inverted: checked = fill Shaper BG = maskShaperBgWithCdnAlpha false -->
-        <label class="pb-check">
-          <input
-            type="checkbox"
-            checked={!$maskShaperBgWithCdnAlpha}
-            onchange={(e) =>
-              maskShaperBgWithCdnAlpha.set(!e.currentTarget.checked)}
-          />
-          <span class="pb-box"></span>
-          <span class="pb-check-text">Fill Shaper BG</span>
-        </label>
-      {/if}
-    </div>
+    <h3 class="st-section-title">Language</h3>
 
     <div class="st-form-grid">
       <div class="st-grid-row">
-        <label class="pb-check-text" for="frame-style-select">
-          Frame Style
-        </label>
+        <label class="pb-check-text" for="language-select">Language</label>
         <div class="st-col-control">
           <SelectCombobox
-            id="frame-style-select"
-            options={FRAME_STYLE_OPTIONS}
-            bind:value={$styleType}
-            minWidth={120}
+            id="language-select"
+            options={languages}
+            bind:value={selected}
+            disabled={saving || $isLoading}
+            minWidth={150}
+          />
+          <button
+            type="button"
+            class="st-btn primary"
+            onclick={confirm}
+            disabled={saving || $isLoading || selected === saved}
+          >
+            {saving || $isLoading ? "Updating…" : "Confirm"}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Item Display -->
+  <div class="st-section">
+    <h3 class="st-section-title">Item Display</h3>
+
+    <div class="st-item-display-layout">
+      <div class="st-item-display-controls">
+        <div class="st-check-list">
+          <label class="pb-check">
+            <input type="checkbox" bind:checked={$displayTiers} />
+            <span class="pb-box"></span>
+            <span class="pb-check-text">Always display modifier tiers</span>
+          </label>
+
+          <label class="pb-check">
+            <input type="checkbox" bind:checked={$displaySpecialModIcons} />
+            <span class="pb-box"></span>
+            <span class="pb-check-text">
+              Non-rollable mod icons (work only with English)
+            </span>
+          </label>
+
+          <!-- Inverted: checked = hide socketable modifiers = displayRune false -->
+          <label class="pb-check">
+            <input
+              type="checkbox"
+              checked={!$displayRune}
+              onchange={(e) => displayRune.set(!e.currentTarget.checked)}
+            />
+            <span class="pb-box"></span>
+            <span class="pb-check-text">Hide socketable modifiers</span>
+          </label>
+
+          <label class="pb-check">
+            <input
+              type="checkbox"
+              bind:checked={() => !$doubleTitle, (v) => ($doubleTitle = !v)}
+            />
+            <span class="pb-box"></span>
+            <span class="pb-check-text">Compact Item Names</span>
+          </label>
+
+          <label class="pb-check">
+            <input type="checkbox" bind:checked={$compactMercenaryDisplay} />
+            <span class="pb-box"></span>
+            <span class="pb-check-text">Compact mercenary display</span>
+          </label>
+
+          <label class="pb-check">
+            <input type="checkbox" bind:checked={$showTooltips} />
+            <span class="pb-box"></span>
+            <span class="pb-check-text">Show tooltips</span>
+          </label>
+
+          <label class="pb-check">
+            <input type="checkbox" bind:checked={$enableShaperEffect} />
+            <span class="pb-box"></span>
+            <span class="pb-check-text">Animate Shaper BG</span>
+          </label>
+
+          {#if $enableShaperEffect}
+            <!-- Inverted: checked = fill Shaper BG = maskShaperBgWithCdnAlpha false -->
+            <label class="pb-check">
+              <input
+                type="checkbox"
+                checked={!$maskShaperBgWithCdnAlpha}
+                onchange={(e) =>
+                  maskShaperBgWithCdnAlpha.set(!e.currentTarget.checked)}
+              />
+              <span class="pb-box"></span>
+              <span class="pb-check-text">Fill Shaper BG</span>
+            </label>
+          {/if}
+        </div>
+
+        <div class="st-form-grid">
+          <div class="st-grid-row">
+            <label class="pb-check-text" for="frame-style-select">
+              Frame Style
+            </label>
+            <div class="st-col-control">
+              <SelectCombobox
+                id="frame-style-select"
+                options={FRAME_STYLE_OPTIONS}
+                bind:value={$styleType}
+                minWidth={120}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-item-preview-pane" aria-label="Item display preview">
+        <div class="st-item-preview-box">
+          <SearchItemRow
+            id={previewItemData.id}
+            data={previewItemData}
+            tileWidth={900}
+            league="Hardcore"
           />
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 2. Appearance -->
+  <!-- 3. App Appearance -->
   <div class="st-section">
-    <h3 class="st-section-title">Appearance</h3>
+    <h3 class="st-section-title">App Appearance</h3>
 
     <div class="st-check-list">
       <label class="pb-check">
@@ -681,7 +731,7 @@
     </div>
   </div>
 
-  <!-- 3. Live Search -->
+  <!-- 4. Live Search -->
   <div class="st-section">
     <h3 class="st-section-title">Live Search</h3>
 
@@ -788,7 +838,7 @@
     </div>
   </div>
 
-  <!-- 4. History -->
+  <!-- 5. History -->
   <div class="st-section">
     <h3 class="st-section-title">History background auto-refresh</h3>
 
@@ -852,7 +902,7 @@
     {/if}
   </div>
 
-  <!-- 5. System -->
+  <!-- 6. System -->
   <div class="st-section">
     <h3 class="st-section-title">System</h3>
 
@@ -867,27 +917,6 @@
             minWidth={120}
             onchange={handleTelemetrySelect}
           />
-        </div>
-      </div>
-
-      <div class="st-grid-row">
-        <label class="pb-check-text" for="language-select">Language</label>
-        <div class="st-col-control">
-          <SelectCombobox
-            id="language-select"
-            options={languages}
-            bind:value={selected}
-            disabled={saving || $isLoading}
-            minWidth={150}
-          />
-          <button
-            type="button"
-            class="st-btn primary"
-            onclick={confirm}
-            disabled={saving || $isLoading || selected === saved}
-          >
-            {saving || $isLoading ? "Updating…" : "Confirm"}
-          </button>
         </div>
       </div>
     </div>
@@ -918,12 +947,14 @@
     display: flex;
     flex-direction: column;
     gap: 18px;
+    width: 100%;
   }
 
   .st-section {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    width: 100%;
   }
 
   .st-section-title {
@@ -936,6 +967,30 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.6);
+  }
+
+  .st-item-display-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .st-item-display-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .st-item-preview-pane {
+    width: 900px;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .st-item-preview-box {
+    width: 900px;
+    user-select: none;
   }
 
   .st-check-list {

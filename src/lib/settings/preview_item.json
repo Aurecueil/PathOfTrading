@@ -1,0 +1,499 @@
+{
+  "id": "UwU",
+  "item": {
+    "baseType": "Sacred Tressure",
+    "desecrated": true,
+    "mutated": true,
+    "explicitMods": [
+      {
+        "description": "+5 to Level of all [Spell|Spelling Mistakes]",
+        "domain": "fractured",
+        "flags": {
+          "crafted": true,
+          "fractured": true
+        },
+        "hash": "stat.fractured.stat_9187492",
+        "mods": [
+          {
+            "level": 81,
+            "magnitudes": [
+              {
+                "max": "4",
+                "min": "4"
+              }
+            ],
+            "name": "of War",
+            "tier": "S1"
+          }
+        ]
+      },
+      {
+        "description": "251% increased Tul's Avalanche",
+        "domain": "explicit",
+        "hash": "stat.explicit.stat_1509134228",
+        "mods": [
+          {
+            "level": 82,
+            "magnitudes": [
+              {
+                "max": "179",
+                "min": "170"
+              }
+            ],
+            "name": "Tul's",
+            "tier": "P1"
+          },
+          {
+            "level": 81,
+            "magnitudes": [
+              {
+                "max": "79",
+                "min": "75"
+              }
+            ],
+            "name": "Dictator's",
+            "tier": "P1"
+          }
+        ]
+      },
+      {
+        "description": "+194 to [Accuracy|Accuracy] Rating",
+        "domain": "explicit",
+        "hash": "stat.explicit.stat_691932474",
+        "mods": [
+          {
+            "level": 81,
+            "magnitudes": [
+              {
+                "max": "200",
+                "min": "175"
+              }
+            ],
+            "name": "Dictator's",
+            "tier": "P1"
+          }
+        ]
+      },
+      {
+        "description": "+25% to [CriticalDamageBonus|Critical Damage Bonus]",
+        "domain": "explicit",
+        "hash": "stat.explicit.stat_2694482655",
+        "mods": [
+          {
+            "level": 73,
+            "magnitudes": [
+              {
+                "max": "25",
+                "min": "23"
+              }
+            ],
+            "name": "of Destruction",
+            "tier": "S1"
+          }
+        ]
+      },
+      {
+        "description": "16% increased [Attack] Speed",
+        "domain": "desecrated",
+        "flags": {
+          "desecrated": true,
+          "fractured": true
+        },
+        "hash": "stat.desecrated.stat_210067635",
+        "mods": [
+          {
+            "level": 65,
+            "magnitudes": [
+              {
+                "max": "18",
+                "min": "12"
+              }
+            ],
+            "name": "of Amanamu",
+            "tier": "S1"
+          }
+        ]
+      },
+      {
+        "description": "56% chance to [Pierce|Pierce] an Apple",
+        "domain": "desecrated",
+        "flags": {
+          "desecrated": true
+        },
+        "hash": "stat.desecrated.stat_2321178454",
+        "mods": [
+          {
+            "level": 65,
+            "magnitudes": [
+              {
+                "max": "60",
+                "min": "40"
+              }
+            ],
+            "name": "of Amanamu",
+            "tier": "S1"
+          }
+        ]
+      }
+    ],
+    "extended": {
+      "dps": "yes",
+      "edps": -40,
+      "hashes": {
+        "desecrated": [["desecrated.stat_518292764", [0]]],
+        "explicit": [
+          ["explicit.stat_1509134228", [0, 3]],
+          ["explicit.stat_1940865751", [2]],
+          ["explicit.stat_691932474", [3]],
+          ["explicit.stat_2694482655", [1]]
+        ],
+        "fractured": [["fractured.stat_9187492", [0]]]
+      },
+      "pdps": "3D"
+    },
+    "fractured": true,
+    "frameType": 10,
+    "foilVariation": 4,
+    "frameTypeId": "SupporterFoil",
+    "isRelic": true,
+    "h": 3,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9EYWdnZXJzL0RhZ2dlcjQiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MSwic2hhcGVyIjp0cnVlfV0/5518105264/Dagger4.png",
+    "id": "Kono BAKA ONICHAN",
+    "identified": true,
+    "ilvl": 420,
+    "league": "Standard",
+    "name": "Zizarians's",
+    "mercenarySkills": [
+      {
+        "hash": 16356,
+        "icon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvY2x1c3RlcmJ1cnN0In1d/6bf59249ac/clusterburst.png",
+        "name": "Kinetic Blast of Clustering",
+        "supports": [
+          {
+            "hash": 56267,
+            "name": "Pierce",
+            "tier": 2
+          },
+          {
+            "hash": 987,
+            "name": "Faster Attacks",
+            "tier": 2
+          },
+          {
+            "hash": 40533,
+            "name": "Greater Added Lightning",
+            "tier": 3
+          }
+        ]
+      },
+      {
+        "hash": 56180,
+        "icon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvRmxhbWVEYXNoIn1d/48374ddd5e/FlameDash.png",
+        "name": "Flame Dash",
+        "supports": [
+          {
+            "hash": 50222,
+            "name": "More Duration",
+            "tier": 2
+          }
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "displayMode": 0,
+        "name": "[Poison|Catnip]",
+        "type": 109,
+        "values": []
+      },
+      {
+        "displayMode": 0,
+        "name": "Emotional Damage",
+        "type": 9,
+        "values": [["69-420", 1]]
+      },
+      {
+        "displayMode": 0,
+        "name": "[Critical|Critical Hit] Chance",
+        "type": 12,
+        "values": [["99.99‰", 1]]
+      },
+      {
+        "displayMode": 0,
+        "name": "Divines per Hour",
+        "type": 13,
+        "values": [["-10", 0]]
+      }
+    ],
+    "rarity": "Rare",
+    "realm": "poe2",
+    "requirements": [
+      {
+        "displayMode": 0,
+        "name": "Elon Musk",
+        "type": 62,
+        "values": [["Yes", 0]]
+      },
+      {
+        "displayMode": 1,
+        "name": "[Dexterity|Bed Skills]",
+        "type": 69,
+        "values": [["69", 0]]
+      },
+      {
+        "displayMode": 1,
+        "name": "[Intelligence|IQ]",
+        "type": 67,
+        "values": [["67", 0]]
+      }
+    ],
+
+    "runeMods": [
+      {
+        "description": "+10% [Chaos|Chaos Damage] applies to [Bleed|Bleeding Magnitude]",
+        "domain": "rune",
+        "hash": "stat.rune.stat_3972229254"
+      },
+      {
+        "description": "[Idol|Idols] socketed in this item gain the benefits of their [ShamanOnlyMods|Bonded] modifiers",
+        "domain": "rune",
+        "hash": "stat.rune.stat_726496846"
+      },
+      {
+        "description": "[ShamanOnlyMods|Bonded]: +5% to [Quality] of all Skills",
+        "domain": "rune",
+        "hash": "stat.rune.stat_1134865274"
+      },
+      {
+        "description": "[ShamanOnlyMods|Bonded]: +8% to [Chaos|Chaos Damage]",
+        "domain": "rune",
+        "hash": "stat.rune.stat_3351086592"
+      }
+    ],
+    "socketedItems": [
+      {
+        "baseType": "Spicysushi Idol",
+        "bondedMods": [
+          "[ShamanOnlyMods|Bonded]:",
+          "Catnips: +5% to [Quality] of all Skills",
+          "Sceptres: [Minion|Minions] have 30% increased Area of Effect"
+        ],
+        "descrText": "Place into an empty [Augment] Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other [Augment] items.",
+        "explicitMods": [
+          {
+            "description": "Catnips: [Idol|Idols] socketed in this item gain the benefits of their [ShamanOnlyMods|Bonded] modifiers"
+          },
+          {
+            "description": "Sceptres: 50% increased [Presence|Presence] Area of Effect"
+          }
+        ],
+        "frameType": 5,
+        "frameTypeId": "magic",
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVG9ybWVudGVkU3Bpcml0U29ja2V0YWJsZXMvQXptZXJpU29ja2V0YWJsZUZveCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ade2c93a17/AzmeriSocketableFox.png",
+        "id": "need more spice",
+        "identified": true,
+        "ilvl": 0,
+        "league": "Standard",
+        "maxStackSize": 10,
+        "name": "",
+        "properties": [
+          {
+            "displayMode": 0,
+            "name": "Stack Size",
+            "type": 32,
+            "values": [["2/10", 0]]
+          },
+          {
+            "displayMode": 0,
+            "name": "[Idol]",
+            "values": []
+          },
+          {
+            "displayMode": 0,
+            "name": "Limited to",
+            "values": [["1", 0]]
+          }
+        ],
+        "socket": 0,
+        "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9Bem1lcmlTb2NrZXRGaWxsZWRTYWNyZWQiLCJyZWFsbSI6InBvZTIifV0/a8f77dcc81/AzmeriSocketFilledSacred.png",
+        "stackSize": 1,
+        "typeLine": "Spicysushi Idol",
+        "verified": true,
+        "w": 1
+      },
+      {
+        "baseType": "Fubgoon Idol",
+        "bondedMods": [
+          "[ShamanOnlyMods|Bonded]:",
+          "Catnips: +8% to [Chaos|Chaos Damage]",
+          "Sceptres: [Minion|Minions] have 20% additional [Physical] Damage Reduction"
+        ],
+        "descrText": "Place into an empty [Augment] Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other [Augment] items.",
+        "explicitMods": [
+          {
+            "description": "Catnips: +10% of [Armour] also applies to [Chaos|Chaos Damage]"
+          },
+          {
+            "description": "Sceptres: [Minion|Minions] have +20% to [Chaos] [Resistances|Resistance]"
+          }
+        ],
+        "frameType": 5,
+        "frameTypeId": "Currency",
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVG9ybWVudGVkU3Bpcml0U29ja2V0YWJsZXMvQXptZXJpU29ja2V0YWJsZVBhbnRoZXIiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2beaea0889/AzmeriSocketablePanther.png",
+        "id": "Thicc Thighs",
+        "identified": true,
+        "ilvl": 0,
+        "league": "Standard",
+        "maxStackSize": 10,
+        "name": "",
+        "properties": [
+          {
+            "displayMode": 0,
+            "name": "Stack Size",
+            "type": 32,
+            "values": [["1/10", 0]]
+          },
+          {
+            "displayMode": 0,
+            "name": "[Idol]",
+            "values": []
+          },
+          {
+            "displayMode": 0,
+            "name": "Limited to",
+            "values": [["1", 0]]
+          }
+        ],
+        "realm": "poe2",
+        "requirements": [
+          {
+            "displayMode": 0,
+            "name": "Level",
+            "type": 62,
+            "values": [["50", 0]]
+          }
+        ],
+        "socket": 1,
+        "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9Bem1lcmlTb2NrZXRGaWxsZWRXaWxkIiwicmVhbG0iOiJwb2UyIn1d/b36743a710/AzmeriSocketFilledWild.png",
+        "stackSize": 1,
+        "typeLine": "Fubgoon Idol",
+        "verified": true,
+        "w": 1
+      },
+      {
+        "baseType": "Krillson's Master Move",
+        "descrText": "Spawn Krillson, Master Fisherman to perform his Master Move.",
+        "frameType": 1,
+        "frameTypeId": "Unique",
+        "gemSkill": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Ub3JuYWRvU2hvdCIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/2e19ba168e/TornadoShot.png",
+        "gemSockets": ["R", "G", "B", "A"],
+        "gemTabs": [
+          {
+            "name": "Krillson's Master Move",
+            "pages": [
+              {
+                "skillName": "Krillson's Master Move",
+                "stats": [
+                  "Deals Infinite damage in small radius",
+                  "20% chance to gain Krillson's Blessings when target survives"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Krillson's Blessings",
+            "pages": [
+              {
+                "skillName": "Krillson's Blessings",
+                "stats": [
+                  "21.37% chance to drop additional Mirror oh Kalandra when you drop a Mirror oh Kalandra"
+                ]
+              }
+            ]
+          }
+        ],
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Ub3JuYWRvU2hvdCIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/2e19ba168e/TornadoShot.png",
+        "identified": true,
+        "ilvl": 0,
+        "league": "Standard",
+        "name": "",
+        "properties": [
+          {
+            "displayMode": 0,
+            "name": "[Minion], [Companion], [Persistent], [Meta]",
+            "values": []
+          },
+          {
+            "displayMode": 0,
+            "name": "Level",
+            "type": 5,
+            "values": [["18", 0]]
+          }
+        ],
+        "realm": "poe2",
+        "requirements": [
+          {
+            "displayMode": 0,
+            "name": "Level",
+            "type": 62,
+            "values": [["78", 0]]
+          }
+        ],
+        "secDescrText": "Summons a [Shapeshift|Shapeshifting] Spirit Vessel [Companion] that uses copies of socketed [Bear], [Werewolf], and [Wyvern] Skills.",
+        "socketedItems": [],
+        "sockets": [
+          {
+            "group": 0,
+            "type": "gem"
+          },
+          {
+            "group": 1,
+            "type": "jewel"
+          },
+          {
+            "group": 2,
+            "type": "gem"
+          },
+          {
+            "group": 3,
+            "type": "jewel"
+          }
+        ],
+        "support": false,
+        "typeLine": "Krillson's Master Move",
+        "w": 1
+      }
+    ],
+    "sockets": [
+      {
+        "group": 0,
+        "type": "jewel"
+      },
+      {
+        "group": 1,
+        "type": "jewel"
+      }
+    ],
+
+    "shaper": true,
+    "typeLine": "of Testing Display",
+    "verified": true,
+    "w": 1
+  },
+  "listing": {
+    "account": {
+      "name": "GL1TCH4D",
+      "online": null
+    },
+    "fee": 1337,
+    "method": "psapi",
+    "price": {
+      "amount": 2137,
+      "currency": "divine",
+      "type": "~b/o"
+    }
+  }
+}

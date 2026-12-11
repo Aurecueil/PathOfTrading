@@ -123,7 +123,7 @@
     font-family: var(--font-styled);
     justify-content: center;
     z-index: 1800; /* above menu dropdowns (1100), below login modal (2000) */
-    padding: 24px;
+    padding: 20px;
   }
   .settings-backdrop-bg {
     background: rgba(0, 0, 0, 0.75);
@@ -135,8 +135,8 @@
     padding: 0;
     background: #050505;
 
-    width: min(1000px, 100%);
-    height: min(680px, 100%);
+    width: min(1120px, 100%);
+    height: min(840px, 100%);
     border: 1px solid #777777;
     border-radius: 0px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.9);

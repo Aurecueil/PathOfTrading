@@ -1120,7 +1120,6 @@
                             id={entry.raw.item_id}
                             data={entry.tradeResult}
                             displayCurrency="divine"
-                            realm={selectedRealm}
                             league={resolvedLeague}
                             tileWidth={360}
                             isTooltip={true}
@@ -1147,7 +1146,6 @@
                       id={selectedEntry.raw.item_id}
                       data={selectedEntry.tradeResult}
                       displayCurrency="divine"
-                      realm={selectedRealm}
                       league={resolvedLeague}
                       tileWidth={920}
                       isTooltip={true}
@@ -1342,7 +1340,6 @@
         id={hoveredEntry.raw.item_id}
         data={hoveredEntry.tradeResult}
         displayCurrency="divine"
-        realm={selectedRealm}
         league={resolvedLeague}
         tileWidth={920}
         isTooltip={true}
