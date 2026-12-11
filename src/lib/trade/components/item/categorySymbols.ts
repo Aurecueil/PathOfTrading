@@ -280,6 +280,12 @@ const POE2_SYMBOLS: Sym[] = [
     test: (i) => Boolean(i.desecrated),
   },
   {
+    key: "forgemarked",
+    label: "Forgemarked",
+    url: SYM("forgemarked-symbol"),
+    test: (i) => Boolean(i.forgemarked),
+  },
+  {
     key: "mutated",
     label: "Mutated",
     url: SYM("vaal-symbol"),

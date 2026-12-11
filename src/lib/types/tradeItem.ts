@@ -91,6 +91,8 @@ export interface ItemModFlags {
   rareonly?: boolean;
   /** PoE2 only */
   desecrated?: boolean;
+  forgemark?: boolean;
+  forgemarked?: boolean;
   /** PoE1 only */
   vestigial?: boolean;
 }
@@ -353,6 +355,7 @@ export interface Item {
   split?: boolean;
   veiled?: boolean;
   desecrated?: boolean;
+  forgemarked?: boolean;
   mutated?: boolean;
   vestigial?: boolean;
   unmodifiable?: boolean;

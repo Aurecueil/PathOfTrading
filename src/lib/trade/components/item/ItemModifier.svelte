@@ -197,6 +197,8 @@
     const flags: ItemModFlags = {
       ...(mod.flags || {}),
       desecrated: Boolean(mod.flags?.desecrated) || mod.domain === "desecrated",
+      forgemark: Boolean(mod.flags?.forgemark),
+      forgemarked: Boolean(mod.flags?.forgemarked),
       vestigial: Boolean(mod.flags?.vestigial),
     };
     const isImbued = category === "imbued" || mod.domain === "imbued";
@@ -270,6 +272,8 @@
   class:compact
   class:is-wrapped={isWrapped}
   class:is-desecrated={parsed.flags.desecrated}
+  class:is-forgemark={parsed.flags.forgemark}
+  class:is-forgemarked={parsed.flags.forgemarked}
   class:is-crafted={parsed.flags.crafted}
   class:is-mutated={parsed.flags.mutated}
   class:is-fractured={parsed.flags.fractured}
@@ -376,6 +380,23 @@
     font-size: var(--font-size-xl);
   }
 
+  .mod-row.is-forgemark {
+    background:
+      url("/assets/item/mod-decorator-forgemarked-left.webp") no-repeat center
+        left / contain,
+      url("/assets/item/mod-decorator-forgemarked-right.webp") no-repeat center
+        right / contain;
+  }
+
+  .mod-row.is-forgemarked {
+    background:
+      url("/assets/item/mod-decorator-forgemarked-left.webp") no-repeat center
+        left / contain,
+      url("/assets/item/mod-decorator-forgemarked-right.webp") no-repeat center
+        right / contain,
+      url("/assets/item/mod-decorator-forgemarked.webp") no-repeat center center /
+        contain;
+  }
   .mod-row.hoverable:hover {
     background-color: color-mix(in srgb, var(--mod) 10%, transparent);
   }

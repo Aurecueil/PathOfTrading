@@ -1,10 +1,11 @@
-## 0.8.1
+## 0.8.4
 
 - Fixed and added back `otherwordly` and `breach tree` mod icons, caster and minion pools get same icon tho
 - Adjustments regarding fonts
 - Added ability to track and keep own trading history
   - UI for viewing it sucks, but if data is captured, it stays while UI can be made actually good later on
 - Added Zizarian's Sacred Treasure to settings
+- Added in forgemarked mod visual (speculated)
 
 ## 0.8.1
 
