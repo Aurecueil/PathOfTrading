@@ -1,6 +1,6 @@
 {
   "name": "path-of-trading",
-  "version": "0.8.4",
+  "version": "0.9.0",
   "description": "",
   "type": "module",
   "packageManager": "pnpm@12.8.1",

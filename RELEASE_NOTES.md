@@ -1,3 +1,9 @@
+## 0.9.0
+
+- Forgemark and Forgemarked styling is correct now
+- Bloodmarked mods have symbol to represent that
+- PoE1 Grasping Mail mods have breach icon (same icon for all breachlords)
+
 ## 0.8.4
 
 - Fixed and added back `otherwordly` and `breach tree` mod icons, caster and minion pools get same icon tho
