@@ -380,7 +380,7 @@
     font-size: var(--font-size-xl);
   }
 
-  .mod-row.is-forgemark {
+  .mod-row.is-forgemarked {
     background:
       url("/assets/item/mod-decorator-forgemarked-left.webp") no-repeat center
         left / contain,
@@ -388,7 +388,7 @@
         right / contain;
   }
 
-  .mod-row.is-forgemarked {
+  .mod-row.is-forgemark {
     background:
       url("/assets/item/mod-decorator-forgemarked-left.webp") no-repeat center
         left / contain,

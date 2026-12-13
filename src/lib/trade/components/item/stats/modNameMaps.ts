@@ -72,6 +72,17 @@ export const POE1_MOD_NAME_TO_KEY_BY_LANG: Record<SupportedLang, ModNameMap> = {
 
     // essence
     "of the essence": "essence",
+
+    "xoph's": "mrasping_mail",
+    "of xoph": "mrasping_mail",
+    "tul's": "mrasping_mail",
+    "of tul": "mrasping_mail",
+    "esh's": "mrasping_mail",
+    "of esh": "mrasping_mail",
+    "uul-netol's": "mrasping_mail",
+    "of uul-netol": "mrasping_mail",
+    "chayula's": "mrasping_mail",
+    "of chayula": "mrasping_mail",
   },
   FR: {},
   DE: {},
@@ -131,6 +142,9 @@ export const POE2_MOD_NAME_TO_KEY_BY_LANG: Record<SupportedLang, ModNameMap> = {
     // medved
     "medved's": "medved",
     "of the soul": "medved",
+
+    // bloodmarked
+    "of blood": "bloodmark",
   },
   FR: {},
   DE: {},

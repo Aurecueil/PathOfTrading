@@ -109,6 +109,12 @@ const POE1_SYMBOLS: Sym[] = [
     test: (i) => Boolean(i.mutated),
   },
   {
+    key: "mrasping_mail",
+    label: "Grasping_Mail",
+    url: SYM("breach-symbol"),
+    test: () => false,
+  },
+  {
     key: "vestigial",
     label: "Vestigial",
     url: SYM("vestigial-symbol"),
@@ -361,6 +367,12 @@ const POE2_SYMBOLS: Sym[] = [
     key: "barya",
     label: "barya",
     url: SYM("barya"),
+    test: () => false,
+  },
+  {
+    key: "bloodmark",
+    label: "bloodmark",
+    url: SYM("forgemarked-symbol"),
     test: () => false,
   },
 ];
